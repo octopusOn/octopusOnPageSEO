@@ -114,6 +114,22 @@ fn task_status_codes_become_errors() {
 }
 
 #[test]
+fn a_task_that_finds_nothing_is_an_empty_answer() {
+    let transport = FakeTransport::new().reply(200, task_error(40_102, "No Search Results."));
+    let client = Client::new(&transport, "a:b").unwrap();
+    let answer = client
+        .post("serp/google/maps/live/advanced", &json!({}))
+        .unwrap();
+    assert_eq!(answer.result, Vec::<Value>::new());
+    let transport = FakeTransport::new().reply(200, task_error(40_101, "Auth failed."));
+    let client = Client::new(&transport, "a:b").unwrap();
+    assert!(matches!(
+        client.post("x/live", &json!({})).unwrap_err(),
+        DfsError::Auth(_)
+    ));
+}
+
+#[test]
 fn many_tasks_go_in_one_request_and_queued_ones_say_when_they_are_not_ready() {
     let posted = json!({
         "status_code": 20_000,

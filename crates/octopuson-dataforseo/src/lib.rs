@@ -46,6 +46,9 @@ pub const SECRET: &str = "credentials";
 /// Status code of a successful task.
 const OK: u64 = 20_000;
 
+/// Status code of a task that found nothing ("No Search Results."): an empty answer.
+const NO_RESULTS: u64 = 40_102;
+
 /// Why DataForSEO gave no answer.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum DfsError {
@@ -332,7 +335,7 @@ impl<'a> Client<'a> {
             .pointer("/tasks/0/status_code")
             .or_else(|| value.get("status_code"))
             .and_then(Value::as_u64)?;
-        if status == OK {
+        if status == OK || status == NO_RESULTS {
             return None;
         }
         let message = value
@@ -347,7 +350,7 @@ impl<'a> Client<'a> {
     fn code_error(&self, status: u64, message: &str) -> DfsError {
         let message = self.hide(&format!("{status}: {message}"));
         match status {
-            40_100..=40_104 => DfsError::Auth(message),
+            40_100 | 40_101 | 40_103 | 40_104 => DfsError::Auth(message),
             40_200 | 40_210 => DfsError::Quota(message),
             40_202 => DfsError::RateLimited { retry_after: None },
             // A queued task handed over or waiting in the queue.
