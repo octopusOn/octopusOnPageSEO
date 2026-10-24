@@ -493,6 +493,52 @@ pub const fn business_estimate() -> f64 {
     BUSINESS_INFO_LIVE
 }
 
+/// Businesses a name search lists at most.
+pub const FOUND_ROWS: usize = 10;
+
+/// The task of a search for a business by its name on Google Maps, across the market: the
+/// places Google lists for it, so a name that is not exact still finds the business.
+///
+/// # Errors
+/// [`DfsError::Config`] for an empty query or an unknown country.
+pub fn find_task(query: &str, market: &Market) -> Result<Value, DfsError> {
+    let mut task = market.fields()?;
+    task["keyword"] = json!(clean_keyword(query)?);
+    task["depth"] = json!(MAPS_DEPTH);
+    task["device"] = json!("desktop");
+    Ok(task)
+}
+
+/// The list price of a name search: one Maps result page, US dollars.
+pub const fn find_estimate() -> f64 {
+    SERP_LIVE_PAGE
+}
+
+/// The businesses a name search found, in Google's order, each once.
+pub fn found_from_result(result: &[Value]) -> Vec<Business> {
+    let mut found: Vec<(u64, Business)> = items_of(result)
+        .iter()
+        .filter(|item| item.get("type").and_then(Value::as_str) == Some("maps_search"))
+        .filter_map(|item| {
+            Some((
+                item.get("rank_group").and_then(count).unwrap_or(u64::MAX),
+                business_of(item)?,
+            ))
+        })
+        .collect();
+    found.sort_by_key(|(position, _)| *position);
+    let mut out: Vec<Business> = Vec::new();
+    for (_, business) in found {
+        if out.iter().all(|known| !known.is(&business)) {
+            out.push(business);
+        }
+        if out.len() == FOUND_ROWS {
+            break;
+        }
+    }
+    out
+}
+
 const DAYS: [&str; 7] = [
     "monday",
     "tuesday",

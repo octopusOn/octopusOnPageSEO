@@ -14,6 +14,7 @@ import type {
   GridPoint,
   GridSummary,
   LocalCompetitors,
+  LocalFound,
   LocalGrid,
   LocalReview,
   LocalRun,
@@ -304,7 +305,7 @@ const kept = <T>(data: T): Fetched<T> => ({ data, fetched_at: ago(1, 10), fresh:
 function paidData(projectId: number, args: Record<string, unknown>): unknown {
   switch (args.report) {
     case "find":
-      return { ...PROFILE, business: { ...SHOP, title: String(args.query ?? SHOP.title) } };
+      return { businesses: [SHOP, ...AROUND.filter((row) => !row.own).map(({ own: _, distance_km: __, ...business }) => business)].slice(0, 5) } satisfies LocalFound;
     case "competitors":
       return { businesses: AROUND, total: 214 } satisfies LocalCompetitors;
     default:
@@ -327,7 +328,8 @@ export function localDemo(command: string, args: Record<string, unknown>): unkno
       stateOf(projectId).business = args.business as Business;
       return setupOf(projectId);
     case "local_estimate": {
-      const usd = args.report === "competitors" ? 0.025 : 0.0054;
+      // A Maps page for a name search, Business Data for the profile and the businesses around.
+      const usd = args.report === "competitors" ? 0.025 : args.report === "find" ? 0.002 : 0.0054;
       return { usd, credits: usd * 1350, via: "credit", kept: { fetched_at: ago(1, 10), fresh: true }, blocked: null } satisfies Estimate;
     }
     case "get_local":

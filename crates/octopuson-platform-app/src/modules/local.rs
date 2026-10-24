@@ -288,7 +288,7 @@ enum Report {
     Profile,
     /// The businesses of its category around it.
     Competitors,
-    /// A business found by its name.
+    /// Businesses Google Maps lists for a name.
     Find,
 }
 
@@ -370,9 +370,9 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
                     AppError::Invalid("query: the business's name and district".to_owned())
                 })?;
             paid(
-                places::BUSINESS_INFO,
-                places::business_task(query, &market)?,
-                places::business_estimate(),
+                places::MAPS_LIVE,
+                places::find_task(query, &market)?,
+                places::find_estimate(),
             )
         }
         Report::Profile => {
@@ -418,7 +418,8 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
 /// A kept or fetched answer as the page reads it.
 fn shaped(question: &Question, result: &[Value]) -> Value {
     match question.report {
-        Report::Find | Report::Profile => {
+        Report::Find => json!({ "businesses": places::found_from_result(result) }),
+        Report::Profile => {
             serde_json::to_value(places::profile_from_result(result)).unwrap_or(Value::Null)
         }
         Report::Competitors => {

@@ -367,7 +367,7 @@ Alerts tell the user what changed without opening the program ([ADR 0083](adr/00
 
 A project's business on Google Maps ([ADR 0082](adr/0082-platform-rank-queue-and-local-seo.md)): `modules/local.rs`, `octopuson-dataforseo/src/local.rs`, migration 17.
 
-- **The business** is found by name and matched by cid, place id, website, then folded name. Its profile (`my_business_info`) and the businesses around it (`business_listings/search`, $0.01 + $0.0003 a row) are paid reports kept like domain data.
+- **The business** is found by name on Google Maps (`fetch_local` `find`: `serp/google/maps/live/advanced` across the market, $0.002), which lists up to ten places to choose from; on the grid it is matched by cid, place id, website, then folded name. Its profile (`my_business_info` by `cid:`) and the businesses around it (`business_listings/search`, $0.01 + $0.0003 a row) are paid reports kept like domain data.
 - **The grid.** 3, 5, 7 or 9 points a side over 0.2–50 km. Each point asks `serp/google/maps` at its coordinates (depth 20):
   - by hand live, at $0.002 a point;
   - scheduled weekly or monthly through the queue, at $0.0006 a point.

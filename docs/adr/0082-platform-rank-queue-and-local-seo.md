@@ -22,7 +22,8 @@ Rank tracking read every result page live, which DataForSEO prices about 70 % ab
   - A comparison with a chosen day, estimated visits (volume × CTR), and coordinates or postal codes as places.
 - **Local SEO** (`octopuson-dataforseo/src/local.rs`, `modules/local.rs`, migration 17).
   - **The business.**
-    - It is found by name and matched by cid, place id, website, then folded name.
+    - It is found by name on Google Maps across the market: up to ten places Google lists, to choose from ($0.002). Google's single-profile lookup missed names that were not exact.
+    - On the grid it is matched by cid, place id, website, then folded name.
     - Its profile (`my_business_info`: category, rating, hours, attributes) and the businesses around it (`business_listings/search`) are fetched.
   - **The grid.** 3–9 points a side and a 0.2–50 km radius. Each point asks `serp/google/maps` at its coordinates, depth 20.
     - Measures: ARP (average rank), ATRP (21 where it does not show) and SoLV (share of local voice, top-3 share).

@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Check, Clock, ExternalLink, MapPin, Phone, Search, Star } from "lucide-react";
 import { Button, DataTable, type Column } from "@octopusseo/ui";
 import { api } from "../../api/client";
-import type { AroundBusiness, Business, BusinessProfile, LocalCompetitors, LocalSetup, ProjectRow } from "../../api/types";
+import type { AroundBusiness, Business, BusinessProfile, LocalCompetitors, LocalFound, LocalSetup, ProjectRow } from "../../api/types";
 import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { Entity } from "../../lib/Entity";
@@ -193,18 +193,27 @@ export function FindBusiness({ project, onDone }: { project: ProjectRow; onDone?
         <span className="faint small">{t("local.findHint")}</span>
       </form>
       {query && (
-        <PaidFrame<BusinessProfile | null> module="local" ask={{ project_id: project.id, report: "find", query }} title={t("local.foundTitle")} hint={t("local.foundHint", { query })}>
-          {(profile) =>
-            profile ? (
-              <ProfileCard
-                profile={profile}
-                action={
-                  <Button primary small busy={choose.isPending} onClick={() => choose.mutate(profile.business)}>
-                    <Check size={14} />
-                    {t("local.thisIsMine")}
-                  </Button>
-                }
-              />
+        <PaidFrame<LocalFound> module="local" ask={{ project_id: project.id, report: "find", query }} title={t("local.foundTitle")} hint={t("local.foundHint", { query })}>
+          {(found) =>
+            found.businesses.length ? (
+              <ul className="found-businesses">
+                {found.businesses.map((business) => (
+                  <li key={business.cid ?? `${business.title}-${business.address ?? ""}`} className="found-business">
+                    <div className="found-business-text">
+                      <strong>{business.title}</strong>
+                      <span className="faint small">{[business.category, business.address].filter(Boolean).join(" · ")}</span>
+                      <span className="found-business-meta">
+                        <Rating business={business} />
+                        {business.domain && <span className="faint small">{business.domain}</span>}
+                      </span>
+                    </div>
+                    <Button primary small busy={choose.isPending && choose.variables === business} onClick={() => choose.mutate(business)}>
+                      <Check size={14} />
+                      {t("local.thisIsMine")}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className="faint">{t("local.notFound")}</p>
             )

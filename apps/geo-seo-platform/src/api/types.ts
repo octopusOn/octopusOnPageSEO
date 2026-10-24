@@ -1903,6 +1903,11 @@ export interface AroundBusiness extends Business {
   distance_km: number;
 }
 
+/** Businesses Google Maps lists for a name, in its order. */
+export interface LocalFound {
+  businesses: Business[];
+}
+
 export interface LocalCompetitors {
   businesses: AroundBusiness[];
   total: number | null;

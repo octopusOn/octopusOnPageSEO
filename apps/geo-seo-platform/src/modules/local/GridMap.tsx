@@ -60,6 +60,11 @@ export default function GridMap({ cells, centre, selected, onSelect, onFail, lab
       handlers.current.onFail();
       return;
     }
+    // The free styles name a few patterns their sprite lacks (`wood-pattern`): an empty image keeps
+    // the map quiet instead of warning on every redraw.
+    created.on("styleimagemissing", (event: { id: string }) => {
+      if (!created.hasImage(event.id)) created.addImage(event.id, { width: 1, height: 1, data: new Uint8Array(4) });
+    });
     created.on("error", (event) => {
       // A style or tile that does not load leaves an empty map: the grid is drawn without it.
       if (!created.isStyleLoaded()) handlers.current.onFail();

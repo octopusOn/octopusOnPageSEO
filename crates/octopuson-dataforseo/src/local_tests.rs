@@ -202,3 +202,17 @@ fn listings_and_reviews_are_read() {
     );
     assert_eq!(page.reviews[2].text, None);
 }
+
+#[test]
+fn a_name_search_lists_the_places_google_finds() {
+    let task = find_task("  örnek kahve kadıköy ", &Market::new("tr", "tr")).unwrap();
+    assert_eq!(task["keyword"], "örnek kahve kadıköy");
+    assert_eq!(task["location_code"], 2792);
+    assert_eq!(task["depth"], MAPS_DEPTH);
+    let found = found_from_result(&result("maps_grid"));
+    assert_eq!(found.len(), 4);
+    assert_eq!(found[1].title, "Örnek Kahve Kadıköy");
+    assert_eq!(found[1].cid.as_deref(), Some("222222222222222222"));
+    assert_eq!(found_from_result(&[]), Vec::<Business>::new());
+    assert!((find_estimate() - 0.002).abs() < 1e-12);
+}

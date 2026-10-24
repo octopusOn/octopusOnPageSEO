@@ -2139,7 +2139,7 @@ fn local_seo_finds_the_business_checks_its_grid_and_reads_reviews() {
         })
         .collect();
     let mut transport = FakeTransport::new()
-        .reply(200, fixture("business_info"))
+        .reply(200, maps.clone())
         .reply(200, fixture("business_listings"));
     // A live grid of nine points, read several at once.
     for _ in 0..9 {
@@ -2182,18 +2182,25 @@ fn local_seo_finds_the_business_checks_its_grid_and_reads_reviews() {
         ErrorCode::Invalid
     );
 
-    // Found by name, then chosen.
+    // Found on Google Maps by name among the places listed, then chosen.
     let find = json!({ "project_id": id, "report": "find", "query": "Örnek Kahve Kadıköy" });
     let estimate = call(&platform, "local_estimate", find.clone());
-    assert!((estimate["usd"].as_f64().unwrap() - 0.0054).abs() < 1e-9);
+    assert!((estimate["usd"].as_f64().unwrap() - 0.002).abs() < 1e-9);
     assert_eq!(estimate["blocked"], Value::Null);
     let found = call(&platform, "fetch_local", find);
-    let business = found["data"]["business"].clone();
+    assert_eq!(found["data"]["businesses"].as_array().unwrap().len(), 4);
+    let business = found["data"]["businesses"][1].clone();
     assert_eq!(business["cid"], "222222222222222222");
-    assert_eq!(found["data"]["hours"][0]["hours"][0], "08:00–22:30");
+    assert_eq!(business["category"], "Kafe");
+    assert!(
+        transport.requests()[0]
+            .url
+            .ends_with("/serp/google/maps/live/advanced")
+    );
     let request: Value =
         serde_json::from_slice(transport.requests()[0].body.as_deref().unwrap()).unwrap();
     assert_eq!(request[0]["keyword"], "Örnek Kahve Kadıköy");
+    assert_eq!(request[0]["location_code"], 2792);
     let setup = call(
         &platform,
         "choose_business",
@@ -2245,9 +2252,11 @@ fn local_seo_finds_the_business_checks_its_grid_and_reads_reviews() {
     let job = finished(&platform, job.as_str().unwrap());
     assert_eq!(job.status, crate::JobStatus::Done);
     assert_eq!(job.result.as_ref().unwrap()["checked"], 9);
+    // The grid's pages (the name search was a Maps page too, before them).
     let maps_request = transport
         .requests()
         .into_iter()
+        .rev()
         .find(|request| request.url.ends_with("/v3/serp/google/maps/live/advanced"))
         .unwrap();
     let body: Value = serde_json::from_slice(maps_request.body.as_deref().unwrap()).unwrap();
