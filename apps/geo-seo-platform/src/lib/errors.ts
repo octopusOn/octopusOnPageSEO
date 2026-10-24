@@ -26,10 +26,15 @@ export function explain(thrown: unknown, t: (key: string) => string): Explained 
       return { message: `${t("common.errorAccount")} (${error.message})`, page: "sources", action: "common.goToSources" };
     case "unavailable":
       return { message: t("common.errorUnavailable"), support: { detail: error.message } };
-    case "provider":
-    case "internal":
-      return { message: error.message, support: { detail: error.message } };
-    default:
+    // A refused key may be the person's own, or OctopusOn's behind the credits.
+    case "auth":
+      return { message: error.message, page: "sources", action: "common.goToSources", support: { detail: error.message } };
+    // What the person typed, or a moment's wait, is theirs to fix.
+    case "invalid":
+    case "busy":
+    case "rate_limited":
       return { message: error.message };
+    default:
+      return { message: error.message, support: { detail: error.message } };
   }
 }
