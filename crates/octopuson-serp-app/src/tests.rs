@@ -201,8 +201,47 @@ fn imports_exports_and_protects_builtin_ids() {
     assert!(
         providers
             .iter()
-            .all(|provider| !provider.ready || ["acme", "browser"].contains(&provider.id.as_str()))
+            .all(|provider| !provider.ready || provider.id == "acme")
     );
+    // The browser mode is gone (ADR 0086), and its id stays reserved for old snapshots.
+    assert!(!providers.iter().any(|provider| provider.id == "browser"));
+    let mut browser = acme("https://api.acme.example/s");
+    browser.id = "browser".to_owned();
+    assert!(workspace.save_spec(browser).is_err());
+}
+
+#[test]
+fn settings_and_requests_of_the_removed_browser_mode_fall_back_to_the_apis() {
+    let dir = tempfile::tempdir().unwrap();
+    let workspace = workspace(dir.path());
+    // A settings file from before ADR 0086.
+    std::fs::write(
+        dir.path().join("settings.json"),
+        r#"{
+            "chains": { "google": ["serper", "browser", "dataforseo"] },
+            "disabled": ["browser"],
+            "budgets": { "browser": 0.0, "serper": 2.0 },
+            "browser": { "delay_secs": 30, "daily_cap": 100 }
+        }"#,
+    )
+    .unwrap();
+    let settings = workspace.settings().unwrap();
+    assert_eq!(settings.chain(Engine::Google), ["serper", "dataforseo"]);
+    assert!(settings.disabled.is_empty());
+    assert_eq!(settings.budgets.keys().collect::<Vec<_>>(), ["serper"]);
+    workspace.save_settings(&settings).unwrap();
+    let saved = std::fs::read_to_string(dir.path().join("settings.json")).unwrap();
+    assert!(!saved.contains("browser"), "{saved}");
+
+    // A request (or project) that named only the browser uses the engine's chain.
+    let estimates = workspace.estimate(&request(&["browser"])).unwrap();
+    let ids: Vec<&str> = estimates.iter().map(|e| e.provider.as_str()).collect();
+    assert_eq!(ids, ["serper", "dataforseo"]);
+    let estimates = workspace
+        .estimate(&request(&["browser", "serpapi"]))
+        .unwrap();
+    assert_eq!(estimates.len(), 1);
+    assert_eq!(estimates[0].provider, "serpapi");
 }
 
 mod end_to_end {
@@ -510,7 +549,8 @@ mod tracking {
         let pages = workspace.stored_pages(snapshot_id).unwrap();
         assert_eq!(pages.len(), 1);
         assert!(pages[0].body.contains("ornek.com.tr"));
-        // Parser profiles read browser pages; API snapshots are read with their spec.
+        // Parser profiles read (former) browser-mode pages; API snapshots are read with their
+        // spec.
         assert!(workspace.test_parser(snapshot_id, 1, None).is_err());
 
         workspace.save_spec(local(port, "$.r[*]")).unwrap();

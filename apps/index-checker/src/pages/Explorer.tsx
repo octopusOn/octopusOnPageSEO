@@ -32,20 +32,9 @@ const TABS = [
   { id: "all", label: "tabAll" as Key },
 ];
 
-const ENGINES = [
-  "all",
-  "multi",
-  "google",
-  "yandex",
-  "bing",
-  "duckduckgo",
-  "wayback",
-  "commoncrawl",
-  "sitemap",
-];
-
 export function Explorer({
   scanId,
+  sources = [],
   category,
   onCategory,
   engine,
@@ -68,6 +57,8 @@ export function Explorer({
   onUpdateTarget,
 }: {
   scanId: string;
+  /** The sources the open scan found URLs with; older scans also hold the former free engines. */
+  sources?: string[];
   category: string;
   onCategory: (cat: string) => void;
   engine: string;
@@ -92,6 +83,8 @@ export function Explorer({
   const { t, lang } = useI18n();
   const [targetDraft, setTargetDraft] = useState<string>("");
   const [candidates, setCandidates] = useState<RedirectCandidate[]>([]);
+  const engineChips = ["all", "multi", ...sources];
+  if (engine && !engineChips.includes(engine)) engineChips.push(engine);
 
   useEffect(() => {
     if (!selectedRow || !scanId) {
@@ -188,7 +181,7 @@ export function Explorer({
         </div>
 
         <div className="oc-chips" style={{ marginBottom: 14 }}>
-          {ENGINES.map((eng) => (
+          {engineChips.map((eng) => (
             <button
               key={eng}
               className={`oc-chip ${engine === eng || (!engine && eng === "all") ? "active-chip" : ""}`}

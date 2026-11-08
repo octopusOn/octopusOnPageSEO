@@ -27,7 +27,6 @@ export function Settings({
     onSuccess: () => {
       notify(t("saved"));
       void queryClient.invalidateQueries({ queryKey: ["settings"] });
-      void queryClient.invalidateQueries({ queryKey: ["browser"] });
     },
     onError: (error) => notify(errorText(error), true),
   });
@@ -89,31 +88,6 @@ export function Settings({
             <input className="oc-input" value={chains[engine] ?? ""} onChange={(e) => setChains({ ...chains, [engine]: e.target.value })} />
           </Field>
         ))}
-      </section>
-      <section className="oc-panel">
-        <h2 className="oc-panel-title">{t("browserSettingsTitle")}</h2>
-        <p className="faint small">{t("browserSettingsLead")}</p>
-        <div className="form-row">
-          <Field label={t("browserExecutable")} hint={t("browserExecutableHint")}>
-            <input
-              className="oc-input"
-              value={draft.browser.executable ?? ""}
-              onChange={(e) => set({ browser: { ...draft.browser, executable: e.target.value.trim() || null } })}
-              placeholder="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-            />
-          </Field>
-          <Field label={t("browserProxy")} hint={t("browserProxyHint")}>
-            <input className="oc-input" value={draft.browser.proxy ?? ""} onChange={(e) => set({ browser: { ...draft.browser, proxy: e.target.value.trim() || null } })} placeholder="http://127.0.0.1:8080" />
-          </Field>
-        </div>
-        <div className="form-row four">
-          <Field label={t("browserDelay")} hint={t("browserDelayHint")}>
-            <input className="oc-input" type="number" min={10} value={draft.browser.delay_secs} onChange={(e) => set({ browser: { ...draft.browser, delay_secs: Number(e.target.value) } })} />
-          </Field>
-          <Field label={t("browserCap")}>
-            <input className="oc-input" type="number" min={1} value={draft.browser.daily_cap} onChange={(e) => set({ browser: { ...draft.browser, daily_cap: Number(e.target.value) } })} />
-          </Field>
-        </div>
       </section>
       <section className="oc-panel">
         <h2 className="oc-panel-title">{t("networkTitle")}</h2>

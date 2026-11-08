@@ -1,34 +1,7 @@
 import { Check, KeyRound, Play, Sparkles } from "lucide-react";
-import type { IndexEngine, ScanConfig } from "../api/types";
+import type { ScanConfig } from "../api/types";
 import { AccountCard, PaymentModes } from "../components/AccountPanel";
-import { useI18n, type Key } from "../i18n";
-
-const ENGINE_CARDS: {
-  id: IndexEngine;
-  title: string;
-  desc: Key;
-}[] = [
-  {
-    id: "google",
-    title: "Google Search (site:)",
-    desc: "engineDesc_google",
-  },
-  {
-    id: "yandex",
-    title: "Yandex Search (site:)",
-    desc: "engineDesc_yandex",
-  },
-  {
-    id: "bing",
-    title: "Microsoft Bing (site:)",
-    desc: "engineDesc_bing",
-  },
-  {
-    id: "duckduckgo",
-    title: "DuckDuckGo HTML (site:)",
-    desc: "engineDesc_duckduckgo",
-  },
-];
+import { useI18n } from "../i18n";
 
 export function EnginesPage({
   config,
@@ -46,15 +19,6 @@ export function EnginesPage({
   notify: (text: string, error?: boolean) => void;
 }) {
   const { t } = useI18n();
-
-  const toggleEngine = (id: IndexEngine) => {
-    onChangeConfig({
-      ...config,
-      engines: config.engines.includes(id)
-        ? config.engines.filter((e) => e !== id)
-        : [...config.engines, id],
-    });
-  };
 
   return (
     <div className="finder-page">
@@ -79,98 +43,9 @@ export function EnginesPage({
         </div>
       </div>
 
-      <div className="oc-panel" style={{ padding: 20, marginBottom: 18 }}>
-        <div className="row between" style={{ marginBottom: 14 }}>
-          <h2 className="type-card-title">{t("freeEnginesTitle")}</h2>
-          <span className="oc-badge good">{t("freeNoApiBadge")}</span>
-        </div>
-        <div className="engine-cards-grid">
-          {ENGINE_CARDS.map((card) => {
-            const active = config.engines.includes(card.id);
-            return (
-              <div
-                key={card.id}
-                className={`oc-card interactive ${active ? "selected-card" : ""}`}
-                onClick={() => toggleEngine(card.id)}
-              >
-                <div className="row between">
-                  <b>{card.title}</b>
-                  <input
-                    type="checkbox"
-                    checked={active}
-                    onChange={() => {}}
-                  />
-                </div>
-                <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
-                  {t(card.desc)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
-          <label className="oc-check">
-            <input
-              type="checkbox"
-              checked={config.use_wayback}
-              onChange={(e) =>
-                onChangeConfig({ ...config, use_wayback: e.target.checked })
-              }
-            />
-            <span>
-              <Sparkles
-                size={14}
-                style={{ verticalAlign: "middle", marginRight: 6 }}
-              />
-              {t("useWayback")}
-            </span>
-          </label>
-          <label className="oc-check">
-            <input
-              type="checkbox"
-              checked={config.use_commoncrawl}
-              onChange={(e) =>
-                onChangeConfig({
-                  ...config,
-                  use_commoncrawl: e.target.checked,
-                })
-              }
-            />
-            <span>{t("useCommonCrawl")}</span>
-          </label>
-          <label className="oc-check">
-            <input
-              type="checkbox"
-              checked={config.use_sitemaps}
-              onChange={(e) =>
-                onChangeConfig({
-                  ...config,
-                  use_sitemaps: e.target.checked,
-                })
-              }
-            />
-            <span>{t("useSitemaps")}</span>
-          </label>
-          <label className="oc-check">
-            <input
-              type="checkbox"
-              checked={config.expand_subpaths}
-              onChange={(e) =>
-                onChangeConfig({
-                  ...config,
-                  expand_subpaths: e.target.checked,
-                })
-              }
-            />
-            <span>{t("expandSubpaths")}</span>
-          </label>
-        </div>
-      </div>
-
       <AccountCard notify={notify} />
 
-      <div className="oc-panel" style={{ padding: 20 }}>
+      <div className="oc-panel" style={{ padding: 20, marginBottom: 18 }}>
         <div className="row between" style={{ marginBottom: 14 }}>
           <h2 className="type-card-title">
             <KeyRound
@@ -275,7 +150,72 @@ export function EnginesPage({
           </label>
         </div>
 
+        <label className="oc-check" style={{ marginTop: 14 }}>
+          <input
+            type="checkbox"
+            checked={config.expand_subpaths}
+            onChange={(e) =>
+              onChangeConfig({
+                ...config,
+                expand_subpaths: e.target.checked,
+              })
+            }
+          />
+          <span>{t("expandSubpaths")}</span>
+        </label>
+
         <PaymentModes config={config.api} notify={notify} />
+      </div>
+
+      <div className="oc-panel" style={{ padding: 20 }}>
+        <div className="row between" style={{ marginBottom: 14 }}>
+          <h2 className="type-card-title">{t("archiveSourcesTitle")}</h2>
+          <span className="oc-badge good">{t("noKeyBadge")}</span>
+        </div>
+        <div style={{ display: "grid", gap: 10 }}>
+          <label className="oc-check">
+            <input
+              type="checkbox"
+              checked={config.use_wayback}
+              onChange={(e) =>
+                onChangeConfig({ ...config, use_wayback: e.target.checked })
+              }
+            />
+            <span>
+              <Sparkles
+                size={14}
+                style={{ verticalAlign: "middle", marginRight: 6 }}
+              />
+              {t("useWayback")}
+            </span>
+          </label>
+          <label className="oc-check">
+            <input
+              type="checkbox"
+              checked={config.use_commoncrawl}
+              onChange={(e) =>
+                onChangeConfig({
+                  ...config,
+                  use_commoncrawl: e.target.checked,
+                })
+              }
+            />
+            <span>{t("useCommonCrawl")}</span>
+          </label>
+          <label className="oc-check">
+            <input
+              type="checkbox"
+              checked={config.use_sitemaps}
+              onChange={(e) =>
+                onChangeConfig({
+                  ...config,
+                  use_sitemaps: e.target.checked,
+                })
+              }
+            />
+            <span>{t("useSitemaps")}</span>
+          </label>
+        </div>
       </div>
     </div>
   );

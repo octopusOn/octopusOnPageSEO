@@ -1,5 +1,6 @@
 //! Reading stored result pages again: testing parser selectors on them and repairing
-//! snapshots after the selectors were fixed, without sending a request.
+//! snapshots after the selectors were fixed, without sending a request. Parser profiles read
+//! the pages stored by the former browser mode (removed in ADR 0086).
 
 use octopuson_serp::mapping::{CompiledMapping, ParsedPage};
 use octopuson_serp::profile::{ProfileOverride, apply_override, builtin};
@@ -9,10 +10,8 @@ use octopuson_serp::{SerpSnapshot, SnapshotBuilder, find_rank};
 use serde::{Deserialize, Serialize};
 use url::Url;
 
+use crate::providers::BROWSER;
 use crate::{SerpAppError, SerpWorkspace};
-
-/// Provider id of the browser mode.
-const BROWSER: &str = "browser";
 
 /// A stored response as the window shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,7 +77,7 @@ impl SerpWorkspace {
             .collect())
     }
 
-    /// Reads one stored page of a browser-mode snapshot with the parser profile in use, or
+    /// Reads one stored page of a (former) browser-mode snapshot with the parser profile in use, or
     /// with `patch` (an override being edited). Nothing is saved.
     ///
     /// # Errors

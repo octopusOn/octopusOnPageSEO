@@ -27,6 +27,15 @@ import { EnginesPage } from "./pages/EnginesPage";
 import { Sessions } from "./pages/Sessions";
 import { Settings } from "./pages/Settings";
 
+/** The saved scan settings; settings saved before the free engines were removed still list them in `engines`. */
+function savedConfig(): ScanConfig {
+  const config: ScanConfig & { engines?: unknown } = {
+    ...stored("finder.config.v2", defaultConfig),
+  };
+  delete config.engines;
+  return config;
+}
+
 export function App() {
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
@@ -34,9 +43,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string>(() =>
     stored("finder.selected", ""),
   );
-  const [config, setConfig] = useState<ScanConfig>(() =>
-    stored("finder.config.v2", defaultConfig),
-  );
+  const [config, setConfig] = useState<ScanConfig>(savedConfig);
   const [category, setCategory] = useState<string>("issues");
   const [engine, setEngine] = useState<string>("");
   const [search, setSearch] = useState<string>("");
@@ -448,6 +455,7 @@ export function App() {
           {page === "explorer" && (
             <Explorer
               scanId={runningJob?.scan_id ?? activeScan?.id ?? ""}
+              sources={effectiveOverview?.engines.map((eng) => eng.engine)}
               category={category}
               onCategory={(c) => {
                 setCategory(c);

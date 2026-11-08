@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppWindow, Coins, KeyRound, LogIn, LogOut, MonitorSmartphone, RotateCcw, ShieldAlert } from "lucide-react";
+import { Coins, KeyRound, LogIn, LogOut, MonitorSmartphone, ShieldAlert } from "lucide-react";
 import { api, errorText } from "../api/client";
-import type { Engine, Job, ProviderInfo, Settings, SourceMode } from "../api/types";
+import type { Job, ProviderInfo, Settings, SourceMode } from "../api/types";
 import { JobCard } from "../components/JobCard";
 import { Button, Check, Field, Loading } from "../components/ui";
 import { number, usd, useI18n, type Key } from "../i18n";
@@ -349,85 +349,6 @@ function FreeSuggest({ settings, notify }: { settings: Settings; notify: (text: 
   );
 }
 
-const ENGINES: Engine[] = ["google", "yandex", "bing"];
-
-/** The attended browser mode: its warning, where it is used and today's pages. */
-function BrowserPanel({ settings, provider, notify }: { settings: Settings; provider: ProviderInfo | undefined; notify: (text: string, error?: boolean) => void }) {
-  const { t, lang } = useI18n();
-  const queryClient = useQueryClient();
-  const status = useQuery({ queryKey: ["browser"], queryFn: api.browserStatus });
-  const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ["browser"] });
-    void queryClient.invalidateQueries({ queryKey: ["settings"] });
-    void queryClient.invalidateQueries({ queryKey: ["providers"] });
-  };
-  const chain = useMutation({
-    mutationFn: ({ engine, on }: { engine: Engine; on: boolean }) => {
-      const rest = (settings.serp.chains[engine] ?? []).filter((id) => id !== "browser");
-      const chains = { ...settings.serp.chains, [engine]: on ? [...rest, "browser"] : rest };
-      return api.saveSettings({ ...settings, serp: { ...settings.serp, chains } });
-    },
-    onSuccess: () => {
-      notify(t("saved"));
-      refresh();
-    },
-    onError: (error) => notify(errorText(error), true),
-  });
-  const toggle = useMutation({
-    mutationFn: (enabled: boolean) => api.setEnabled("browser", enabled),
-    onSuccess: refresh,
-    onError: (error) => notify(errorText(error), true),
-  });
-  const reset = useMutation({
-    mutationFn: api.resetBrowserProfile,
-    onSuccess: () => notify(t("browserResetDone")),
-    onError: (error) => notify(errorText(error), true),
-  });
-  const browser = status.data;
-  return (
-    <section className="oc-panel browser-panel">
-      <h2 className="oc-panel-title">
-        <AppWindow size={16} />
-        {t("browserTitle")}
-      </h2>
-      <div className="oc-banner warning">
-        <ShieldAlert size={18} />
-        <div>
-          <p>{t("browserWarning")}</p>
-          <p>{t("browserGoogleSites")}</p>
-        </div>
-      </div>
-      {browser && (
-        <p className={`small ${browser.executable ? "faint mono" : "warning-text"}`}>
-          {browser.executable ? t("browserFound", { path: browser.executable }) : t("browserMissing")}
-        </p>
-      )}
-      <div className="browser-engines" role="group" aria-label={t("browserChains")}>
-        <span className="small">{t("browserChains")}</span>
-        <div className="row wrap">
-          {ENGINES.map((engine) => (
-            <Check key={engine} checked={browser?.engines.includes(engine) ?? false} disabled={!browser || chain.isPending} onChange={(on) => chain.mutate({ engine, on })}>
-              {t(engine)}
-              <small className="faint"> · {t("browserToday", { used: number(browser?.used_today[engine] ?? 0, lang, 0), cap: number(settings.browser.daily_cap, lang, 0) })}</small>
-            </Check>
-          ))}
-        </div>
-        <small className="faint">{t("browserChainsHint")}</small>
-      </div>
-      <p className="faint small">{t("browserPace", { seconds: settings.browser.delay_secs, cap: number(settings.browser.daily_cap, lang, 0) })}</p>
-      <div className="row between wrap">
-        <Check checked={provider?.enabled ?? true} onChange={(enabled) => toggle.mutate(enabled)}>
-          {t("enabled")}
-        </Check>
-        <Button small className="ghost" busy={reset.isPending} onClick={() => reset.mutate()} title={t("browserResetHint")}>
-          <RotateCcw size={14} />
-          {t("browserReset")}
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 export function Sources({ settings, jobs, notify }: { settings: Settings | undefined; jobs: Job[]; notify: (text: string, error?: boolean) => void }) {
   const { t, lang } = useI18n();
   const providers = useQuery({ queryKey: ["providers"], queryFn: api.providers });
@@ -446,7 +367,6 @@ export function Sources({ settings, jobs, notify }: { settings: Settings | undef
           ))}
       </div>
       <GooglePanel jobs={jobs} notify={notify} />
-      <BrowserPanel settings={settings} provider={providers.data?.find((provider) => provider.id === "browser")} notify={notify} />
       <FreeSuggest settings={settings} notify={notify} />
       {(usage.data?.length ?? 0) > 0 && (
         <section className="oc-panel">

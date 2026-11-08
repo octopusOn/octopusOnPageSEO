@@ -462,17 +462,10 @@ button:disabled {
   word-break: break-all;
 }
 
-.engine-grid,
-.engine-cards-grid,
 .form-two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-.selected-card {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
 }
 
 .live-job-bar {

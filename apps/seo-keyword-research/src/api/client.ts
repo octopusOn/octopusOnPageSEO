@@ -4,7 +4,6 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import type {
   AddOutcome,
   AppInfo,
-  BrowserStatus,
   CloudStatus,
   ClusterPage,
   ClusterQuery,
@@ -111,8 +110,6 @@ export const api = {
   setEnabled: (provider: string, enabled: boolean) => call<void>("set_enabled", { provider, enabled }),
   usage: () => call<ProviderUsage[]>("usage"),
   secretState: (owner: string, name: string) => call<SecretState>("secret_state", { owner, name }),
-  browserStatus: () => call<BrowserStatus>("browser_status"),
-  resetBrowserProfile: () => call<void>("reset_browser_profile"),
 
   cloudStatus: () => call<CloudStatus>("cloud_status"),
   accountLogin: () => call<string>("start_account_login"),

@@ -1,4 +1,4 @@
-import { AlertTriangle, CircleStop, ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, CircleStop, X } from "lucide-react";
 import type { Attempt, Job } from "../api/types";
 import { number, useI18n, type Key } from "../i18n";
 import { Button } from "./ui";
@@ -34,10 +34,10 @@ function attemptText(attempt: Attempt, skipped: string) {
   return attempt.outcome.failed + (attempt.message ? ` · ${attempt.message}` : "");
 }
 
-/** A running or failed job: progress, a check page waiting for the person, or what failed. */
+/** A running or failed job: its progress, or what failed. */
 export function JobCard({ job, onStop, onDismiss }: { job: Job; onStop: (id: string) => void; onDismiss?: () => void }) {
   const { t, lang } = useI18n();
-  const active = job.status === "running" || job.status === "challenge";
+  const active = job.status === "running";
   const share = job.total > 0 ? Math.min(1, job.done / job.total) : 0;
   if (job.status === "failed")
     return (
@@ -91,24 +91,6 @@ export function JobCard({ job, onStop, onDismiss }: { job: Job; onStop: (id: str
       <div className={`oc-progress ${job.total ? "" : "indeterminate"}`}>
         <div style={job.total ? { width: `${share * 100}%` } : undefined} />
       </div>
-      {job.status === "challenge" && job.challenge && (
-        <div className="oc-banner warning challenge" role="alert">
-          <ShieldAlert size={18} />
-          <div>
-            <strong>{t("challengeTitle")}</strong>
-            <p>
-              {t(
-                job.challenge.kind === "consent"
-                  ? "challengeConsent"
-                  : job.challenge.kind === "captcha"
-                    ? "challengeCaptcha"
-                    : "challengeBlocked",
-              )}
-            </p>
-            <code className="oc-code">{job.challenge.url}</code>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

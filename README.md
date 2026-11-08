@@ -139,7 +139,7 @@ See [docs/spider.md](docs/spider.md) for the current behavior and limits.
 
 The SERP Checker reads Google, Bing and Yandex results, crawls the pages that rank with the Spider engine and scores them, with its own deep blue ground in the Chromatophore design.
 
-- Sources in an order you choose per engine: a free, attended browser mode (a visible Chrome or Edge window, one query at a time, a fixed pause and a daily limit; consent and check pages are cleared by you, never solved or evaded), the Yandex Search API, DataForSEO, Serper, SerpApi, or your own provider described with a request template and a JSONPath, CSS or regex mapping. Monthly budgets and a cost estimate before every run; keys in the system keychain, bound to the provider's address.
+- Rankings come only from APIs, in an order you choose per engine: the Yandex Search API, DataForSEO, Serper and SerpApi (your own key or OctopusOn credits), or your own provider described with a request template and a JSONPath, CSS or regex mapping. Monthly budgets and a cost estimate before every run; keys in the system keychain, bound to the provider's address.
 - Keyword analysis: content, technical and site scores (domain age from RDAP, WHOIS or Wayback; Open PageRank; referring domains; optional Tranco), an explainable keyword difficulty with every component's contribution, search intent, opportunity, content gaps and what it takes to rank.
 - Rank tracking: projects on several engines and locales, daily or weekly checks while the app is open or from cron, visibility, share of voice and cannibalisation; Excel, CSV and JSON exports.
 - Every result page is stored; selector patches are tested on stored pages and old snapshots are read again without a request.

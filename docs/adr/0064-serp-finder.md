@@ -1,6 +1,6 @@
 # ADR 0064 — octopusSEO SERP Finder, keyword difficulty from crawled competitors
 
-- Status: accepted
+- Status: accepted; the browser mode (SF4) replaced by [ADR 0086](0086-api-only-data-sources.md)
 - Date: 2026-10-18
 
 ## Context

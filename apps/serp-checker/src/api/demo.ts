@@ -152,7 +152,15 @@ function domainFacts(): DomainFacts[] {
   }));
 }
 
-function analysisOf(keyword: string, seed: number, engine: Engine = "google", fetchedAt = "2026-10-18T07:42:10Z"): AnalysisView {
+/** The provider_rev / parser_rev an API source writes into its snapshots. */
+const revisions: Record<string, { provider_rev: string; parser_rev?: string }> = {
+  serper: { provider_rev: "serper@1" },
+  dataforseo: { provider_rev: "dataforseo@1" },
+  serpapi: { provider_rev: "serpapi@1" },
+  "yandex-cloud": { provider_rev: "yandex-cloud@v2", parser_rev: "yandex-xml@1" },
+};
+
+function analysisOf(keyword: string, seed: number, engine: Engine = "google", fetchedAt = "2026-10-18T07:42:10Z", provider = "serper"): AnalysisView {
   const random = seeded(seed);
   const pages = sites.map((_, index) => page(index + 1, random));
   // Click-weighted like the real model, so the first results count most.
@@ -215,8 +223,8 @@ function analysisOf(keyword: string, seed: number, engine: Engine = "google", fe
     analysis,
     snapshot: {
       query: { engine, keyword, country: "tr", language: "tr", device: "desktop", depth: 10 },
-      provider: "browser",
-      parser_rev: "google-html@1",
+      provider,
+      ...(revisions[provider] ?? {}),
       fetched_at: fetchedAt,
       total_results: 1_840_000,
       organic: organic(keyword),
@@ -242,27 +250,26 @@ for (const summary of summaries) {
 let settings: Settings = {
   defaults: { country: "tr", language: "tr", device: "desktop", depth: 10 },
   chains: {
-    google: ["serper", "dataforseo", "serpapi", "browser"],
-    bing: ["dataforseo", "serpapi", "browser"],
-    yandex: ["yandex-cloud", "dataforseo", "serpapi", "browser"],
+    google: ["serper", "dataforseo", "serpapi"],
+    bing: ["dataforseo", "serpapi"],
+    yandex: ["yandex-cloud", "dataforseo", "serpapi"],
   },
   disabled: [],
   budgets: {},
   confirm_above_usd: 1,
   timeout_secs: 60,
-  browser: { delay_secs: 30, daily_cap: 100 },
 };
 
-const secret = (name: string, provider: string) => ({
+const secret = (name: string, provider: string, state: "unset" | "saved" = "unset") => ({
   name,
-  state: "unset" as const,
+  state,
   variable: `OCTOPUSSEO_SECRET_${provider.toUpperCase().replace(/-/g, "_")}_${name.toUpperCase()}`,
 });
+// The preview starts with Serper and DataForSEO keys saved, so analyses run without setting anything up.
 let providers: ProviderInfo[] = [
-  { id: "browser", name: "Browser (free)", kind: "browser", engines: ["google", "bing", "yandex"], devices: ["desktop"], secrets: [], origins: [], ready: true, via: "own", mode: "auto", credit: null, enabled: true, per_request_usd: 0 },
-  { id: "serper", name: "Serper", kind: "builtin", engines: ["google"], devices: ["desktop", "mobile"], secrets: [secret("api_key", "serper")], origins: ["https://google.serper.dev"], ready: false, via: null, mode: "auto", credit: null, enabled: true, per_request_usd: 0.001 },
+  { id: "serper", name: "Serper", kind: "builtin", engines: ["google"], devices: ["desktop", "mobile"], secrets: [secret("api_key", "serper", "saved")], origins: ["https://google.serper.dev"], ready: true, via: "own", mode: "auto", credit: null, enabled: true, per_request_usd: 0.001 },
   { id: "serpapi", name: "SerpApi", kind: "builtin", engines: ["google", "bing", "yandex"], devices: ["desktop", "mobile"], secrets: [secret("api_key", "serpapi")], origins: ["https://serpapi.com"], ready: false, via: null, mode: "auto", credit: null, enabled: true, per_request_usd: 0.015 },
-  { id: "dataforseo", name: "DataForSEO", kind: "builtin", engines: ["google", "bing", "yandex"], devices: ["desktop", "mobile"], secrets: [secret("credentials", "dataforseo")], origins: ["https://api.dataforseo.com"], ready: false, via: null, mode: "auto", credit: null, enabled: true, per_request_usd: 0.002 },
+  { id: "dataforseo", name: "DataForSEO", kind: "builtin", engines: ["google", "bing", "yandex"], devices: ["desktop", "mobile"], secrets: [secret("credentials", "dataforseo", "saved")], origins: ["https://api.dataforseo.com"], ready: true, via: "own", mode: "auto", credit: null, enabled: true, per_request_usd: 0.002 },
   { id: "yandex-cloud", name: "Yandex Search API", kind: "builtin", engines: ["yandex"], devices: ["desktop", "mobile"], secrets: [secret("api_key", "yandex-cloud"), secret("folder_id", "yandex-cloud")], origins: ["https://searchapi.api.cloud.yandex.net"], ready: false, via: null, mode: "auto", credit: null, enabled: true, per_request_usd: 0.004 },
 ];
 
@@ -284,7 +291,7 @@ function refreshVia(provider: ProviderInfo) {
   const credit = cloud.signed_in && provider.credit !== null;
   provider.via =
     provider.mode === "own" ? (own ? "own" : null) : provider.mode === "credit" ? (credit ? "credit" : null) : own ? "own" : credit ? "credit" : null;
-  provider.ready = provider.kind === "browser" || provider.via !== null;
+  provider.ready = provider.via !== null;
 }
 
 function runAccountLogin() {
@@ -299,7 +306,8 @@ function runAccountLogin() {
 }
 
 const usage: ProviderUsage[] = [
-  { provider: "browser", month: "2026-10", requests: 38, successes: 36, failures: 2, cost_usd: 0, credit_usd: 0 },
+  { provider: "serper", month: "2026-10", requests: 38, successes: 36, failures: 2, cost_usd: 0.038, credit_usd: 0 },
+  { provider: "dataforseo", month: "2026-10", requests: 6, successes: 6, failures: 0, cost_usd: 0.012, credit_usd: 0 },
 ];
 
 const project: Project = {
@@ -382,20 +390,27 @@ function report(id: number): RankReport {
 }
 
 const snapshots = (): SnapshotSummary[] =>
-  summaries.map((summary) => ({
-    id: summary.snapshot_id,
-    keyword: summary.keyword,
-    engine: summary.engine,
-    country: "tr",
-    language: "tr",
-    device: "desktop",
-    depth: 10,
-    provider: "browser",
-    fetched_at: summary.created_at,
-    organic_count: 10,
-    total_results: 1_840_000,
-    cost_usd: 0,
-  }));
+  summaries.map((summary) => {
+    const provider = views.get(summary.snapshot_id)?.snapshot.provider ?? "serper";
+    return {
+      id: summary.snapshot_id,
+      keyword: summary.keyword,
+      engine: summary.engine,
+      country: "tr",
+      language: "tr",
+      device: "desktop",
+      depth: 10,
+      provider,
+      fetched_at: summary.created_at,
+      organic_count: 10,
+      total_results: 1_840_000,
+      cost_usd: providers.find((item) => item.id === provider)?.per_request_usd ?? 0,
+    };
+  });
+
+/** The first ready, enabled source of an engine's chain, as the backend picks it. */
+const sourceOf = (engine: Engine) =>
+  (settings.chains[engine] ?? []).find((id) => !settings.disabled?.includes(id) && providers.some((item) => item.id === id && item.ready)) ?? "serper";
 
 const overrides = new Map<Engine, unknown>();
 let specs: ProviderSpec[] = [];
@@ -409,6 +424,7 @@ const emit = (job: Job) => {
 
 function runAnalysis(request: AnalyzeRequest) {
   const keyword = request.search.query.keyword.trim();
+  const source = sourceOf(request.search.query.engine);
   const id = `job-${nextJob++}`;
   let job: Job = {
     id,
@@ -424,7 +440,7 @@ function runAnalysis(request: AnalyzeRequest) {
   };
   emit(job);
   const steps: Partial<Job>[] = [
-    { step: "page", detail: "browser:1/1" },
+    { step: "page", detail: `${source}:1/1` },
     ...Array.from({ length: 11 }, (_, done) => ({ step: "crawl", done, total: 10, detail: undefined })),
     { step: "domains", done: 0, total: 10 },
     { step: "volume" },
@@ -437,7 +453,7 @@ function runAnalysis(request: AnalyzeRequest) {
       if (index === steps.length - 1) {
         setTimeout(() => {
           const analysisId = Math.max(...views.keys()) + 1;
-          const view = analysisOf(keyword, analysisId, request.search.query.engine, new Date().toISOString());
+          const view = analysisOf(keyword, analysisId, request.search.query.engine, new Date().toISOString(), source);
           views.set(analysisId, view);
           summaries.unshift({
             id: analysisId,
@@ -496,12 +512,9 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       } satisfies AppInfo;
     case "get_settings":
       return structuredClone(settings);
-    case "save_settings": {
-      const next = args.settings as Settings;
-      if (next.browser.delay_secs < 10) throw new Error("browser.delay_secs must be at least 10");
-      settings = structuredClone(next);
+    case "save_settings":
+      settings = structuredClone(args.settings as Settings);
       return null;
-    }
     case "list_providers":
       return providers.map((provider) => ({
         ...provider,
@@ -572,7 +585,7 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       return null;
     }
     case "clear_jobs":
-      for (const [id, job] of jobs) if (job.status !== "running" && job.status !== "challenge") jobs.delete(id);
+      for (const [id, job] of jobs) if (job.status !== "running") jobs.delete(id);
       return null;
     case "list_analyses":
       return summaries.filter((summary) => !args.keyword || summary.keyword.includes(String(args.keyword)));
@@ -621,17 +634,18 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
         coverage: { matched: 10, usable: 10 },
       } satisfies ParsedPage;
     }
-    case "stored_pages":
-      return [
+    case "stored_pages": {
+      const view = views.get(args.snapshotId as number);
+      const body = JSON.stringify(
         {
-          page: 1,
-          url: "https://www.google.com/search?q=t%C3%BCrk+kahvesi+nas%C4%B1l+yap%C4%B1l%C4%B1r&hl=tr&gl=tr",
-          status: 0,
-          content_type: "text/html",
-          size: 812_340,
-          body: "<!doctype html><html lang=\"tr\"><head><title>türk kahvesi nasıl yapılır - Google'da Ara</title></head><body>…</body></html>",
+          searchParameters: { q: view?.snapshot.query.keyword ?? "", gl: "tr", hl: "tr", type: "search" },
+          organic: (view?.snapshot.organic ?? []).map((item) => ({ title: item.title, link: item.url, snippet: item.snippet, position: item.position })),
         },
-      ];
+        null,
+        2,
+      );
+      return [{ page: 1, url: "https://google.serper.dev/search", status: 200, content_type: "application/json", size: body.length, body }];
+    }
     case "reparse_snapshot":
       return structuredClone(views.get(args.snapshotId as number)?.snapshot);
     case "custom_specs":
@@ -656,9 +670,6 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
     case "export_rank_report":
     case "export_analysis":
       throw new Error("the preview does not write files");
-    case "close_browser":
-    case "reset_browser_profile":
-      return null;
     case "update_tranco":
       throw new Error("the preview does not download datasets");
     case "list_projects":
@@ -710,7 +721,7 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       return null;
     case "estimate_track": {
       const count = keywords.filter((item) => item.project_id === args.projectId).length;
-      return { searches: count, requests: count * 2, usd: 0 };
+      return { searches: count, requests: count * 2, usd: round(count * 2 * 0.001, 4) };
     }
     case "rank_report":
       return report(args.projectId as number);

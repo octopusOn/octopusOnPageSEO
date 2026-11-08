@@ -36,11 +36,20 @@ fn sign_in(workspace: &FinderWorkspace) {
 fn config(api: ApiConfig) -> ScanConfig {
     ScanConfig {
         domain: "acme.com".to_owned(),
-        engines: Vec::new(),
         pages_per_query: 1,
         api,
         ..ScanConfig::default()
     }
+}
+
+/// A scan with nothing that can run is refused before any request (ADR 0086).
+fn refused(workspace: &FinderWorkspace, config: ScanConfig, transport: &FakeTransport) {
+    let result = workspace.run_scan_with(config, &ScanControl::new(), transport, |_| {});
+    assert!(
+        matches!(result, Err(crate::FinderError::NoSource)),
+        "{result:?}"
+    );
+    assert_eq!(transport.requests().len(), 0);
 }
 
 fn scan(workspace: &FinderWorkspace, config: ScanConfig, transport: &FakeTransport) -> ScanMeta {
@@ -86,15 +95,16 @@ fn sources_without_a_key_run_on_credits_and_the_charges_are_recorded() {
     let dir = tempfile::tempdir().unwrap();
     let workspace = workspace(dir.path());
 
-    // Signed out: nothing to pay with, and the scan asks no API.
+    // Signed out: nothing to pay with, so the scan has no source and asks no API.
     let sources = workspace.credit_sources(&ApiConfig::default()).unwrap();
     let serper = sources.iter().find(|source| source.id == "serper").unwrap();
     assert_eq!(serper.via, None);
     assert!(serper.credit.is_none());
-    let idle = FakeTransport::new();
-    let meta = scan(&workspace, config(ApiConfig::default()), &idle);
-    assert_eq!(idle.requests().len(), 0);
-    assert_eq!(meta.credits.requests, 0);
+    refused(
+        &workspace,
+        config(ApiConfig::default()),
+        &FakeTransport::new(),
+    );
 
     sign_in(&workspace);
     let sources = workspace.credit_sources(&ApiConfig::default()).unwrap();
@@ -227,10 +237,7 @@ fn modes_are_saved_and_credit_only_sources_wait_for_an_account() {
         serpapi_key: "own-serpapi-key".to_owned(),
         ..ApiConfig::default()
     };
-    let none = FakeTransport::new();
-    let meta = scan(&workspace, config(api), &none);
-    assert_eq!(none.requests().len(), 0);
-    assert_eq!(meta.credits.requests, 0);
+    refused(&workspace, config(api), &FakeTransport::new());
 
     workspace
         .set_source_mode("serper", SourceMode::Auto)

@@ -39,19 +39,9 @@ pub(crate) enum JobKind {
 #[serde(rename_all = "lowercase")]
 pub(crate) enum JobStatus {
     Running,
-    /// The browser shows a check page that the person has to clear.
-    Challenge,
     Done,
     Failed,
     Cancelled,
-}
-
-/// A check page waiting for the person.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub(crate) struct JobChallenge {
-    provider: String,
-    kind: octopuson_serp::challenge::ChallengeKind,
-    url: String,
 }
 
 /// A job as the window sees it.
@@ -73,8 +63,6 @@ pub(crate) struct Job {
     /// Detail of the step: the provider, the keyword, seconds to wait.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) detail: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) challenge: Option<JobChallenge>,
     /// Analysis, snapshot or run id, once done.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) result: Option<i64>,
@@ -105,7 +93,6 @@ impl Job {
             done: 0,
             total: 0,
             detail: None,
-            challenge: None,
             result: None,
             error: None,
             attempts: Vec::new(),
@@ -120,7 +107,7 @@ impl Job {
     }
 
     pub(crate) const fn is_active(&self) -> bool {
-        matches!(self.status, JobStatus::Running | JobStatus::Challenge)
+        matches!(self.status, JobStatus::Running)
     }
 
     fn apply_search(&mut self, event: &SearchEvent) {
@@ -138,22 +125,6 @@ impl Job {
                 self.status = JobStatus::Running;
                 self.step = "page";
                 self.detail = Some(format!("{provider}:{page}/{pages}"));
-            }
-            SearchEvent::Challenge {
-                provider,
-                kind,
-                url,
-            } => {
-                self.status = JobStatus::Challenge;
-                self.challenge = Some(JobChallenge {
-                    provider: provider.clone(),
-                    kind: *kind,
-                    url: url.clone(),
-                });
-            }
-            SearchEvent::Resumed { .. } => {
-                self.status = JobStatus::Running;
-                self.challenge = None;
             }
         }
     }
@@ -186,27 +157,18 @@ impl Job {
                 engine,
             } => {
                 self.status = JobStatus::Running;
-                self.challenge = None;
                 self.step = "keyword";
                 self.done = u64::from(*done);
                 self.total = u64::from(*total);
                 self.detail = Some(keyword.clone());
                 self.engine = Some(*engine);
             }
-            TrackEvent::Search { event } => {
-                // Keep the keyword in view; only waits and check pages matter here.
-                if matches!(
-                    event,
-                    SearchEvent::Challenge { .. } | SearchEvent::Resumed { .. }
-                ) {
-                    self.apply_search(event);
-                }
-            }
+            // Keep the keyword in view: a provider's waits and pages are not shown here.
+            TrackEvent::Search { .. } => {}
         }
     }
 
     fn fail(&mut self, error: SerpAppError) {
-        self.challenge = None;
         if let SerpAppError::Search {
             error: octopuson_serp::provider::ProviderError::Cancelled,
             ..
@@ -282,17 +244,14 @@ fn spawn<R: tauri::Runtime>(
             let report = |change: &dyn Fn(&mut Job)| update(&handle, &job_id, change);
             let outcome = work(&workspace, &control, &report);
             let stopped = control.is_stopped();
-            update(&handle, &job_id, move |job| {
-                job.challenge = None;
-                match outcome {
-                    Ok(result) => {
-                        job.status = JobStatus::Done;
-                        job.result = Some(result);
-                        job.done = job.total;
-                    }
-                    Err(_) if stopped => job.status = JobStatus::Cancelled,
-                    Err(error) => job.fail(error),
+            update(&handle, &job_id, move |job| match outcome {
+                Ok(result) => {
+                    job.status = JobStatus::Done;
+                    job.result = Some(result);
+                    job.done = job.total;
                 }
+                Err(_) if stopped => job.status = JobStatus::Cancelled,
+                Err(error) => job.fail(error),
             });
         })
         .map_err(|error| {

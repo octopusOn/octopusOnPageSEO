@@ -1,6 +1,6 @@
 import type { Job } from "../api/types";
 
-export const isActive = (job: Job) => job.status === "running" || job.status === "challenge";
+export const isActive = (job: Job) => job.status === "running";
 
 /** Applies an update to the job list, ignoring updates older than what is shown. */
 export function mergeJob(jobs: Job[], update: Job): Job[] {

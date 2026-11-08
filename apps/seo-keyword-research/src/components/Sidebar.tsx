@@ -79,8 +79,6 @@ export function Sidebar({
             {running.map((job) => (
               <button
                 key={job.id}
-                className={job.check ? "attention" : undefined}
-                title={job.check ? t("checkTitle") : undefined}
                 onClick={() =>
                   onPage(job.kind === "cluster" || job.kind === "serp" ? "clusters" : job.kind === "search-console" ? "mapping" : job.kind === "google-login" || job.kind === "account-login" ? "sources" : "discover")
                 }

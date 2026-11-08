@@ -350,6 +350,7 @@ function ParserEditor({
   const [result, setResult] = useState<ParsedPage | null>(null);
   const [problem, setProblem] = useState("");
   const parsed = useMemo(() => parseJson<unknown>(text), [text]);
+  // Only the former browser mode stored engine pages that these selectors read.
   const snapshots = useQuery({
     queryKey: ["snapshots", "", info.engine, "browser"],
     queryFn: async () => (await api.snapshots({ engine: info.engine, limit: 100 })).filter((item) => item.provider === "browser"),

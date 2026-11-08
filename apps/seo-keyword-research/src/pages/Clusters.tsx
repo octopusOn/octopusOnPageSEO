@@ -140,14 +140,6 @@ function ClusterSettings({
             {!estimate.provider && ` · ${estimate.skipped.map(([id, reason]) => `${id}: ${reason}`).join("; ")}`}
           </p>
         )}
-        {estimate?.provider === "browser" && settings && (
-          <p className="faint small">
-            {t("serpBrowserNote", {
-              seconds: settings.browser.delay_secs,
-              minutes: number(Math.ceil((estimate.keywords * settings.browser.delay_secs) / 60), lang, 0),
-            })}
-          </p>
-        )}
         <div className="row end">
           <Button busy={estimating.isPending} onClick={() => estimating.mutate()}>
             {t("estimate")}

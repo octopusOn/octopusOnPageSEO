@@ -107,7 +107,7 @@ export function Analyze({
   const seen = useRef(new Set<string>());
   useEffect(() => {
     for (const job of active) {
-      if (job.status === "running" || job.status === "challenge") seen.current.add(job.id);
+      if (job.status === "running") seen.current.add(job.id);
       else if (seen.current.delete(job.id) && job.status === "done" && job.result !== undefined) {
         void queryClient.invalidateQueries({ queryKey: ["analyses"] });
         onSelect(job.result);
@@ -214,7 +214,7 @@ export function Analyze({
               {firstReady
                 ? firstReady.estimate.usd > 0
                   ? t("costEstimate", { usd: usd(firstReady.estimate.usd, lang), provider: firstReady.provider })
-                  : t("costFree")
+                  : t("costSource", { provider: firstReady.provider })
                 : ""}
             </span>
           </div>

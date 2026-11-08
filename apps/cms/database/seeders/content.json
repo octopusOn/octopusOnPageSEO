@@ -3842,7 +3842,7 @@
               "data": {
                 "eyebrow": "SERP analysis",
                 "title": "A rank tracker and SERP analysis tool in one",
-                "subtitle": "Check positions for free in a browser window, or connect APIs for scale. Every score shows how it was calculated.",
+                "subtitle": "Rankings come from the search APIs you choose, on your own key or OctopusOn credits. Every score shows how it was calculated.",
                 "items": [
                   {
                     "icon": "search",
@@ -3881,9 +3881,9 @@
                     "link": ""
                   },
                   {
-                    "icon": "lock",
-                    "title": "Free browser mode",
-                    "text": "No API key needed: searches run in a visible Chrome or Edge window at a gentle pace.",
+                    "icon": "zap",
+                    "title": "Your key or OctopusOn credits",
+                    "text": "Serper, DataForSEO, SerpApi and the Yandex Search API, with a cost estimate and a monthly budget before every run.",
                     "link": ""
                   },
                   {
@@ -3903,11 +3903,10 @@
                   {
                     "anchor": "sources",
                     "icon": "search",
-                    "title": "Check rankings for free, or at scale with APIs",
-                    "text": "Start without any key, then add data sources when you need more volume, mobile results or page-level Google results.",
+                    "title": "Rankings from the search APIs you choose",
+                    "text": "Connect your own keys or use OctopusOn credits, and choose the order of the sources for each search engine.",
                     "bullets": [
-                      "Free browser mode for Google, Bing and Yandex: a visible Chrome or Edge window, 30 seconds between searches and 100 searches per engine per day by default",
-                      "Optional APIs with your own key or OctopusOn credits: DataForSEO, Serper, SerpApi and the Yandex Search API",
+                      "DataForSEO, Serper, SerpApi and the Yandex Search API, with your own key or OctopusOn credits",
                       "Custom providers mapped with JSONPath, CSS selectors or regex",
                       "Monthly budgets and a cost estimate before every run"
                     ]
@@ -3951,20 +3950,12 @@
               }
             },
             {
-              "id": "seed001y",
-              "type": "note",
-              "data": {
-                "title": "About the free browser mode",
-                "text": "It searches in a visible browser window, one query at a time, with a fixed pause and a daily limit. When a search engine shows a consent or check page, you clear it yourself; the app never solves or hides from it. Automated searching may conflict with a search engine's terms, so use an API for heavy tracking."
-              }
-            },
-            {
               "id": "on000g",
               "type": "api_options",
               "data": {
                 "eyebrow": "100% free and open source",
-                "title": "Free forever. APIs are optional",
-                "subtitle": "There is no paid version, no trial and no limit: every program is free and open source. Search APIs are an optional extra for more data: bring your own keys, or use one OctopusOn connection for all of them.",
+                "title": "The program is free. Rankings come from APIs",
+                "subtitle": "There is no paid version, no trial and no limit: the program is free and open source. Rankings come from search APIs: bring your own keys, or use one OctopusOn connection for all of them.",
                 "items": [
                   {
                     "icon": "lock",
@@ -3981,7 +3972,7 @@
                   },
                   {
                     "icon": "link",
-                    "badge": "Optional",
+                    "badge": "Your choice",
                     "title": "Your own API keys",
                     "text": "Connect the providers you already pay for and strengthen the analysis with their data.",
                     "bullets": [
@@ -3995,7 +3986,7 @@
                   },
                   {
                     "icon": "zap",
-                    "badge": "Optional",
+                    "badge": "Your choice",
                     "title": "One OctopusOn connection",
                     "text": "Skip the sign-ups: connect once at my.octopuson.com and every program uses every supported API with prepaid credits.",
                     "bullets": [
@@ -4018,7 +4009,7 @@
                 "items": [
                   {
                     "question": "Is the SERP Checker free?",
-                    "answer": "Yes. The program is 100% free and open source, and its browser mode checks Google, Bing and Yandex without any API key. Paid APIs are optional: use your own keys or OctopusOn credits."
+                    "answer": "Yes. The program is 100% free and open source. Rankings come from search APIs: use your own DataForSEO, Serper, SerpApi or Yandex Search API key and pay the provider directly, or use OctopusOn credits."
                   },
                   {
                     "question": "Which search engines and countries are supported?",
@@ -4027,10 +4018,6 @@
                   {
                     "question": "Does it detect AI Overviews?",
                     "answer": "Yes. It detects AI answers on the result page (Google AI Overviews, Yandex Neuro and Bing Copilot) and takes them into account in the opportunity score. It does not track citations inside ChatGPT or Perplexity."
-                  },
-                  {
-                    "question": "Does browser mode solve CAPTCHAs?",
-                    "answer": "No. When a search engine shows a CAPTCHA, the window waits for you to clear it. For large keyword lists, use an API source."
                   },
                   {
                     "question": "Where is my data stored?",
@@ -4061,8 +4048,8 @@
               "id": "xsrpencta",
               "type": "cta",
               "data": {
-                "title": "Check your first rankings for free",
-                "text": "Download OctopusOn SERP Checker and see where your pages rank on Google, Bing and Yandex.",
+                "title": "Check your first rankings",
+                "text": "Download OctopusOn SERP Checker, connect an API key or OctopusOn credits and see where your pages rank on Google, Bing and Yandex.",
                 "button_label": "Download free",
                 "action": "download",
                 "product": "serp-checker",
@@ -4105,7 +4092,7 @@
               "data": {
                 "eyebrow": "SERP analizi",
                 "title": "Sıralama takibi ve SERP analizi tek araçta",
-                "subtitle": "Pozisyonları tarayıcı penceresinde ücretsiz kontrol edin ya da ölçek için API bağlayın. Her puan nasıl hesaplandığını gösterir.",
+                "subtitle": "Sıralamalar seçtiğiniz arama API'lerinden gelir; kendi anahtarınızla ya da OctopusOn kredisiyle. Her puan nasıl hesaplandığını gösterir.",
                 "items": [
                   {
                     "icon": "search",
@@ -4144,9 +4131,9 @@
                     "link": ""
                   },
                   {
-                    "icon": "lock",
-                    "title": "Ücretsiz tarayıcı modu",
-                    "text": "API anahtarı gerekmez: aramalar görünür bir Chrome ya da Edge penceresinde, sakin bir hızla yapılır.",
+                    "icon": "zap",
+                    "title": "Kendi anahtarınız ya da OctopusOn kredisi",
+                    "text": "Serper, DataForSEO, SerpApi ve Yandex Search API; her çalıştırmadan önce maliyet tahmini ve aylık bütçe.",
                     "link": ""
                   },
                   {
@@ -4166,11 +4153,10 @@
                   {
                     "anchor": "sources",
                     "icon": "search",
-                    "title": "Sıralamaları ücretsiz ya da API'lerle ölçekli kontrol edin",
-                    "text": "Hiçbir anahtar olmadan başlayın; daha fazla hacim, mobil sonuçlar ya da Google'da sayfa düzeyinde sonuç gerektiğinde veri kaynağı ekleyin.",
+                    "title": "Sıralamalar seçtiğiniz arama API'lerinden",
+                    "text": "Kendi anahtarlarınızı bağlayın ya da OctopusOn kredisi kullanın; her arama motoru için kaynakların sırasını siz belirleyin.",
                     "bullets": [
-                      "Google, Bing ve Yandex için ücretsiz tarayıcı modu: görünür bir Chrome ya da Edge penceresi, aramalar arasında 30 saniye, varsayılan olarak arama motoru başına günde 100 arama",
-                      "Kendi anahtarınız ya da OctopusOn kredisiyle isteğe bağlı API'ler: DataForSEO, Serper, SerpApi ve Yandex Search API",
+                      "Kendi anahtarınız ya da OctopusOn kredisiyle DataForSEO, Serper, SerpApi ve Yandex Search API",
                       "JSONPath, CSS seçicisi ya da regex ile tanımlanan özel sağlayıcılar",
                       "Aylık bütçeler ve her çalıştırmadan önce maliyet tahmini"
                     ]
@@ -4214,20 +4200,12 @@
               }
             },
             {
-              "id": "seed0023",
-              "type": "note",
-              "data": {
-                "title": "Ücretsiz tarayıcı modu hakkında",
-                "text": "Görünür bir tarayıcı penceresinde, her seferinde tek sorgu, sabit bir bekleme ve günlük bir sınırla arar. Arama motoru bir çerez ya da doğrulama sayfası gösterirse onu siz geçersiniz; uygulama bunu asla çözmez ya da ondan saklanmaz. Otomatik arama, arama motorunun kullanım koşullarıyla çelişebilir; yoğun takip için API kullanın."
-              }
-            },
-            {
               "id": "on000h",
               "type": "api_options",
               "data": {
                 "eyebrow": "%100 ücretsiz ve açık kaynak",
-                "title": "Hep ücretsiz. API'ler isteğe bağlı",
-                "subtitle": "Ücretli sürüm, deneme süresi ya da sınır yok: her program ücretsiz ve açık kaynaktır. Arama API'leri daha fazla veri için isteğe bağlı bir ektir: kendi anahtarlarınızı bağlayın ya da hepsi için tek bir OctopusOn bağlantısı kullanın.",
+                "title": "Program ücretsiz. Sıralamalar API'lerden gelir",
+                "subtitle": "Ücretli sürüm, deneme süresi ya da sınır yok: program ücretsiz ve açık kaynaktır. Sıralamalar arama API'lerinden gelir: kendi anahtarlarınızı bağlayın ya da hepsi için tek bir OctopusOn bağlantısı kullanın.",
                 "items": [
                   {
                     "icon": "lock",
@@ -4244,7 +4222,7 @@
                   },
                   {
                     "icon": "link",
-                    "badge": "İsteğe bağlı",
+                    "badge": "Seçim sizin",
                     "title": "Kendi API anahtarlarınız",
                     "text": "Zaten ödediğiniz sağlayıcıları bağlayın, analizi onların verileriyle güçlendirin.",
                     "bullets": [
@@ -4258,7 +4236,7 @@
                   },
                   {
                     "icon": "zap",
-                    "badge": "İsteğe bağlı",
+                    "badge": "Seçim sizin",
                     "title": "Tek OctopusOn bağlantısı",
                     "text": "Ayrı ayrı üyeliklerle uğraşmayın: my.octopuson.com'da bir kez bağlanın, tüm programlar desteklenen tüm API'leri ön ödemeli kredilerle kullansın.",
                     "bullets": [
@@ -4281,7 +4259,7 @@
                 "items": [
                   {
                     "question": "SERP Checker ücretsiz mi?",
-                    "answer": "Evet. Program %100 ücretsiz ve açık kaynaktır; tarayıcı modu Google, Bing ve Yandex'i API anahtarı olmadan kontrol eder. Ücretli API'ler isteğe bağlıdır: kendi anahtarlarınızı ya da OctopusOn kredisini kullanın."
+                    "answer": "Evet. Program %100 ücretsiz ve açık kaynaktır. Sıralamalar arama API'lerinden gelir: kendi DataForSEO, Serper, SerpApi ya da Yandex Search API anahtarınızı kullanıp ücreti doğrudan sağlayıcıya ödeyin ya da OctopusOn kredisi kullanın."
                   },
                   {
                     "question": "Hangi arama motorları ve ülkeler destekleniyor?",
@@ -4290,10 +4268,6 @@
                   {
                     "question": "AI Overviews'u algılıyor mu?",
                     "answer": "Evet. Sonuç sayfasındaki YZ cevaplarını (Google AI Overviews, Yandex Neuro ve Bing Copilot) algılar ve fırsat puanında hesaba katar. ChatGPT ya da Perplexity içindeki alıntıları takip etmez."
-                  },
-                  {
-                    "question": "Tarayıcı modu CAPTCHA çözüyor mu?",
-                    "answer": "Hayır. Arama motoru CAPTCHA gösterdiğinde pencere sizin çözmenizi bekler. Büyük kelime listeleri için bir API kaynağı kullanın."
                   },
                   {
                     "question": "Verilerim nerede saklanıyor?",
@@ -4324,8 +4298,8 @@
               "id": "xsrptrcta",
               "type": "cta",
               "data": {
-                "title": "İlk sıralamalarınızı ücretsiz kontrol edin",
-                "text": "OctopusOn SERP Checker'ı indirin, sayfalarınızın Google, Bing ve Yandex'te kaçıncı sırada olduğunu görün.",
+                "title": "İlk sıralamalarınızı kontrol edin",
+                "text": "OctopusOn SERP Checker'ı indirin, bir API anahtarı ya da OctopusOn kredisi bağlayın ve sayfalarınızın Google, Bing ve Yandex'te kaçıncı sırada olduğunu görün.",
                 "button_label": "Ücretsiz indir",
                 "action": "download",
                 "product": "serp-checker",
@@ -4368,7 +4342,7 @@
               "data": {
                 "eyebrow": "SERP-Analyse",
                 "title": "Rank Tracker und SERP-Analyse-Tool in einem",
-                "subtitle": "Prüfen Sie Positionen kostenlos in einem Browserfenster oder binden Sie für große Mengen APIs an. Jeder Score zeigt, wie er berechnet wurde.",
+                "subtitle": "Rankings kommen aus den Such-APIs Ihrer Wahl – mit eigenem Schlüssel oder OctopusOn-Credits. Jeder Score zeigt, wie er berechnet wurde.",
                 "items": [
                   {
                     "icon": "search",
@@ -4407,9 +4381,9 @@
                     "link": ""
                   },
                   {
-                    "icon": "lock",
-                    "title": "Kostenloser Browsermodus",
-                    "text": "Kein API-Schlüssel nötig: Suchen laufen in einem sichtbaren Chrome- oder Edge-Fenster in gemächlichem Tempo.",
+                    "icon": "zap",
+                    "title": "Eigener Schlüssel oder OctopusOn-Credits",
+                    "text": "Serper, DataForSEO, SerpApi und die Yandex Search API, mit Kostenschätzung und Monatsbudget vor jedem Lauf.",
                     "link": ""
                   },
                   {
@@ -4429,11 +4403,10 @@
                   {
                     "anchor": "sources",
                     "icon": "search",
-                    "title": "Rankings kostenlos prüfen – oder in großem Umfang per API",
-                    "text": "Starten Sie ganz ohne Schlüssel und fügen Sie Datenquellen hinzu, wenn Sie mehr Volumen, mobile Ergebnisse oder Google-Ergebnisse auf Seitenebene brauchen.",
+                    "title": "Rankings aus den Such-APIs Ihrer Wahl",
+                    "text": "Verbinden Sie eigene Schlüssel oder nutzen Sie OctopusOn-Credits und legen Sie für jede Suchmaschine die Reihenfolge der Quellen fest.",
                     "bullets": [
-                      "Kostenloser Browsermodus für Google, Bing und Yandex: ein sichtbares Chrome- oder Edge-Fenster, standardmäßig 30 Sekunden zwischen den Suchen und 100 Suchen pro Suchmaschine und Tag",
-                      "Optionale APIs mit eigenem Schlüssel oder OctopusOn-Credits: DataForSEO, Serper, SerpApi und die Yandex Search API",
+                      "DataForSEO, Serper, SerpApi und die Yandex Search API mit eigenem Schlüssel oder OctopusOn-Credits",
                       "Eigene Anbieter, zugeordnet per JSONPath, CSS-Selektoren oder Regex",
                       "Monatsbudgets und eine Kostenschätzung vor jedem Lauf"
                     ]
@@ -4477,20 +4450,12 @@
               }
             },
             {
-              "id": "seed0028",
-              "type": "note",
-              "data": {
-                "title": "Zum kostenlosen Browsermodus",
-                "text": "Er sucht in einem sichtbaren Browserfenster, eine Anfrage nach der anderen, mit fester Pause und Tageslimit. Zeigt eine Suchmaschine eine Einwilligungs- oder Prüfseite, bestätigen Sie diese selbst; die App löst sie nie und verbirgt sich nicht davor. Automatisierte Suchen können den Nutzungsbedingungen einer Suchmaschine widersprechen – nutzen Sie für umfangreiches Tracking eine API."
-              }
-            },
-            {
               "id": "on000i",
               "type": "api_options",
               "data": {
                 "eyebrow": "100 % kostenlos und Open Source",
-                "title": "Für immer kostenlos. APIs sind optional",
-                "subtitle": "Es gibt keine Bezahlversion, keine Testphase und keine Limits: Jedes Programm ist kostenlos und Open Source. Such-APIs sind ein optionales Extra für mehr Daten: Verbinden Sie eigene Schlüssel oder nutzen Sie alle über eine OctopusOn-Verbindung.",
+                "title": "Das Programm ist kostenlos. Rankings kommen aus APIs",
+                "subtitle": "Es gibt keine Bezahlversion, keine Testphase und keine Limits: Das Programm ist kostenlos und Open Source. Rankings kommen aus Such-APIs: Verbinden Sie eigene Schlüssel oder nutzen Sie alle über eine OctopusOn-Verbindung.",
                 "items": [
                   {
                     "icon": "lock",
@@ -4507,7 +4472,7 @@
                   },
                   {
                     "icon": "link",
-                    "badge": "Optional",
+                    "badge": "Ihre Wahl",
                     "title": "Eigene API-Schlüssel",
                     "text": "Verbinden Sie die Anbieter, für die Sie schon zahlen, und stärken Sie die Analyse mit deren Daten.",
                     "bullets": [
@@ -4521,7 +4486,7 @@
                   },
                   {
                     "icon": "zap",
-                    "badge": "Optional",
+                    "badge": "Ihre Wahl",
                     "title": "Eine OctopusOn-Verbindung",
                     "text": "Sparen Sie sich die Anmeldungen: einmal auf my.octopuson.com verbinden, und jedes Programm nutzt jede unterstützte API mit Prepaid-Credits.",
                     "bullets": [
@@ -4544,7 +4509,7 @@
                 "items": [
                   {
                     "question": "Ist der SERP Checker kostenlos?",
-                    "answer": "Ja. Das Programm ist zu 100 % kostenlos und Open Source, und sein Browsermodus prüft Google, Bing und Yandex ganz ohne API-Schlüssel. Kostenpflichtige APIs sind optional: Nutzen Sie eigene Schlüssel oder OctopusOn-Credits."
+                    "answer": "Ja. Das Programm ist zu 100 % kostenlos und Open Source. Rankings kommen aus Such-APIs: Nutzen Sie Ihren eigenen Schlüssel für DataForSEO, Serper, SerpApi oder die Yandex Search API und bezahlen Sie den Anbieter direkt, oder nutzen Sie OctopusOn-Credits."
                   },
                   {
                     "question": "Welche Suchmaschinen und Länder werden unterstützt?",
@@ -4553,10 +4518,6 @@
                   {
                     "question": "Erkennt er AI Overviews?",
                     "answer": "Ja. Er erkennt KI-Antworten auf der Ergebnisseite (Google AI Overviews, Yandex Neuro und Bing Copilot) und berücksichtigt sie im Chancen-Score. Zitierungen innerhalb von ChatGPT oder Perplexity verfolgt er nicht."
-                  },
-                  {
-                    "question": "Löst der Browsermodus CAPTCHAs?",
-                    "answer": "Nein. Zeigt eine Suchmaschine ein CAPTCHA, wartet das Fenster, bis Sie es selbst lösen. Für große Keyword-Listen nutzen Sie eine API-Quelle."
                   },
                   {
                     "question": "Wo werden meine Daten gespeichert?",
@@ -4587,8 +4548,8 @@
               "id": "xsrpdecta",
               "type": "cta",
               "data": {
-                "title": "Prüfen Sie Ihre ersten Rankings kostenlos",
-                "text": "Laden Sie OctopusOn SERP Checker herunter und sehen Sie, wo Ihre Seiten bei Google, Bing und Yandex ranken.",
+                "title": "Prüfen Sie Ihre ersten Rankings",
+                "text": "Laden Sie OctopusOn SERP Checker herunter, verbinden Sie einen API-Schlüssel oder OctopusOn-Credits und sehen Sie, wo Ihre Seiten bei Google, Bing und Yandex ranken.",
                 "button_label": "Kostenlos herunterladen",
                 "action": "download",
                 "product": "serp-checker",
@@ -4631,7 +4592,7 @@
               "data": {
                 "eyebrow": "Análisis de SERP",
                 "title": "Un rank tracker y una herramienta de análisis de SERP en uno",
-                "subtitle": "Comprueba posiciones gratis en una ventana del navegador o conecta API para trabajar a escala. Cada puntuación muestra cómo se ha calculado.",
+                "subtitle": "Las posiciones vienen de las API de búsqueda que elijas, con tu propia clave o con créditos de OctopusOn. Cada puntuación muestra cómo se ha calculado.",
                 "items": [
                   {
                     "icon": "search",
@@ -4670,9 +4631,9 @@
                     "link": ""
                   },
                   {
-                    "icon": "lock",
-                    "title": "Modo navegador gratuito",
-                    "text": "Sin clave de API: las búsquedas se ejecutan en una ventana visible de Chrome o Edge a un ritmo pausado.",
+                    "icon": "zap",
+                    "title": "Tu clave o créditos de OctopusOn",
+                    "text": "Serper, DataForSEO, SerpApi y Yandex Search API, con una estimación de coste y un presupuesto mensual antes de cada ejecución.",
                     "link": ""
                   },
                   {
@@ -4692,11 +4653,10 @@
                   {
                     "anchor": "sources",
                     "icon": "search",
-                    "title": "Comprueba posiciones gratis, o a escala con API",
-                    "text": "Empieza sin ninguna clave y añade fuentes de datos cuando necesites más volumen, resultados móviles o resultados de Google por página.",
+                    "title": "Posiciones desde las API de búsqueda que elijas",
+                    "text": "Conecta tus propias claves o usa créditos de OctopusOn, y elige el orden de las fuentes para cada buscador.",
                     "bullets": [
-                      "Modo navegador gratuito para Google, Bing y Yandex: una ventana visible de Chrome o Edge, 30 segundos entre búsquedas y 100 búsquedas por buscador al día de forma predeterminada",
-                      "API opcionales con tu propia clave o créditos de OctopusOn: DataForSEO, Serper, SerpApi y Yandex Search API",
+                      "DataForSEO, Serper, SerpApi y Yandex Search API con tu propia clave o créditos de OctopusOn",
                       "Proveedores personalizados mapeados con JSONPath, selectores CSS o regex",
                       "Presupuestos mensuales y una estimación de coste antes de cada ejecución"
                     ]
@@ -4740,20 +4700,12 @@
               }
             },
             {
-              "id": "seed002d",
-              "type": "note",
-              "data": {
-                "title": "Sobre el modo navegador gratuito",
-                "text": "Busca en una ventana de navegador visible, una consulta cada vez, con una pausa fija y un límite diario. Si un buscador muestra una página de consentimiento o de verificación, la resuelves tú; la app nunca la resuelve ni se oculta de ella. Las búsquedas automatizadas pueden ir contra las condiciones de un buscador, así que usa una API para un seguimiento intensivo."
-              }
-            },
-            {
               "id": "on000j",
               "type": "api_options",
               "data": {
                 "eyebrow": "100 % gratis y de código abierto",
-                "title": "Gratis para siempre. Las API son opcionales",
-                "subtitle": "No hay versión de pago, ni periodo de prueba, ni límites: cada programa es gratuito y de código abierto. Las API de búsqueda son un extra opcional para tener más datos: conecta tus propias claves o úsalas todas con una sola conexión de OctopusOn.",
+                "title": "El programa es gratis. Las posiciones vienen de API",
+                "subtitle": "No hay versión de pago, ni periodo de prueba, ni límites: el programa es gratuito y de código abierto. Las posiciones vienen de API de búsqueda: conecta tus propias claves o úsalas todas con una sola conexión de OctopusOn.",
                 "items": [
                   {
                     "icon": "lock",
@@ -4770,7 +4722,7 @@
                   },
                   {
                     "icon": "link",
-                    "badge": "Opcional",
+                    "badge": "Tú eliges",
                     "title": "Tus propias claves de API",
                     "text": "Conecta los proveedores que ya pagas y refuerza el análisis con sus datos.",
                     "bullets": [
@@ -4784,7 +4736,7 @@
                   },
                   {
                     "icon": "zap",
-                    "badge": "Opcional",
+                    "badge": "Tú eliges",
                     "title": "Una sola conexión de OctopusOn",
                     "text": "Olvídate de los registros: conéctate una vez en my.octopuson.com y cada programa usa todas las API compatibles con créditos prepago.",
                     "bullets": [
@@ -4807,7 +4759,7 @@
                 "items": [
                   {
                     "question": "¿SERP Checker es gratis?",
-                    "answer": "Sí. El programa es 100 % gratis y de código abierto, y su modo navegador comprueba Google, Bing y Yandex sin ninguna clave de API. Las API de pago son opcionales: usa tus propias claves o créditos de OctopusOn."
+                    "answer": "Sí. El programa es 100 % gratis y de código abierto. Las posiciones vienen de API de búsqueda: usa tu propia clave de DataForSEO, Serper, SerpApi o Yandex Search API y paga directamente al proveedor, o usa créditos de OctopusOn."
                   },
                   {
                     "question": "¿Qué buscadores y países admite?",
@@ -4816,10 +4768,6 @@
                   {
                     "question": "¿Detecta los AI Overviews?",
                     "answer": "Sí. Detecta las respuestas de IA en la página de resultados (Google AI Overviews, Yandex Neuro y Bing Copilot) y las tiene en cuenta en la puntuación de oportunidad. No hace seguimiento de las citas dentro de ChatGPT o Perplexity."
-                  },
-                  {
-                    "question": "¿El modo navegador resuelve CAPTCHAs?",
-                    "answer": "No. Cuando un buscador muestra un CAPTCHA, la ventana espera a que lo resuelvas tú. Para listas grandes de palabras clave, usa una fuente de API."
                   },
                   {
                     "question": "¿Dónde se guardan mis datos?",
@@ -4850,8 +4798,8 @@
               "id": "xsrpescta",
               "type": "cta",
               "data": {
-                "title": "Comprueba gratis tus primeras posiciones",
-                "text": "Descarga OctopusOn SERP Checker y descubre en qué posición aparecen tus páginas en Google, Bing y Yandex.",
+                "title": "Comprueba tus primeras posiciones",
+                "text": "Descarga OctopusOn SERP Checker, conecta una clave de API o créditos de OctopusOn y descubre en qué posición aparecen tus páginas en Google, Bing y Yandex.",
                 "button_label": "Descargar gratis",
                 "action": "download",
                 "product": "serp-checker",
@@ -5979,7 +5927,7 @@
                   {
                     "icon": "search",
                     "title": "site: search tool",
-                    "text": "Collect indexed URLs from site: searches on Google, Bing, Yandex and DuckDuckGo, with automatic subdirectory queries.",
+                    "text": "Collect indexed URLs from site: searches through Serper, SerpApi, Google Custom Search and Yandex XML, with automatic subdirectory queries.",
                     "link": ""
                   },
                   {
@@ -6036,12 +5984,12 @@
                     "anchor": "discover",
                     "icon": "search",
                     "title": "Find the URLs search engines still remember",
-                    "text": "Free sources first, optional APIs when you need more.",
+                    "text": "Sitemaps, web archives and your own URL lists for free, search APIs for site: searches.",
                     "bullets": [
-                      "site: searches on Google, Bing, Yandex and DuckDuckGo in a browser you watch, no key needed",
+                      "site: searches through Serper, SerpApi, Google Custom Search and Yandex XML",
                       "XML sitemaps, robots.txt, extra keywords and ready-made search operators",
                       "URL lists pasted in or imported from Search Console and Yandex Webmaster",
-                      "Optional Serper and SerpApi with your own key or OctopusOn credits",
+                      "Serper and SerpApi with your own key or OctopusOn credits; Google Custom Search and Yandex XML with your own key",
                       "Wayback Machine and Common Crawl marks for URLs that were archived"
                     ]
                   },
@@ -6143,7 +6091,7 @@
                 "items": [
                   {
                     "question": "Is the Index Checker free?",
-                    "answer": "Yes, 100% free and open source. site: searches, sitemaps and every check work without an API key; Serper and SerpApi are optional."
+                    "answer": "Yes, 100% free and open source. Sitemaps, web archives, your own URL lists and every check work without an API key; site: searches run through Serper or SerpApi (your own key or OctopusOn credits), Google Custom Search or Yandex XML."
                   },
                   {
                     "question": "Does it show Google Search Console's index status?",
@@ -6235,7 +6183,7 @@
                   {
                     "icon": "search",
                     "title": "site: arama aracı",
-                    "text": "Google, Bing, Yandex ve DuckDuckGo'da site: aramalarından, otomatik alt dizin sorgularıyla dizindeki URL'leri toplayın.",
+                    "text": "Serper, SerpApi, Google Custom Search ve Yandex XML üzerinden yapılan site: aramalarından, otomatik alt dizin sorgularıyla dizindeki URL'leri toplayın.",
                     "link": ""
                   },
                   {
@@ -6292,12 +6240,12 @@
                     "anchor": "discover",
                     "icon": "search",
                     "title": "Arama motorlarının hâlâ hatırladığı URL'leri bulun",
-                    "text": "Önce ücretsiz kaynaklar, daha fazlası gerektiğinde isteğe bağlı API'ler.",
+                    "text": "Site haritaları, web arşivleri ve kendi URL listeleriniz ücretsiz; site: aramaları için arama API'leri.",
                     "bullets": [
-                      "Google, Bing, Yandex ve DuckDuckGo'da, izlediğiniz bir tarayıcıda site: aramaları; anahtar gerekmez",
+                      "Serper, SerpApi, Google Custom Search ve Yandex XML üzerinden site: aramaları",
                       "XML site haritaları, robots.txt, ek kelimeler ve hazır arama operatörleri",
                       "Yapıştırılan ya da Search Console ve Yandex Webmaster'dan aktarılan URL listeleri",
-                      "Kendi anahtarınız ya da OctopusOn kredisiyle isteğe bağlı Serper ve SerpApi",
+                      "Serper ve SerpApi kendi anahtarınızla ya da OctopusOn kredisiyle; Google Custom Search ve Yandex XML kendi anahtarınızla",
                       "Arşivlenmiş URL'ler için Wayback Machine ve Common Crawl işaretleri"
                     ]
                   },
@@ -6399,7 +6347,7 @@
                 "items": [
                   {
                     "question": "Index Checker ücretsiz mi?",
-                    "answer": "Evet, %100 ücretsiz ve açık kaynak. site: aramaları, site haritaları ve tüm kontroller API anahtarı olmadan çalışır; Serper ve SerpApi isteğe bağlıdır."
+                    "answer": "Evet, %100 ücretsiz ve açık kaynak. Site haritaları, web arşivleri, kendi URL listeleriniz ve tüm kontroller API anahtarı olmadan çalışır; site: aramaları Serper ya da SerpApi (kendi anahtarınız ya da OctopusOn kredisi), Google Custom Search ya da Yandex XML üzerinden yapılır."
                   },
                   {
                     "question": "Google Search Console'daki dizin durumunu gösteriyor mu?",
@@ -6491,7 +6439,7 @@
                   {
                     "icon": "search",
                     "title": "site:-Suche",
-                    "text": "Sammeln Sie indexierte URLs aus site:-Suchen bei Google, Bing, Yandex und DuckDuckGo, mit automatischen Abfragen für Unterverzeichnisse.",
+                    "text": "Sammeln Sie indexierte URLs aus site:-Suchen über Serper, SerpApi, Google Custom Search und Yandex XML, mit automatischen Abfragen für Unterverzeichnisse.",
                     "link": ""
                   },
                   {
@@ -6548,12 +6496,12 @@
                     "anchor": "discover",
                     "icon": "search",
                     "title": "Finden Sie die URLs, an die sich Suchmaschinen noch erinnern",
-                    "text": "Zuerst kostenlose Quellen, optionale APIs, wenn Sie mehr brauchen.",
+                    "text": "Sitemaps, Webarchive und eigene URL-Listen kostenlos, Such-APIs für site:-Suchen.",
                     "bullets": [
-                      "site:-Suchen bei Google, Bing, Yandex und DuckDuckGo in einem Browser, dem Sie zusehen können – ohne Schlüssel",
+                      "site:-Suchen über Serper, SerpApi, Google Custom Search und Yandex XML",
                       "XML-Sitemaps, robots.txt, zusätzliche Keywords und fertige Suchoperatoren",
                       "URL-Listen, eingefügt oder aus Search Console und Yandex Webmaster importiert",
-                      "Optional Serper und SerpApi mit eigenem Schlüssel oder OctopusOn-Credits",
+                      "Serper und SerpApi mit eigenem Schlüssel oder OctopusOn-Credits, Google Custom Search und Yandex XML mit eigenem Schlüssel",
                       "Markierungen aus Wayback Machine und Common Crawl für archivierte URLs"
                     ]
                   },
@@ -6655,7 +6603,7 @@
                 "items": [
                   {
                     "question": "Ist der Index Checker kostenlos?",
-                    "answer": "Ja, zu 100 % kostenlos und Open Source. site:-Suchen, Sitemaps und alle Prüfungen funktionieren ohne API-Schlüssel; Serper und SerpApi sind optional."
+                    "answer": "Ja, zu 100 % kostenlos und Open Source. Sitemaps, Webarchive, eigene URL-Listen und alle Prüfungen funktionieren ohne API-Schlüssel; site:-Suchen laufen über Serper oder SerpApi (eigener Schlüssel oder OctopusOn-Credits), Google Custom Search oder Yandex XML."
                   },
                   {
                     "question": "Zeigt er den Indexierungsstatus aus der Google Search Console?",
@@ -6747,7 +6695,7 @@
                   {
                     "icon": "search",
                     "title": "Herramienta de búsqueda site:",
-                    "text": "Recopila URL indexadas con búsquedas site: en Google, Bing, Yandex y DuckDuckGo, con consultas automáticas por subdirectorio.",
+                    "text": "Recopila URL indexadas con búsquedas site: a través de Serper, SerpApi, Google Custom Search y Yandex XML, con consultas automáticas por subdirectorio.",
                     "link": ""
                   },
                   {
@@ -6804,12 +6752,12 @@
                     "anchor": "discover",
                     "icon": "search",
                     "title": "Encuentra las URL que los buscadores aún recuerdan",
-                    "text": "Primero las fuentes gratuitas; API opcionales cuando necesites más.",
+                    "text": "Sitemaps, archivos web y tus propias listas de URL gratis; API de búsqueda para las búsquedas site:.",
                     "bullets": [
-                      "Búsquedas site: en Google, Bing, Yandex y DuckDuckGo en un navegador que puedes ver, sin necesidad de clave",
+                      "Búsquedas site: a través de Serper, SerpApi, Google Custom Search y Yandex XML",
                       "Sitemaps XML, robots.txt, palabras clave adicionales y operadores de búsqueda listos para usar",
                       "Listas de URL pegadas o importadas desde Search Console y Yandex Webmaster",
-                      "Serper y SerpApi opcionales con tu propia clave o créditos de OctopusOn",
+                      "Serper y SerpApi con tu propia clave o créditos de OctopusOn; Google Custom Search y Yandex XML con tu propia clave",
                       "Marcas de Wayback Machine y Common Crawl para las URL que se archivaron"
                     ]
                   },
@@ -6911,7 +6859,7 @@
                 "items": [
                   {
                     "question": "¿Index Checker es gratis?",
-                    "answer": "Sí, 100 % gratis y de código abierto. Las búsquedas site:, los sitemaps y todas las comprobaciones funcionan sin clave de API; Serper y SerpApi son opcionales."
+                    "answer": "Sí, 100 % gratis y de código abierto. Los sitemaps, los archivos web, tus propias listas de URL y todas las comprobaciones funcionan sin clave de API; las búsquedas site: se hacen con Serper o SerpApi (tu propia clave o créditos de OctopusOn), Google Custom Search o Yandex XML."
                   },
                   {
                     "question": "¿Muestra el estado de indexación de Google Search Console?",

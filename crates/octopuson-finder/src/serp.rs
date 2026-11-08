@@ -1,10 +1,9 @@
 //! Search engine result page (SERP), Wayback CDX, and API discovery adapters.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::time::Duration;
 
-use base64::Engine as _;
 use octopuson_core::http::{HttpRequest, HttpTransport};
 use scraper::{Html, Selector};
 use ureq::Agent;
@@ -15,7 +14,7 @@ use crate::model::{
     ScanProgress, VerifiedUrl,
 };
 
-/// Browser-like Accept header for SERP requests.
+/// Accept header of the scan's own requests (sitemaps, archives, Google CSE, Yandex XML).
 const ACCEPT_HTML: &str =
     "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8";
 
@@ -112,8 +111,8 @@ fn micros(usd: f64) -> u64 {
     (usd * 1_000_000.0).round().max(0.0) as u64
 }
 
-/// Discovers indexed URLs for `config` across configured free search engines, Wayback, APIs and seed lists.
-/// Serper and SerpApi requests go through `api`.
+/// Discovers indexed URLs for `config` across the configured search APIs, sitemaps, Wayback,
+/// Common Crawl and seed lists. Serper and SerpApi requests go through `api`.
 pub fn discover_indexed_urls(
     config: &ScanConfig,
     base_host: &str,
@@ -136,11 +135,10 @@ pub fn discover_indexed_urls(
         + u32::from(config.api.has_yandex_api())
         + u32::from(config.api.has_serper_api())
         + u32::from(config.api.has_serpapi());
-    let engine_steps = (u32::try_from(config.engines.len()).unwrap_or(0) + active_api_count)
-        .saturating_mul(u32::from(pages));
+    let engine_steps = active_api_count.saturating_mul(u32::from(pages));
     progress.queries_total = u32::try_from(queries.len())
         .unwrap_or(1)
-        .saturating_mul(engine_steps.max(1))
+        .saturating_mul(engine_steps)
         .saturating_add(u32::from(config.use_wayback))
         .saturating_add(u32::from(config.use_commoncrawl))
         .saturating_add(u32::from(config.use_sitemaps));
@@ -163,10 +161,8 @@ pub fn discover_indexed_urls(
         on_progress(progress);
     }
 
-    // Execute initial SERP & API queries using the attended browser runner (octopuson-render + octopuson-serp).
-    let mut browser = crate::browser_serp::SerpBrowserRunner::new();
+    // `site:` queries go to the search APIs only: the free browser engines were removed (ADR 0086).
     run_query_batch(
-        &mut browser,
         &agent,
         api,
         &queries,
@@ -180,20 +176,17 @@ pub fn discover_indexed_urls(
     );
 
     // Smart subpath expansion: discover top-level folders and query `site:domain.com/<folder>`.
-    if config.expand_subpaths && control.wait_if_paused() {
+    if config.expand_subpaths && active_api_count > 0 && control.wait_if_paused() {
         let expanded_queries = derive_subpath_queries(&catalog, base_host, &queries, 4);
         if !expanded_queries.is_empty() {
             let expanded_pages = pages.min(2);
-            let expanded_engine_steps = (u32::try_from(config.engines.len()).unwrap_or(0)
-                + active_api_count)
-                .saturating_mul(u32::from(expanded_pages));
+            let expanded_engine_steps = active_api_count.saturating_mul(u32::from(expanded_pages));
             let extra_steps = u32::try_from(expanded_queries.len())
                 .unwrap_or(0)
-                .saturating_mul(expanded_engine_steps.max(1));
+                .saturating_mul(expanded_engine_steps);
             progress.queries_total = progress.queries_total.saturating_add(extra_steps);
             on_progress(progress);
             run_query_batch(
-                &mut browser,
                 &agent,
                 api,
                 &expanded_queries,
@@ -418,7 +411,6 @@ fn build_initial_queries(config: &ScanConfig, base_host: &str) -> Vec<String> {
 
 #[allow(clippy::too_many_arguments)]
 fn run_query_batch(
-    browser: &mut crate::browser_serp::SerpBrowserRunner,
     agent: &Agent,
     api: &mut ApiCalls<'_>,
     queries: &[String],
@@ -433,30 +425,6 @@ fn run_query_batch(
     for query in queries {
         if !control.wait_if_paused() {
             return;
-        }
-        for &engine in &config.engines {
-            for page in 0..pages {
-                if !control.wait_if_paused() {
-                    return;
-                }
-                progress.current_item = format!("{engine}: {query} (p.{})", page + 1);
-                on_progress(progress);
-
-                let hits = browser
-                    .fetch_page(engine, query, page, control, progress, on_progress)
-                    .unwrap_or_else(|| fetch_free_engine_page(agent, engine, query, page));
-                let added = ingest_serp_hits(hits, engine, query, config, base_host, catalog);
-                progress.queries_completed = progress.queries_completed.saturating_add(1);
-                if added == 0 {
-                    let skipped = u32::from(pages.saturating_sub(page + 1));
-                    progress.queries_completed = progress.queries_completed.saturating_add(skipped);
-                    sync_live_preview(catalog, base_host, progress);
-                    on_progress(progress);
-                    break;
-                }
-                sync_live_preview(catalog, base_host, progress);
-                on_progress(progress);
-            }
         }
         run_api_queries_for_query(
             agent,
@@ -650,271 +618,6 @@ fn get_text(agent: &Agent, url: &str) -> Option<String> {
         .reader();
     reader.take(4 * 1024 * 1024).read_to_end(&mut bytes).ok()?;
     Some(String::from_utf8_lossy(&bytes).into_owned())
-}
-
-fn fetch_free_engine_page(
-    agent: &Agent,
-    engine: IndexEngine,
-    query: &str,
-    page: u16,
-) -> Vec<RawSerpHit> {
-    let encoded: String = url::form_urlencoded::byte_serialize(query.as_bytes()).collect();
-    match engine {
-        IndexEngine::Google => {
-            let start = u32::from(page) * 100;
-            let url = format!(
-                "https://www.google.com/search?q={encoded}&num=100&start={start}&hl=tr&ie=UTF-8"
-            );
-            let mut hits = get_text(agent, &url)
-                .map(|html| parse_google_serp(&html))
-                .unwrap_or_default();
-            if hits.is_empty() {
-                let start_10 = u32::from(page) * 10;
-                let fallback_url = format!(
-                    "https://www.google.com/search?q={encoded}&start={start_10}&hl=tr&ie=UTF-8"
-                );
-                hits = get_text(agent, &fallback_url)
-                    .map(|html| parse_google_serp(&html))
-                    .unwrap_or_default();
-            }
-            hits
-        }
-        IndexEngine::Yandex => {
-            let url_tr = format!("https://yandex.com.tr/search/?text={encoded}&numdoc=50&p={page}");
-            let mut hits = get_text(agent, &url_tr)
-                .map(|html| parse_yandex_serp(&html))
-                .unwrap_or_default();
-            if hits.is_empty() {
-                let url_com =
-                    format!("https://yandex.com/search/?text={encoded}&numdoc=50&p={page}");
-                hits = get_text(agent, &url_com)
-                    .map(|html| parse_yandex_serp(&html))
-                    .unwrap_or_default();
-            }
-            hits
-        }
-        IndexEngine::Bing => {
-            let first = u32::from(page) * 50 + 1;
-            let url = format!("https://www.bing.com/search?q={encoded}&count=50&first={first}");
-            get_text(agent, &url)
-                .map(|html| parse_bing_serp(&html))
-                .unwrap_or_default()
-        }
-        IndexEngine::DuckDuckGo => {
-            let offset = u32::from(page) * 30;
-            let url = format!("https://html.duckduckgo.com/html/?q={encoded}&s={offset}");
-            get_text(agent, &url)
-                .map(|html| parse_duckduckgo_serp(&html))
-                .unwrap_or_default()
-        }
-        _ => Vec::new(),
-    }
-}
-
-/// Parses Google HTML SERP and extracts outbound result URLs, titles and snippets.
-pub fn parse_google_serp(html: &str) -> Vec<RawSerpHit> {
-    let document = Html::parse_document(html);
-    let Ok(anchor_sel) = Selector::parse("a[href]") else {
-        return Vec::new();
-    };
-    let h3_sel = Selector::parse("h3").ok();
-    let mut results = Vec::new();
-    let mut seen = BTreeSet::new();
-
-    for anchor in document.select(&anchor_sel) {
-        let Some(href) = anchor.value().attr("href") else {
-            continue;
-        };
-        let Some(target) = unwrap_google_href(href) else {
-            continue;
-        };
-        if is_search_engine_internal(&target) || !seen.insert(target.clone()) {
-            continue;
-        }
-        let title = h3_sel
-            .as_ref()
-            .and_then(|sel| anchor.select(sel).next())
-            .map(|el| collapse_whitespace(&el.text().collect::<String>()))
-            .filter(|t| !t.is_empty())
-            .unwrap_or_else(|| collapse_whitespace(&anchor.text().collect::<String>()));
-
-        let snippet = extract_card_snippet(anchor, &title);
-
-        results.push(RawSerpHit {
-            url: target,
-            title,
-            snippet,
-        });
-    }
-    results
-}
-
-fn extract_card_snippet(anchor: scraper::ElementRef<'_>, title: &str) -> String {
-    let Ok(snippet_sel) = Selector::parse(
-        ".VwiC3b, .b_caption p, .result__snippet, .OrganicTextContentSpan, .TextContainer",
-    ) else {
-        return String::new();
-    };
-    for ancestor in anchor
-        .ancestors()
-        .take(4)
-        .filter_map(scraper::ElementRef::wrap)
-    {
-        for el in ancestor.select(&snippet_sel) {
-            let text = collapse_whitespace(&el.text().collect::<String>());
-            if !text.is_empty() && text != title {
-                return text.chars().take(280).collect();
-            }
-        }
-    }
-    String::new()
-}
-
-fn unwrap_google_href(href: &str) -> Option<String> {
-    if let Some(rest) = href.strip_prefix("/url?") {
-        for (k, v) in url::form_urlencoded::parse(rest.as_bytes()) {
-            if (k == "q" || k == "url") && (v.starts_with("http://") || v.starts_with("https://")) {
-                return Some(v.into_owned());
-            }
-        }
-        return None;
-    }
-    if href.starts_with("http://") || href.starts_with("https://") {
-        return Some(href.to_owned());
-    }
-    None
-}
-
-/// Parses Yandex HTML SERP and extracts outbound result URLs, titles and snippets.
-pub fn parse_yandex_serp(html: &str) -> Vec<RawSerpHit> {
-    let document = Html::parse_document(html);
-    let Ok(anchor_sel) = Selector::parse("a[href]") else {
-        return Vec::new();
-    };
-    let mut results = Vec::new();
-    let mut seen = BTreeSet::new();
-
-    for anchor in document.select(&anchor_sel) {
-        let Some(href) = anchor.value().attr("href") else {
-            continue;
-        };
-        if !(href.starts_with("http://") || href.starts_with("https://")) {
-            continue;
-        }
-        if is_search_engine_internal(href) || !seen.insert(href.to_owned()) {
-            continue;
-        }
-        let title = collapse_whitespace(&anchor.text().collect::<String>());
-        let snippet = extract_card_snippet(anchor, &title);
-        results.push(RawSerpHit {
-            url: href.to_owned(),
-            title,
-            snippet,
-        });
-    }
-    results
-}
-
-/// Parses Bing HTML SERP (including `bing.com/ck/a` `u=a1...` base64 redirect URLs).
-pub fn parse_bing_serp(html: &str) -> Vec<RawSerpHit> {
-    let document = Html::parse_document(html);
-    let Ok(anchor_sel) = Selector::parse("li.b_algo h2 a[href], a[href]") else {
-        return Vec::new();
-    };
-    let mut results = Vec::new();
-    let mut seen = BTreeSet::new();
-
-    for anchor in document.select(&anchor_sel) {
-        let Some(href) = anchor.value().attr("href") else {
-            continue;
-        };
-        let Some(target) = unwrap_bing_href(href) else {
-            continue;
-        };
-        if is_search_engine_internal(&target) || !seen.insert(target.clone()) {
-            continue;
-        }
-        let title = collapse_whitespace(&anchor.text().collect::<String>());
-        let snippet = extract_card_snippet(anchor, &title);
-        results.push(RawSerpHit {
-            url: target,
-            title,
-            snippet,
-        });
-    }
-    results
-}
-
-fn unwrap_bing_href(href: &str) -> Option<String> {
-    if !(href.starts_with("http://") || href.starts_with("https://")) {
-        return None;
-    }
-    if let Ok(parsed) = Url::parse(href)
-        && let Some(host) = parsed.host_str()
-        && host.contains("bing.com")
-        && parsed.path().starts_with("/ck/a")
-    {
-        for (k, v) in parsed.query_pairs() {
-            if k == "u"
-                && let Some(encoded) = v.strip_prefix("a1")
-                && let Ok(bytes) = base64::engine::general_purpose::URL_SAFE_NO_PAD
-                    .decode(encoded)
-                    .or_else(|_| base64::engine::general_purpose::STANDARD.decode(encoded))
-                && let Ok(decoded) = String::from_utf8(bytes)
-                && (decoded.starts_with("http://") || decoded.starts_with("https://"))
-            {
-                return Some(decoded);
-            }
-        }
-        return None;
-    }
-    Some(href.to_owned())
-}
-
-/// Parses DuckDuckGo HTML SERP (including `//duckduckgo.com/l/?uddg=...` redirect URLs).
-pub fn parse_duckduckgo_serp(html: &str) -> Vec<RawSerpHit> {
-    let document = Html::parse_document(html);
-    let Ok(anchor_sel) = Selector::parse("a.result__a[href], a[href]") else {
-        return Vec::new();
-    };
-    let mut results = Vec::new();
-    let mut seen = BTreeSet::new();
-
-    for anchor in document.select(&anchor_sel) {
-        let Some(href) = anchor.value().attr("href") else {
-            continue;
-        };
-        let Some(target) = unwrap_ddg_href(href) else {
-            continue;
-        };
-        if is_search_engine_internal(&target) || !seen.insert(target.clone()) {
-            continue;
-        }
-        let title = collapse_whitespace(&anchor.text().collect::<String>());
-        let snippet = extract_card_snippet(anchor, &title);
-        results.push(RawSerpHit {
-            url: target,
-            title,
-            snippet,
-        });
-    }
-    results
-}
-
-fn unwrap_ddg_href(href: &str) -> Option<String> {
-    if let Some((_, query)) = href.split_once("uddg=") {
-        let param_end = query.find('&').unwrap_or(query.len());
-        let raw_val = &query[..param_end];
-        for (k, v) in url::form_urlencoded::parse(format!("u={raw_val}").as_bytes()) {
-            if k == "u" && (v.starts_with("http://") || v.starts_with("https://")) {
-                return Some(v.into_owned());
-            }
-        }
-    }
-    if href.starts_with("http://") || href.starts_with("https://") {
-        return Some(href.to_owned());
-    }
-    None
 }
 
 /// Queries the free Internet Archive Wayback Machine CDX API for historically indexed HTML URLs.
@@ -1134,31 +837,6 @@ pub fn parse_serper_json(body: &str) -> Vec<RawSerpHit> {
     hits
 }
 
-fn is_search_engine_internal(raw_url: &str) -> bool {
-    let Ok(parsed) = Url::parse(raw_url) else {
-        return true;
-    };
-    let Some(host) = parsed.host_str() else {
-        return true;
-    };
-    let lower = host.to_ascii_lowercase();
-    [
-        "google.",
-        "gstatic.com",
-        "googleapis.com",
-        "googleusercontent.com",
-        "yandex.",
-        "ya.ru",
-        "yastatic.net",
-        "bing.com",
-        "microsoft.com",
-        "duckduckgo.com",
-        "archive.org",
-    ]
-    .iter()
-    .any(|pattern| lower.contains(pattern))
-}
-
 fn normalize_discovered_url(raw_url: &str, config: &ScanConfig, base_host: &str) -> Option<String> {
     let mut parsed = Url::parse(raw_url.trim()).ok()?;
     if !config.matches_domain(parsed.as_str(), base_host) {
@@ -1312,60 +990,6 @@ fn collapse_whitespace(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn parses_google_serp_links_and_titles() {
-        let html = r#"
-            <html><body>
-                <div class="g">
-                    <a href="/url?q=https://acme.com/eski-urun-404&amp;sa=U">
-                        <h3>Eski Ürün Sayfası - Acme</h3>
-                    </a>
-                    <div class="VwiC3b">2024 sezonuna ait keten gömlek ürün açıklaması.</div>
-                </div>
-                <div class="g">
-                    <a href="https://acme.com/blog/seo-rehberi">
-                        <h3>SEO Rehberi</h3>
-                    </a>
-                </div>
-            </body></html>
-        "#;
-        let hits = parse_google_serp(html);
-        assert_eq!(hits.len(), 2);
-        assert_eq!(hits[0].url, "https://acme.com/eski-urun-404");
-        assert_eq!(hits[0].title, "Eski Ürün Sayfası - Acme");
-        assert_eq!(
-            hits[0].snippet,
-            "2024 sezonuna ait keten gömlek ürün açıklaması."
-        );
-        assert_eq!(hits[1].url, "https://acme.com/blog/seo-rehberi");
-    }
-
-    #[test]
-    fn unwraps_bing_ck_base64_links() {
-        let encoded = base64::engine::general_purpose::URL_SAFE_NO_PAD
-            .encode("https://acme.com/kampanya/2024");
-        let html = format!(
-            r#"<ul><li class="b_algo"><h2><a href="https://www.bing.com/ck/a?!&&p=123&u=a1{encoded}">Kampanya 2024</a></h2></li></ul>"#
-        );
-        let hits = parse_bing_serp(&html);
-        assert_eq!(hits.len(), 1);
-        assert_eq!(hits[0].url, "https://acme.com/kampanya/2024");
-        assert_eq!(hits[0].title, "Kampanya 2024");
-    }
-
-    #[test]
-    fn unwraps_duckduckgo_uddg_links() {
-        let html = r#"
-            <div class="result">
-                <a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Facme.com%2Fsilinen-sayfa&amp;rut=abc">Silinen Sayfa</a>
-            </div>
-        "#;
-        let hits = parse_duckduckgo_serp(html);
-        assert_eq!(hits.len(), 1);
-        assert_eq!(hits[0].url, "https://acme.com/silinen-sayfa");
-        assert_eq!(hits[0].title, "Silinen Sayfa");
-    }
 
     #[test]
     fn parses_wayback_cdx_json_rows() {

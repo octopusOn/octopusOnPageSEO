@@ -1,6 +1,6 @@
 # OctopusOn SERP Checker
 
-The SERP Checker reads Google, Bing and Yandex result pages, crawls the pages that rank with the Spider engine, scores their content and sites, and explains keyword difficulty. The CLI (`apps/octopuson-serp-cli`) and the desktop app (`apps/serp-checker`) share the use cases in `crates/octopuson-serp-app` and one data folder: `OCTOPUSSEO_SERP_DATA_DIR`, or the platform's application data directory for "octopusSEO SERP Finder". Design decisions are in [ADR 0064](adr/0064-serp-finder.md).
+The SERP Checker reads Google, Bing and Yandex result pages, crawls the pages that rank with the Spider engine, scores their content and sites, and explains keyword difficulty. The CLI (`apps/octopuson-serp-cli`) and the desktop app (`apps/serp-checker`) share the use cases in `crates/octopuson-serp-app` and one data folder: `OCTOPUSSEO_SERP_DATA_DIR`, or the platform's application data directory for "octopusSEO SERP Finder". Design decisions are in [ADR 0064](adr/0064-serp-finder.md); result pages come from APIs only since [ADR 0086](adr/0086-api-only-data-sources.md).
 
 ```sh
 pnpm serp                 # native desktop app (Vite + Tauri)
@@ -11,11 +11,15 @@ cargo run -p octopuson-serp-cli -- --help
 
 ## Sources
 
-Every engine asks its sources in order (`settings.json` → `chains`) and moves to the next when one is switched off, has no key, is over its monthly budget, out of quota, rate limited or offline. A check page in the browser never moves on silently: it waits for you. One snapshot always comes from one source.
+Every engine asks its API sources in order (`settings.json` → `chains`) and moves to the next when one is switched off, has no key, is over its monthly budget, out of quota, rate limited or offline. One snapshot always comes from one source. The default chains are:
+- Google: `serper, dataforseo, serpapi`.
+- Bing: `dataforseo, serpapi`.
+- Yandex: `yandex-cloud, dataforseo, serpapi`.
+
+Without a key of your own or OctopusOn SEO credits, no ranking can be checked.
 
 | Source | Engines | Key |
 |---|---|---|
-| Browser mode (free) | Google, Bing, Yandex | none |
 | Yandex Search API | Yandex | `api_key`, `folder_id` |
 | DataForSEO | Google, Bing, Yandex | `credentials` (`login:password`) |
 | Serper | Google | `api_key` |
@@ -24,7 +28,7 @@ Every engine asks its sources in order (`settings.json` → `chains`) and moves 
 
 Keys are entered in the app (Sources) or with `octopuson-serp providers set-key <provider> <name>` (read from standard input). They are stored in the system keychain (macOS Keychain, Windows Credential Manager; a 0600 file on Linux or with `OCTOPUSSEO_SECRET_STORE=file`) and bound to the address the provider had when the key was saved: a spec that is changed to send requests elsewhere asks for the key again. `OCTOPUSSEO_SECRET_<PROVIDER>_<NAME>` overrides a key for scripts. Keys are never written to settings, exports or logs.
 
-Depth costs requests differently per source: DataForSEO and the Yandex Search API return up to 100 results in one request, while Google serves ten results per page (it ignores `num=100` since September 2025), so Google depth 100 through the browser mode, Serper or SerpApi takes ten requests. In the browser mode Bing and Yandex also serve ten results per page (`count=50` and `numdoc=50` were ignored in a live check on 2026-10-18).
+Depth costs requests differently per source: DataForSEO and the Yandex Search API return up to 100 results in one request, while Google serves ten results per page (it ignores `num=100` since September 2025), so Google depth 100 through Serper or SerpApi takes ten requests.
 
 Before a run the app shows the expected requests and cost of the first usable source and asks above `confirm_above_usd` (default 1 USD). `octopuson-serp estimate` prints the same; `octopuson-serp usage` lists requests and spending per provider and month.
 
@@ -37,19 +41,6 @@ The built-in paid sources (Serper, SerpApi, DataForSEO, Yandex Search API) also 
 - Estimates show the credit price; the recorded cost is what the gateway charged, and `octopuson-serp usage` shows the part paid with credits.
 - When credits run out (402) the chain moves on to the next source, as with any refused key.
 - The account token is kept in one file shared by every OctopusOn SEO program (`account.json` in the common octopusSEO data folder, readable by you only); connecting in one program connects the others within seconds, and `octopuson-serp account logout` disconnects them all.
-
-### The browser mode
-
-The browser mode opens a visible Chrome or Edge window with its own profile (`<data>/browser-profile`) and searches one query at a time:
-
-- a fixed pause between searches (30 seconds by default, at least 10) and a daily limit per engine (100 by default); after a check page the pause doubles;
-- when an engine shows a consent or check page (Google `/sorry/`, reCAPTCHA, Yandex SmartCaptcha, Bing challenges), the window comes to the front and the search waits up to 10 minutes for you to clear it;
-- the app never solves CAPTCHAs, never changes the browser's fingerprint or user agent and never rotates proxies; one proxy of your own is allowed;
-- desktop results only; mobile results come from the APIs;
-- **Google hides result addresses**: since 2026 its result links are encrypted (`/goto?url=…`), so the browser mode reads the site of each Google result from its displayed URL and marks it *site only*. Positions by domain or host are exact; URL-prefix matching and the page crawl of keyword analysis need a Google API source (Serper, DataForSEO, SerpApi). Bing and Yandex results keep their full addresses;
-- Google shows six to nine organic results on its first page, so choose depth 20 to see the first ten.
-
-Automated searching may conflict with a search engine's terms. Use it for low volumes while you are at the computer, and an API for regular tracking.
 
 ### Your own provider
 
@@ -70,9 +61,17 @@ A provider spec describes the request as a template and the response as a mappin
 }
 ```
 
-### When an engine changes its HTML
+### The former browser mode
 
-The browser mode reads Google, Bing and Yandex pages with built-in, versioned selector profiles (`google-html@1` …). Every response is stored compressed under `<data>/raw/`. When results stop being read (the app warns about low coverage and saves the page under `<data>/diagnostics/`), patch the selectors in Sources → Result page selectors with a JSON merge patch, test it on a stored page, save, and read old snapshots again: SERP snapshots → **Read again**, or `octopuson-serp reparse <snapshot>`. Rank checks that used a snapshot get its corrected position.
+The SERP Checker used to read result pages in a visible Chrome or Edge window too (provider `browser`). ADR 0086 removed it. What it left behaves like this:
+- Settings with a `browser` section still load, and the section is ignored. `browser` is dropped from chains, switches, budgets and project provider lists, so they fall back to the APIs.
+- Its snapshots stay and can be read again (below). Its Google results carry only the site (*Site only*), because Google hid their addresses; search again with an API source to get page addresses.
+
+### Reading stored pages again
+
+Every response is stored compressed under `<data>/raw/`. SERP snapshots → **Read again**, or `octopuson-serp reparse <snapshot>`, reads a snapshot's stored responses again with today's parser, without a request; rank checks that used the snapshot get its corrected position. A page no result could be read from is saved under `<data>/diagnostics/`.
+
+The former browser mode read Google, Bing and Yandex pages with built-in, versioned selector profiles (`google-html@1` …). They stay to read the pages it stored: when such a snapshot reads badly, patch the selectors in Sources → Result page selectors with a JSON merge patch, test it on a stored page, save, and read the snapshot again.
 
 ## Keyword analysis
 
@@ -106,14 +105,14 @@ octopuson-serp track --due        # every project whose schedule is due, for cro
 octopuson-serp export rank 1 ranks.xlsx
 ```
 
-A project tracks one site (registrable domain, exact host or URL prefix) on one or more engines and locales, daily, weekly or on request. The desktop app checks due projects 20 seconds after it starts and then every 10 minutes while it is open, one project at a time; projects missed while it was closed are checked then. A check page that is not cleared stops the run, so a blocked engine is not asked again and again.
+A project tracks one site (registrable domain, exact host or URL prefix) on one or more engines and locales, daily, weekly or on request. The desktop app checks due projects 20 seconds after it starts and then every 10 minutes while it is open, one project at a time; projects missed while it was closed are checked then. A source that reports a check page stops the run, so a blocked engine is not asked again and again.
 
 The rank report shows the latest position, change, best position, history, ranking URL, volume and cannibalisation (several URLs of the site ranking for one keyword), visibility by day (volume-weighted click share against first place everywhere), and the share of voice of your site and its competitors.
 
 ## Data folder
 
 ```
-settings.json            defaults, source order, budgets, browser mode, proxy, timeout
+settings.json            defaults, source order, budgets, payment modes, proxy, timeout
 providers.json           your provider specs
 parser-overrides.json    selector patches
 secret-bindings.json     which address each saved key belongs to (not the keys)
@@ -121,8 +120,9 @@ serp.duckdb              runs, snapshots, results, features, attempts, analyses,
 raw/YYYY-MM/             compressed responses
 crawls/                  Spider crawls of analysed pages
 datasets/                RDAP bootstrap, Tranco
-browser-profile/         the browser mode's profile (Settings → Reset browser profile clears it)
 diagnostics/             pages no result could be read from
 ```
 
 The CLI and the app can be used one after the other; the store is locked while one of them writes.
+
+A `browser-profile/` folder left by the former browser mode is no longer used and can be deleted.

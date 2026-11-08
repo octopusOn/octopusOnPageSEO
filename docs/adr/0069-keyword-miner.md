@@ -1,6 +1,6 @@
 # ADR 0069 — octopusSEO Keyword Miner: keyword discovery and clustering
 
-- Status: accepted
+- Status: accepted; the browser mode for result pages (KW10) replaced by [ADR 0086](0086-api-only-data-sources.md)
 - Date: 2026-10-18
 
 ## Context

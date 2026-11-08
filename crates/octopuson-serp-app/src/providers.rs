@@ -14,10 +14,17 @@ use crate::secrets::{SecretState, Secrets};
 use crate::settings::Settings;
 use crate::{SerpAppError, files::write_atomically};
 
-/// Id of the attended browser provider.
+/// Id of the former attended browser mode (removed in ADR 0086). Snapshots taken with it keep
+/// the id, so a custom provider may not take it, and saved chains drop it.
 pub const BROWSER: &str = "browser";
 
 const PROVIDERS_FILE_VERSION: u32 = 1;
+
+/// A provider list without the former browser mode; none left means the engines' chains.
+pub(crate) fn without_retired(ids: Option<Vec<String>>) -> Option<Vec<String>> {
+    let ids: Vec<String> = ids?.into_iter().filter(|id| id != BROWSER).collect();
+    (!ids.is_empty()).then_some(ids)
+}
 
 /// Where a provider comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,8 +34,6 @@ pub enum ProviderKind {
     Builtin,
     /// Defined by the user.
     Custom,
-    /// The user's own browser.
-    Browser,
 }
 
 /// A secret a provider needs, and whether it is there.

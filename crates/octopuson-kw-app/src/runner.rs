@@ -11,7 +11,6 @@ use octopuson_keyword_sources::suggest::FreeSuggest;
 use octopuson_keyword_sources::wordstat::Wordstat;
 use octopuson_keyword_sources::{Fetched, SourceContext, SourceError};
 use octopuson_kw_store::{AttemptOutcome, AttemptRecord, RunKind, RunStatus};
-pub use octopuson_serp::challenge::ChallengeKind;
 use serde::{Deserialize, Serialize};
 
 use crate::settings::Settings;
@@ -60,21 +59,6 @@ pub struct Progress {
     pub found: u64,
     /// Waiting for the Wordstat quota until about this time (RFC 3339).
     pub waiting_until: Option<String>,
-    /// A check page in the browser window that waits for the person.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub check: Option<CheckPage>,
-}
-
-/// A consent page or CAPTCHA the engine shows in the browser window: the person clears it
-/// there, and the run goes on by itself.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CheckPage {
-    /// Consent, CAPTCHA or blocked.
-    pub kind: ChallengeKind,
-    /// The search address.
-    pub url: String,
-    /// The wait ends about this time (RFC 3339); the keyword then fails.
-    pub until: String,
 }
 
 /// Cancellation, progress and waiting of a run.
@@ -261,7 +245,6 @@ impl KeywordWorkspace {
             step: String::new(),
             found: 0,
             waiting_until: None,
-            check: None,
         };
         let mut succeeded = 0_u32;
         for (index, step) in steps.iter().enumerate() {

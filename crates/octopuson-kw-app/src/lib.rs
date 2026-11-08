@@ -1,12 +1,10 @@
 //! Use cases of the OctopusOn SEO Keyword Research.
 //!
 //! A [`KeywordWorkspace`] is one data directory, independent of the SERP Checker's:
-//! `settings.json` (defaults, budgets, the free suggestion endpoints, the browser mode,
-//! network), the keys of the sources in the system keychain, the store of projects, keywords,
-//! numbers, result pages and clusterings (`kw.duckdb`), and the browser mode's profile
-//! (`browser-profile`).
+//! `settings.json` (defaults, budgets, the free suggestion endpoints, network), the keys of
+//! the sources in the system keychain, and the store of projects, keywords, numbers, result
+//! pages and clusterings (`kw.duckdb`).
 
-pub mod browser;
 pub mod cloud;
 pub mod cluster;
 pub mod discover;
@@ -22,7 +20,6 @@ pub mod settings;
 pub mod sources;
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use octopuson_core::Timestamp;
@@ -33,7 +30,6 @@ pub use octopuson_cloud as cloud_api;
 pub use octopuson_kw_store as store;
 pub use octopuson_secrets as secrets;
 
-use crate::browser::BrowserState;
 use crate::settings::Settings;
 
 const QUALIFIER: &str = "com";
@@ -104,7 +100,6 @@ impl KwAppError {
 pub struct KeywordWorkspace {
     data_dir: PathBuf,
     secrets: Secrets,
-    browser: Mutex<BrowserState>,
     cloud: crate::cloud::CloudState,
 }
 
@@ -155,7 +150,6 @@ impl KeywordWorkspace {
         Self {
             data_dir,
             secrets,
-            browser: Mutex::new(BrowserState::default()),
             cloud: crate::cloud::CloudState::new(tokens),
         }
     }

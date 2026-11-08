@@ -55,8 +55,6 @@ fn with_commands<R: tauri::Runtime>(
             commands::list_parsers,
             commands::save_parser_override,
             commands::remove_parser_override,
-            commands::close_browser,
-            commands::reset_browser_profile,
             commands::estimate_search,
             commands::start_analysis,
             commands::start_search,
@@ -116,7 +114,6 @@ pub fn run() {
         })
         .on_menu_event(|app, event| {
             if event.id() == "serp-quit" && !protect_jobs(app) {
-                close_browser(app);
                 app.exit(0);
             }
         })
@@ -131,7 +128,6 @@ pub fn run() {
     match application {
         Ok(application) => application.run(|app, event| match event {
             tauri::RunEvent::ExitRequested { api, .. } if protect_jobs(app) => api.prevent_exit(),
-            tauri::RunEvent::Exit => close_browser(app),
             _ => {}
         }),
         Err(error) => {
@@ -154,11 +150,6 @@ fn protect_jobs<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> bool {
         let _ = app.emit("serp-close-blocked", ());
     }
     busy
-}
-
-/// The search browser window belongs to the app; it closes with it.
-fn close_browser<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
-    app.state::<AppState>().workspace.close_browser();
 }
 
 #[cfg(test)]

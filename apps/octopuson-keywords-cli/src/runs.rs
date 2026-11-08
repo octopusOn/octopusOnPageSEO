@@ -8,15 +8,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use miette::{IntoDiagnostic, miette};
 use octopuson_keywords::{Expansion, FilterSpec};
 use octopuson_kw_app::KeywordWorkspace;
-use octopuson_kw_app::browser::BROWSER;
 use octopuson_kw_app::discover::{DiscoverEstimate, DiscoverRequest, DiscoverySource};
 use octopuson_kw_app::enrich::{EnrichRequest, Enrichment, VolumeSource};
-use octopuson_kw_app::runner::{ChallengeKind, Progress, RunControl, RunSummary};
+use octopuson_kw_app::runner::{Progress, RunControl, RunSummary};
 use octopuson_kw_app::serps::SerpRequest;
 
-use crate::cli::{
-    AskArg, BrowserCommand, DiscoverArgs, EnrichArgs, ExpandArg, ProvidersCommand, SourceArg,
-};
+use crate::cli::{AskArg, DiscoverArgs, EnrichArgs, ExpandArg, ProvidersCommand, SourceArg};
 use crate::commands::{confirm, print_json, write_stderr, write_text};
 use crate::output::{table, usd};
 
@@ -57,21 +54,6 @@ fn with_control<T>(quiet: bool, work: impl FnOnce(&RunControl<'_>) -> T) -> T {
     });
     let is_cancelled = || cancelled.load(Ordering::SeqCst);
     let progress = |progress: &Progress| {
-        if let Some(check) = &progress.check {
-            // Shown even when quiet: nothing goes on until the person acts.
-            write_stderr(&format!(
-                "The search engine shows a {} page in the browser window. Please complete it \
-                 there; the run continues by itself (waiting until about {}). ({})\n",
-                match check.kind {
-                    ChallengeKind::Consent => "consent",
-                    ChallengeKind::Captcha => "verification (CAPTCHA)",
-                    ChallengeKind::Blocked => "blocked",
-                },
-                check.until,
-                check.url
-            ));
-            return;
-        }
         if quiet {
             return;
         }
@@ -527,138 +509,4 @@ pub(crate) fn run_suggest(
             settings.suggest.daily_limit
         )
     })
-}
-
-/// What the browser mode is, printed before it is added and with its state.
-const BROWSER_WARNING: &str = "Browser mode opens a visible Chrome or Edge window with its own \
-    profile and reads one result page at a time, with a fixed pause and a daily limit per \
-    engine. A consent page or CAPTCHA waits for you in that window; the program never solves \
-    it. Automated searching may conflict with the engines' terms: keep it for small lists and \
-    use an API source for large ones. Google hides result addresses there, so its pages give \
-    sites only: clustering then compares sites, and mapping cannot use them.";
-
-/// Prints where the browser mode stands.
-fn print_browser_status(workspace: &KeywordWorkspace, json: bool) -> miette::Result<()> {
-    let status = workspace.browser_status().into_diagnostic()?;
-    if json {
-        return print_json(&status);
-    }
-    write_text(|out| {
-        writeln!(
-            out,
-            "executable: {}",
-            status
-                .executable
-                .as_deref()
-                .unwrap_or("Chrome or Edge not found")
-        )?;
-        writeln!(
-            out,
-            "{}; in the chains of: {}",
-            if status.enabled {
-                "switched on"
-            } else {
-                "switched off"
-            },
-            if status.engines.is_empty() {
-                "none (add it with `octopuson-keywords browser add <engine>`)".to_owned()
-            } else {
-                status.engines.join(", ")
-            }
-        )?;
-        writeln!(
-            out,
-            "one page every {} s, at most {} pages per engine and day",
-            status.delay_secs, status.daily_cap
-        )?;
-        for (engine, used) in &status.used_today {
-            writeln!(out, "  {engine}: {used} today")?;
-        }
-        writeln!(out, "profile: {}", status.profile_dir)?;
-        writeln!(out, "\n{BROWSER_WARNING}")
-    })
-}
-
-pub(crate) fn run_browser(
-    workspace: &KeywordWorkspace,
-    command: &BrowserCommand,
-) -> miette::Result<()> {
-    match command {
-        BrowserCommand::Status { json } => print_browser_status(workspace, *json),
-        BrowserCommand::Set {
-            executable,
-            delay_secs,
-            daily_cap,
-            proxy,
-        } => {
-            let mut settings = workspace.settings().into_diagnostic()?;
-            let browser = &mut settings.browser;
-            if let Some(executable) = executable {
-                browser.executable = (!executable.eq_ignore_ascii_case("auto"))
-                    .then(|| executable.trim().to_owned());
-            }
-            if let Some(delay) = delay_secs {
-                browser.delay_secs = *delay;
-            }
-            if let Some(cap) = daily_cap {
-                browser.daily_cap = *cap;
-            }
-            if let Some(proxy) = proxy {
-                browser.proxy =
-                    (!proxy.eq_ignore_ascii_case("none")).then(|| proxy.trim().to_owned());
-            }
-            workspace.save_settings(&settings).into_diagnostic()?;
-            let browser = &settings.browser;
-            write_text(|out| {
-                writeln!(
-                    out,
-                    "browser: {}, one page every {} s, at most {} per engine and day, {}",
-                    browser
-                        .executable
-                        .as_deref()
-                        .unwrap_or("Chrome or Edge found automatically"),
-                    browser.delay_secs,
-                    browser.daily_cap,
-                    browser
-                        .proxy
-                        .as_deref()
-                        .map_or_else(|| "no proxy".to_owned(), |proxy| format!("proxy {proxy}"))
-                )
-            })
-        }
-        BrowserCommand::Add { engine } | BrowserCommand::Remove { engine } => {
-            let adding = matches!(command, BrowserCommand::Add { .. });
-            let mut settings = workspace.settings().into_diagnostic()?;
-            let chain = settings
-                .serp
-                .chains
-                .entry(engine.as_str().to_owned())
-                .or_default();
-            chain.retain(|id| id != BROWSER);
-            if adding {
-                chain.push(BROWSER.to_owned());
-            }
-            let order = chain.join(", ");
-            workspace.save_settings(&settings).into_diagnostic()?;
-            write_text(|out| {
-                if adding {
-                    writeln!(out, "{BROWSER_WARNING}\n")?;
-                }
-                writeln!(
-                    out,
-                    "{} result pages: {}",
-                    engine.as_str(),
-                    if order.is_empty() {
-                        "no source"
-                    } else {
-                        order.as_str()
-                    }
-                )
-            })
-        }
-        BrowserCommand::ResetProfile => {
-            workspace.reset_browser_profile().into_diagnostic()?;
-            write_text(|out| writeln!(out, "browser profile deleted (cookies, consent choices)"))
-        }
-    }
 }

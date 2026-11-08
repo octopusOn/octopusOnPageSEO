@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CircleAlert, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CheckCircle2, CircleAlert, ShieldCheck } from "lucide-react";
 import { api, errorText, isDemo } from "./api/client";
 import type { Job } from "./api/types";
 import { Sidebar } from "./components/Sidebar";
@@ -80,7 +80,6 @@ export function App() {
   }, [queryClient, notify]);
 
   const jobList = jobs.data ?? [];
-  const challenged = jobList.find((job) => job.status === "challenge");
   return (
     <div className="oc-shell oc-ground serp-shell">
       <Sidebar page={page} onPage={setPage} jobs={jobList} pages={pages} version={info.data?.version} />
@@ -105,17 +104,6 @@ export function App() {
               <p className="oc-pagehead-lead">{t(leads[page])}</p>
             </div>
           </header>
-          {challenged && page !== "analyze" && page !== "tracking" && (
-            <div className="oc-banner warning challenge-banner" role="alert">
-              <ShieldAlert size={18} />
-              <div>
-                <strong>{t("challengeTitle")}</strong>
-                <p>
-                  {challenged.label} · {t(challenged.challenge?.kind === "consent" ? "challengeConsent" : challenged.challenge?.kind === "captcha" ? "challengeCaptcha" : "challengeBlocked")}
-                </p>
-              </div>
-            </div>
-          )}
           {page === "analyze" && (
             <Analyze jobs={jobList} settings={settings.data} selected={selected} onSelect={setSelected} notify={notify} />
           )}

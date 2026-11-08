@@ -1,21 +1,15 @@
 import { useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { extractUrlsFromText } from "../api/demo";
-import type { IndexEngine, ScanConfig } from "../api/types";
+import type { ScanConfig } from "../api/types";
 import { useI18n } from "../i18n";
+import { ApiBadges, useScanSources } from "./AccountPanel";
 
 const list = (text: string) =>
   text
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-
-const FREE_ENGINES: { id: IndexEngine; label: string }[] = [
-  { id: "google", label: "Google (site:)" },
-  { id: "yandex", label: "Yandex (site:)" },
-  { id: "bing", label: "Bing (site:)" },
-  { id: "duckduckgo", label: "DuckDuckGo (site:)" },
-];
 
 export function NewScanModal({
   initialConfig,
@@ -39,24 +33,19 @@ export function NewScanModal({
   const [importedCount, setImportedCount] = useState<number>(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const toggleEngine = (eng: IndexEngine) => {
-    setConfig((prev) => ({
-      ...prev,
-      engines: prev.engines.includes(eng)
-        ? prev.engines.filter((e) => e !== eng)
-        : [...prev.engines, eng],
-    }));
-  };
+  const extra_urls = extraUrlsText
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const { running, hasSource } = useScanSources({ ...config, extra_urls });
+  // While the search APIs are still loading, the scan may start and the backend decides.
+  const noSource = hasSource === false;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isScanning) return;
+    if (isScanning || noSource) return;
     const seed_queries = seedsText
       .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const extra_urls = extraUrlsText
-      .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
     onStart({
@@ -94,19 +83,13 @@ export function NewScanModal({
 
           <div className="oc-panel" style={{ padding: 16, marginTop: 14 }}>
             <div className="type-label" style={{ marginBottom: 10 }}>
-              {t("freeEnginesTitle")}
+              {t("sourcesTitle")}
             </div>
-            <div className="engine-grid">
-              {FREE_ENGINES.map((eng) => (
-                <label key={eng.id} className="oc-check">
-                  <input
-                    type="checkbox"
-                    checked={config.engines.includes(eng.id)}
-                    onChange={() => toggleEngine(eng.id)}
-                  />
-                  <span>{eng.label}</span>
-                </label>
-              ))}
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <span className="muted" style={{ fontSize: 12.5, fontWeight: 600 }}>
+                {t("searchApisLabel")}
+              </span>
+              <ApiBadges running={running} />
             </div>
             <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
               <label className="oc-check">
@@ -336,11 +319,17 @@ export function NewScanModal({
             </div>
           </div>
 
+          {noSource && (
+            <div className="oc-banner warning" style={{ marginTop: 16 }}>
+              {t("noScanSource")}
+            </div>
+          )}
+
           <div className="row end" style={{ marginTop: 20, gap: 10 }}>
             <button type="button" className="oc-btn ghost" onClick={onClose}>
               {t("cancel")}
             </button>
-            <button type="submit" className="oc-btn primary" disabled={isScanning}>
+            <button type="submit" className="oc-btn primary" disabled={isScanning || noSource}>
               {isScanning ? t("scanRunning") : t("startScan")}
             </button>
           </div>

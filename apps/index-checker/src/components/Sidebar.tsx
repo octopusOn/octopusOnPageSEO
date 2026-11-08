@@ -115,7 +115,7 @@ export function Sidebar({
 
       <div className="rail-engine">
         <div className="row between">
-          <b>Google · Yandex · Bing</b>
+          <b>Serper · SerpApi</b>
           <span className="oc-badge">Rust</span>
         </div>
         <p className="muted" style={{ fontSize: 11.5, marginTop: 6 }}>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { demoApi, extractUrlsFromText } from "./api/demo";
+import { defaultConfig, demoApi, extractUrlsFromText } from "./api/demo";
+import { demoCloud } from "./api/demoCloud";
+import { hasScanSource } from "./components/AccountPanel";
 import { categoryBadgeClass } from "./pages/Overview";
 
 describe("OctopusOn Index Checker demo & helpers", () => {
@@ -10,10 +12,13 @@ describe("OctopusOn Index Checker demo & helpers", () => {
     expect(overview.meta.count_404).toBe(3);
     expect(overview.meta.count_soft_404).toBe(2);
     expect(overview.meta.count_thin_200).toBe(1);
-    expect(overview.engines.some((e) => e.engine === "google")).toBe(true);
-    expect(overview.engines.some((e) => e.engine === "yandex")).toBe(true);
+    expect(overview.engines.some((e) => e.engine === "serper_api")).toBe(true);
+    expect(overview.engines.some((e) => e.engine === "serpapi")).toBe(true);
     expect(overview.engines.some((e) => e.engine === "commoncrawl")).toBe(true);
     expect(overview.engines.some((e) => e.engine === "sitemap")).toBe(true);
+    // The sample scans are made with the search APIs, not the former free site: engines.
+    const formerFree = ["google", "yandex", "bing", "duckduckgo"];
+    expect(overview.engines.some((e) => formerFree.includes(e.engine))).toBe(false);
   });
 
   it("filters thin_soft_404, redirected, and engine-specific URLs", () => {
@@ -38,15 +43,15 @@ describe("OctopusOn Index Checker demo & helpers", () => {
     expect(redirectedPage.total).toBeGreaterThan(0);
     expect(redirectedPage.rows.every((r) => r.redirect_hops > 0)).toBe(true);
 
-    const yandexIssues = demoApi.queryPage(id, {
+    const serpapiIssues = demoApi.queryPage(id, {
       category: "issues",
-      engine: "yandex",
+      engine: "serpapi",
       search: "",
       offset: 0,
       limit: 50,
     });
-    expect(yandexIssues.total).toBeGreaterThan(0);
-    expect(yandexIssues.rows.every((r) => r.engines.includes("yandex"))).toBe(
+    expect(serpapiIssues.total).toBeGreaterThan(0);
+    expect(serpapiIssues.rows.every((r) => r.engines.includes("serpapi"))).toBe(
       true,
     );
 
@@ -214,6 +219,26 @@ describe("OctopusOn Index Checker demo & helpers", () => {
         sortedByHops.rows[1]!.redirect_hops,
       );
     }
+  });
+
+  it("needs a search API, sitemaps or pasted URLs to start a scan", () => {
+    const noKeys = demoCloud.sources(defaultConfig.api);
+    expect(hasScanSource(defaultConfig, noKeys)).toBe(false);
+    // Unknown while the search APIs load: the backend decides.
+    expect(hasScanSource(defaultConfig, undefined)).toBeNull();
+    expect(hasScanSource({ ...defaultConfig, use_sitemaps: true }, undefined)).toBe(true);
+    // Wayback and Common Crawl only mark URLs another source found.
+    expect(hasScanSource({ ...defaultConfig, use_wayback: true, use_commoncrawl: true }, noKeys)).toBe(false);
+    expect(hasScanSource({ ...defaultConfig, extra_urls: ["https://ornek.com/a"] }, noKeys)).toBe(true);
+
+    const onCredits = noKeys.map((s) => (s.id === "serper" ? { ...s, via: "credit" as const } : s));
+    expect(hasScanSource(defaultConfig, onCredits)).toBe(true);
+    const serper = { ...defaultConfig.api, serper_api_key: "key" };
+    expect(hasScanSource({ ...defaultConfig, api: serper }, demoCloud.sources(serper))).toBe(true);
+    const cseWithoutCx = { ...defaultConfig.api, google_api_key: "key" };
+    expect(hasScanSource({ ...defaultConfig, api: cseWithoutCx }, demoCloud.sources(cseWithoutCx))).toBe(false);
+    const yandex = { ...defaultConfig.api, yandex_api_key: "key" };
+    expect(hasScanSource({ ...defaultConfig, api: yandex }, demoCloud.sources(yandex))).toBe(true);
   });
 
   it("maps finding categories to Chromatophore status badge classes", () => {

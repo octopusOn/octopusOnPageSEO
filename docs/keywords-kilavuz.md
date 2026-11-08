@@ -102,17 +102,7 @@ Kümeler sayfasında üç yöntem vardır:
 2. **Sonuç sayfaları** bölümünden her kümenin en çok aranan 3 kelimesi için sayfaları alın (maliyet önce gösterilir; taze sayfalar yeniden kullanılır).
 3. **Hibrit** ile yeniden kümeleyin.
 
-### Tarayıcı modu (gözetimli)
-
-Küçük listelerde sonuç sayfaları bir API yerine görünür bir Chrome ya da Edge penceresinden okunabilir. Bu mod hiçbir varsayılan zincirde yoktur; Kaynaklar → Tarayıcı modu bölümünden motor seçerek kendiniz eklersiniz (API'lerden sonra, en sona eklenir).
-
-Nasıl çalışır:
-- Pencerenin kendi profili vardır (`<veri klasörü>/browser-profile`); kendi tarayıcınızın profiline dokunulmaz. **Tarayıcı profilini sıfırla** çerezleri ve onay seçimlerini siler.
-- Sorgular tek tek, sabit bir arayla gider (varsayılan 30 sn, en az 10). Motor başına günlük sınır vardır (varsayılan 100 sayfa). İkisi de Ayarlar → Tarayıcı modu bölümünden değiştirilebilir.
-- Çerez onayı ya da CAPTCHA çıkarsa pencere öne gelir ve sizi 10 dakikaya kadar bekler; iş kartında da gösterilir. Siz geçince iş devam eder; geçilmezse iş durur.
-- Uygulama CAPTCHA çözmez, otomasyonu gizlemez, kullanıcı aracısını ya da parmak izini değiştirmez, proxy döndürmez. Pencere için tek bir proxy girebilirsiniz.
-
-Google tarayıcıda sonuç adreslerini gizler; bu yüzden Google sayfaları yalnızca siteleri verir. Kümeleme o zaman siteleri karşılaştırır, site eşleme bu sayfaları kullanmaz. Otomatik arama motorların koşullarıyla çelişebilir; büyük listeler için bir API kaynağı kullanın.
+Sonuç sayfaları yalnızca API'lerden gelir: DataForSEO, Serper, SerpApi ve Yandex Search API; kendi anahtarınızla ya da OctopusOn SEO kredisiyle. Motor başına sıra Ayarlar → Sonuç sayfası kaynakları bölümündedir. Anahtar ya da kredi yoksa sonuç sayfası alınamaz; **İfade** ile kümeleme yine çalışır.
 
 Her küme şunları gösterir:
 - toplam arama, kelime sayısı, niyet (karışıksa uyarılır), zorluk ve TBM;
@@ -122,6 +112,13 @@ Her küme şunları gösterir:
 Kelime taşıma:
 - Üyeleri seçip **Şuraya taşı**, **Ayrı küme** ya da **Taşımayı geri al** diyebilirsiniz.
 - Taşımalar sonraki kümelemelerde de korunur.
+
+### Eski tarayıcı modu
+
+Sonuç sayfaları eskiden görünür bir Chrome ya da Edge penceresinden de okunabiliyordu. Bu mod [ADR 0086](adr/0086-api-only-data-sources.md) ile kaldırıldı. Geride kalanlar şöyle davranır:
+- `browser` bölümü olan ayar dosyaları yine açılır; bu bölüm yok sayılır. `browser` kaynak sıralarından, kapatılan kaynaklardan ve bütçelerden çıkarılır. Böylece sıra API'lere döner.
+- Bu modla alınan sonuç sayfaları silinmez. Google bu sayfalarda sonuç adreslerini gizlediği için yalnızca siteler bilinir: kümeleme bu sayfalarda siteleri karşılaştırır, site eşleme onları kullanmaz.
+- Veri klasöründeki `browser-profile` klasörü artık kullanılmaz; silebilirsiniz.
 
 ## 4. Site eşleme
 

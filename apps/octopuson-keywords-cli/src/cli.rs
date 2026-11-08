@@ -80,9 +80,6 @@ pub(crate) enum Command {
     },
     /// Switch the free Google or Yandex suggestion endpoints on or off.
     Suggest(SuggestArgs),
-    /// The attended browser mode for result pages: its state, settings, chains and profile.
-    #[command(subcommand)]
-    Browser(BrowserCommand),
     /// Group a project's keywords into clusters.
     Cluster(ClusterArgs),
     /// List the clusters of a project's newest (or a given) clustering.
@@ -610,45 +607,6 @@ pub(crate) struct SuggestArgs {
     /// Requests per engine and day (at most 2000).
     #[arg(long)]
     pub(crate) daily_limit: Option<u32>,
-}
-
-#[derive(Debug, Subcommand)]
-pub(crate) enum BrowserCommand {
-    /// The executable, the chains that list the browser and today's pages per engine.
-    Status {
-        /// Print as JSON.
-        #[arg(long)]
-        json: bool,
-    },
-    /// Change the window's settings.
-    Set {
-        /// Chrome or Edge executable (`auto` to find it).
-        #[arg(long)]
-        executable: Option<String>,
-        /// Seconds between two result pages (at least 10).
-        #[arg(long)]
-        delay_secs: Option<u64>,
-        /// Most result pages per engine and day.
-        #[arg(long)]
-        daily_cap: Option<u32>,
-        /// One proxy for the window, `http://`, `https://` or `socks5://` (`none` to remove).
-        #[arg(long)]
-        proxy: Option<String>,
-    },
-    /// Add the browser to the end of an engine's result-page chain.
-    Add {
-        /// Engine.
-        #[arg(value_enum)]
-        engine: EngineArg,
-    },
-    /// Take the browser out of an engine's result-page chain.
-    Remove {
-        /// Engine.
-        #[arg(value_enum)]
-        engine: EngineArg,
-    },
-    /// Delete the window's profile (cookies, consent choices).
-    ResetProfile,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]

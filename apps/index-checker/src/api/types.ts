@@ -1,3 +1,4 @@
+/** Where an indexed URL was found. `google`, `yandex`, `bing` and `duckduckgo` are the former free `site:` engines: new scans no longer use them, but older saved scans hold rows they found. */
 export type IndexEngine =
   | "google"
   | "yandex"
@@ -53,7 +54,6 @@ export interface ApiConfig {
 export interface ScanConfig {
   domain: string;
   include_subdomains: boolean;
-  engines: IndexEngine[];
   use_wayback: boolean;
   use_commoncrawl: boolean;
   use_sitemaps: boolean;

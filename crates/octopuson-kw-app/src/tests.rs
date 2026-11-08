@@ -70,6 +70,41 @@ fn settings_default_and_refuse_out_of_range_values() {
 }
 
 #[test]
+fn settings_of_the_removed_browser_mode_fall_back_to_the_apis() {
+    let (dir, workspace) = workspace();
+    // A settings file from before ADR 0086: the browser in a chain, switched off, budgeted,
+    // and its own section.
+    write(
+        dir.path(),
+        "settings.json",
+        r#"{
+            "serp": { "chains": { "google": ["dataforseo", "browser", "serper"] } },
+            "disabled": ["browser"],
+            "budgets": { "browser": 0.0, "serper": 2.0 },
+            "browser": { "delay_secs": 30, "daily_cap": 100 }
+        }"#,
+    );
+    let settings = workspace.settings().unwrap();
+    assert_eq!(settings.serp.chains["google"], ["dataforseo", "serper"]);
+    assert!(settings.disabled.is_empty());
+    assert_eq!(settings.budgets.keys().collect::<Vec<_>>(), ["serper"]);
+
+    // Settings sent with the browser are saved without it.
+    let mut sent = settings.clone();
+    sent.serp.chains.insert(
+        "bing".to_owned(),
+        vec!["browser".to_owned(), "serpapi".to_owned()],
+    );
+    workspace.save_settings(&sent).unwrap();
+    let saved = std::fs::read_to_string(dir.path().join("settings.json")).unwrap();
+    assert!(!saved.contains("browser"), "{saved}");
+    assert_eq!(
+        workspace.settings().unwrap().serp.chains["bing"],
+        ["serpapi"]
+    );
+}
+
+#[test]
 fn projects_are_checked_and_normalised() {
     let (_dir, workspace) = workspace();
     let project = workspace.create_project(&spec()).unwrap();

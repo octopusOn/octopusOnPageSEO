@@ -71,7 +71,6 @@ impl SerpProvider for SpecProvider {
             max_depth: paging.max_pages.map_or(MAX_DEPTH, |pages| {
                 paging.per_page.saturating_mul(pages).min(MAX_DEPTH)
             }),
-            interactive: false,
         }
     }
 

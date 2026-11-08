@@ -33,29 +33,6 @@ impl Default for QueryDefaults {
     }
 }
 
-/// Settings of the attended browser mode.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct BrowserSettings {
-    /// Seconds between two result pages (at least 10).
-    pub delay_secs: u64,
-    /// Most result pages per engine and day.
-    pub daily_cap: u32,
-    /// Chrome or Edge executable; found automatically when empty.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub executable: Option<String>,
-}
-
-impl Default for BrowserSettings {
-    fn default() -> Self {
-        Self {
-            delay_secs: 30,
-            daily_cap: 100,
-            executable: None,
-        }
-    }
-}
-
 /// Everything in `settings.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -77,8 +54,6 @@ pub struct Settings {
     pub proxy: Option<String>,
     /// Seconds before an API request is given up.
     pub timeout_secs: u64,
-    /// Browser mode.
-    pub browser: BrowserSettings,
     /// How each paid source is paid: own key, OctopusOn SEO credits, or `auto` (missing).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub credit: BTreeMap<String, octopuson_cloud::SourceMode>,
@@ -90,14 +65,11 @@ impl Default for Settings {
         Self {
             defaults: QueryDefaults::default(),
             chains: BTreeMap::from([
-                (
-                    Engine::Google,
-                    chain(&["serper", "dataforseo", "serpapi", "browser"]),
-                ),
-                (Engine::Bing, chain(&["dataforseo", "serpapi", "browser"])),
+                (Engine::Google, chain(&["serper", "dataforseo", "serpapi"])),
+                (Engine::Bing, chain(&["dataforseo", "serpapi"])),
                 (
                     Engine::Yandex,
-                    chain(&["yandex-cloud", "dataforseo", "serpapi", "browser"]),
+                    chain(&["yandex-cloud", "dataforseo", "serpapi"]),
                 ),
             ]),
             disabled: BTreeSet::new(),
@@ -105,7 +77,6 @@ impl Default for Settings {
             confirm_above_usd: 1.0,
             proxy: None,
             timeout_secs: 60,
-            browser: BrowserSettings::default(),
             credit: BTreeMap::new(),
         }
     }
@@ -119,8 +90,10 @@ impl Settings {
     pub fn load(path: &Path) -> Result<Self, SerpAppError> {
         match fs::read_to_string(path) {
             Ok(text) => {
-                let settings: Self = serde_json::from_str(&text)
-                    .map_err(|error| SerpAppError::invalid_file(path, error))?;
+                let settings = Self::without_retired(
+                    serde_json::from_str(&text)
+                        .map_err(|error| SerpAppError::invalid_file(path, error))?,
+                );
                 settings
                     .validate()
                     .map_err(|error| SerpAppError::invalid_file(path, error))?;
@@ -140,9 +113,23 @@ impl Settings {
     /// [`SerpAppError::InvalidSettings`] for invalid values; I/O errors.
     pub fn save(&self, path: &Path) -> Result<(), SerpAppError> {
         self.validate().map_err(SerpAppError::InvalidSettings)?;
-        let text = serde_json::to_string_pretty(self)
+        let text = serde_json::to_string_pretty(&self.clone().without_retired())
             .map_err(|error| SerpAppError::InvalidSettings(error.to_string()))?;
         crate::files::write_atomically(path, text.as_bytes())
+    }
+
+    /// The settings without the former browser mode (removed in ADR 0086): out of the
+    /// chains, the switches and the budgets, so searches fall back to the APIs. An old
+    /// `browser` section is already ignored when the file is read.
+    #[must_use]
+    pub fn without_retired(mut self) -> Self {
+        let retired = crate::providers::BROWSER;
+        for chain in self.chains.values_mut() {
+            chain.retain(|id| id != retired);
+        }
+        self.disabled.remove(retired);
+        self.budgets.remove(retired);
+        self
     }
 
     /// Checks value ranges.
@@ -150,12 +137,6 @@ impl Settings {
     /// # Errors
     /// A message naming the first invalid value.
     pub fn validate(&self) -> Result<(), String> {
-        if self.browser.delay_secs < 10 {
-            return Err("browser.delay_secs must be at least 10".to_owned());
-        }
-        if self.browser.daily_cap == 0 {
-            return Err("browser.daily_cap must be at least 1".to_owned());
-        }
         if !(5..=600).contains(&self.timeout_secs) {
             return Err("timeout_secs must be between 5 and 600".to_owned());
         }

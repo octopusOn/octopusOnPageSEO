@@ -8,8 +8,9 @@
 //! Built-in providers:
 //! - [`SpecProvider`]: any [`crate::spec::ProviderSpec`]; Serper, `SerpApi` and `DataForSEO` are
 //!   embedded specs ([`builtin_specs`]) and user-defined providers run the same way;
-//! - [`YandexCloud`]: the Yandex Search API (base64 XML inside JSON);
-//! - [`BrowserProvider`]: free attended searches in a browser window ([`BrowserPort`]).
+//! - [`YandexCloud`]: the Yandex Search API (base64 XML inside JSON).
+//!
+//! The free attended browser provider was removed (ADR 0086): result pages come from APIs only.
 //!
 //! [`VolumeProvider`]s report monthly searches: [`Wordstat`] for Yandex and
 //! [`DataForSeoVolume`] for Google Ads data.
@@ -17,7 +18,6 @@
 //! [`search_chain`] tries providers in order and falls back on errors that another provider
 //! may not have; a challenge (CAPTCHA) never falls back silently.
 
-mod browser;
 mod chain;
 mod spec_provider;
 mod volume;
@@ -28,15 +28,12 @@ use std::fmt;
 use octopuson_core::http::{HttpResponse, HttpTransport};
 use serde::{Deserialize, Serialize};
 
-pub use browser::{
-    BROWSER_ID, BrowserPacing, BrowserPort, BrowserProvider, BrowserView, Clock, SystemClock,
-};
 pub use chain::{Attempt, AttemptOutcome, ChainFailure, search_chain};
 pub use spec_provider::{SpecProvider, builtin_specs};
 pub use volume::{DataForSeoVolume, KeywordVolume, VolumeProvider, VolumeQuery, Wordstat};
 pub use yandex_cloud::YandexCloud;
 
-use crate::challenge::{Challenge, ChallengeKind};
+use crate::challenge::Challenge;
 use crate::{Device, Engine, SerpError, SerpQuery, SerpSnapshot};
 
 /// What a provider can do.
@@ -48,8 +45,6 @@ pub struct Capabilities {
     pub devices: Vec<Device>,
     /// Deepest position it can return.
     pub max_depth: u16,
-    /// Whether it needs a person at hand (to solve challenges).
-    pub interactive: bool,
 }
 
 impl Capabilities {
@@ -261,20 +256,6 @@ pub enum SearchEvent {
         page: u16,
         /// Pages planned.
         pages: u16,
-    },
-    /// The engine shows a check page; a person must act in the browser window.
-    Challenge {
-        /// Provider id.
-        provider: String,
-        /// Kind of check.
-        kind: ChallengeKind,
-        /// The search address.
-        url: String,
-    },
-    /// The check is gone; the search goes on.
-    Resumed {
-        /// Provider id.
-        provider: String,
     },
 }
 

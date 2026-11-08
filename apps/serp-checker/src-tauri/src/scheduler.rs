@@ -31,8 +31,8 @@ pub(crate) fn start<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     }
 }
 
-/// Checks every due project, one after the other, so the browser mode is never asked twice
-/// at once.
+/// Checks every due project, one after the other, so the providers are never asked for two
+/// projects at once.
 fn run_due<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     let state = app.state::<AppState>();
     let due = match state.workspace.due_projects() {
@@ -56,9 +56,7 @@ fn run_due<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
                 continue;
             }
         };
-        while jobs::status(&state, &id)
-            .is_some_and(|status| matches!(status, JobStatus::Running | JobStatus::Challenge))
-        {
+        while jobs::status(&state, &id).is_some_and(|status| matches!(status, JobStatus::Running)) {
             std::thread::sleep(POLL);
         }
     }

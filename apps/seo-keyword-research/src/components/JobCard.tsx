@@ -1,11 +1,10 @@
-import { AlertTriangle, CheckCircle2, CircleStop, Hourglass, ShieldAlert, X } from "lucide-react";
-import type { CheckPage, Job } from "../api/types";
+import { AlertTriangle, CheckCircle2, CircleStop, Hourglass, X } from "lucide-react";
+import type { Job } from "../api/types";
 import { number, time, usd, useI18n, type Key } from "../i18n";
 import { Button } from "./ui";
 
 /** What a job is doing, in words. */
 export function stepText(job: Job, t: (key: Key, values?: Record<string, string | number>) => string, lang: "tr" | "en") {
-  if (job.check) return t("stepCheck");
   if (job.waiting_until) return t("waitingQuota", { time: time(job.waiting_until, lang) });
   if (job.kind === "cluster") return t("stepCluster", { method: t(`method.${job.step}` as Key) });
   if (job.kind === "google-login") return t("stepLogin");
@@ -13,25 +12,6 @@ export function stepText(job: Job, t: (key: Key, values?: Record<string, string 
   if (job.kind === "search-console") return t("stepSearchConsole");
   if (job.kind === "serp") return t("stepSerp", { done: job.done, total: job.total });
   return job.step ? t("stepSource", { source: t(`source.${job.step}` as Key) }) : t("starting");
-}
-
-/** A check page in the browser window: what the person does there, and how long it waits. */
-export function CheckBanner({ check, label }: { check: CheckPage; label?: string }) {
-  const { t, lang } = useI18n();
-  return (
-    <div className="oc-banner warning check-page" role="alert">
-      <ShieldAlert size={18} />
-      <div>
-        <strong>
-          {label && `${label} · `}
-          {t("checkTitle")}
-        </strong>
-        <p>{t(`check.${check.kind}` as Key)}</p>
-        <p className="small">{t("checkUntil", { time: time(check.until, lang) })}</p>
-        <code className="oc-code">{check.url}</code>
-      </div>
-    </div>
-  );
 }
 
 /** A running, finished or failed job. */
@@ -52,7 +32,6 @@ export function JobCard({ job, onStop, onDismiss }: { job: Job; onStop: (id: str
           </Button>
         </div>
         <p className="faint">{stepText(job, t, lang)}</p>
-        {job.check && <CheckBanner check={job.check} />}
         {job.total > 0 && (
           <div className="oc-progress" aria-label={t("progress")}>
             <span style={{ width: `${share * 100}%` }} />

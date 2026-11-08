@@ -186,7 +186,7 @@ impl SerpWorkspace {
             name: row.name,
             target: row.target,
             schedule: Schedule::parse(&row.schedule),
-            providers: row.providers,
+            providers: crate::providers::without_retired(row.providers),
             created_at: row.created_at,
             last_run_at: row.last_run_at,
         })
@@ -385,7 +385,7 @@ impl SerpWorkspace {
 
     /// Checks every keyword of a project on every tracker.
     ///
-    /// A check page that the person does not clear stops the run, so a blocked engine is not
+    /// A source that reports a check page (CAPTCHA) stops the run, so a blocked engine is not
     /// asked again and again.
     ///
     /// # Errors
@@ -551,7 +551,7 @@ type Checks<'a> = BTreeMap<Pair, Vec<&'a RankingRow>>;
 enum Checked {
     /// The search returned results; what it cost.
     Found(f64),
-    /// It failed; `stop` ends the run (an uncleared check page, a cancellation).
+    /// It failed; `stop` ends the run (a check page, a cancellation).
     Failed {
         /// Whether to stop.
         stop: bool,

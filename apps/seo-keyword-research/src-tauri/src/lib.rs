@@ -82,8 +82,6 @@ fn with_commands<R: tauri::Runtime>(
             commands::search_console_properties,
             commands::start_search_console,
             commands::secret_state,
-            commands::browser_status,
-            commands::reset_browser_profile,
             commands::export_keywords,
             commands::export_clusters,
             commands::list_jobs,
@@ -122,7 +120,6 @@ pub fn run() {
         })
         .on_menu_event(|app, event| {
             if event.id() == "keywords-quit" && !protect_jobs(app) {
-                close_browser(app);
                 app.exit(0);
             }
         })
@@ -137,7 +134,6 @@ pub fn run() {
     match application {
         Ok(application) => application.run(|app, event| match event {
             tauri::RunEvent::ExitRequested { api, .. } if protect_jobs(app) => api.prevent_exit(),
-            tauri::RunEvent::Exit => close_browser(app),
             _ => {}
         }),
         Err(error) => {
@@ -160,11 +156,6 @@ fn protect_jobs<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> bool {
         let _ = app.emit("keywords-close-blocked", ());
     }
     busy
-}
-
-/// The browser window of the result pages belongs to the app; it closes with it.
-fn close_browser<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
-    app.state::<AppState>().workspace.close_browser();
 }
 
 #[cfg(test)]

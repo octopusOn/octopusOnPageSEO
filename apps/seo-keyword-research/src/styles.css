@@ -87,10 +87,6 @@ a {
   font-size: 11px;
   margin-bottom: 6px;
 }
-.rail-jobs button.attention {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
 .rail-jobs button span:nth-child(2) {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -415,23 +411,6 @@ button.link:hover {
   padding-left: 18px;
   font-size: 11.5px;
 }
-.job-card .check-page {
-  margin-top: 12px;
-}
-.check-page p {
-  margin: 4px 0 0;
-}
-.check-page code {
-  display: inline-block;
-  margin-top: 6px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.check-banner {
-  margin-bottom: 18px;
-}
 
 /* Keywords */
 .toolbar {
@@ -657,17 +636,6 @@ button.link:hover {
 }
 .key-row .row .oc-input {
   flex: 1;
-}
-.browser-panel .oc-banner p {
-  margin: 0 0 6px;
-}
-.browser-panel .oc-banner p:last-child {
-  margin-bottom: 0;
-}
-.browser-engines {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 @media (max-width: 1240px) {

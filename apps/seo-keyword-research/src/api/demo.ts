@@ -30,7 +30,6 @@ const settings: Settings = {
   suggest: { google: false, yandex: false, accepted_at: null, pause_ms: 2000, daily_limit: 2000 },
   google: { client_id: null, scopes: [], ads_customer_id: null, ads_login_customer_id: null },
   serp: { chains: { google: ["dataforseo", "serper", "serpapi"], yandex: ["yandex-cloud", "dataforseo", "serpapi"], bing: ["dataforseo", "serpapi"] }, max_age_days: 30 },
-  browser: { executable: null, delay_secs: 30, daily_cap: 100, proxy: null },
   network: { proxy: null, timeout_secs: 30 },
 };
 
@@ -198,11 +197,7 @@ const providers: ProviderInfo[] = [
   { id: "serpapi", name: "SerpApi", secrets: [{ name: "api_key", state: "unset" }], ready: false, via: null, mode: "auto", credit: null, enabled: true, budget_usd: null, spent_usd: 0, offers: ["autocomplete"], signup: "https://serpapi.com/users/sign_up" },
   { id: "yandex-cloud", name: "Yandex Search API", secrets: [{ name: "api_key", state: "unset" }, { name: "folder_id", state: "unset" }], ready: false, via: null, mode: "auto", credit: null, enabled: true, budget_usd: null, spent_usd: 0, offers: ["result pages"], signup: "https://yandex.cloud/en/docs/search-api/" },
   { id: "serper", name: "Serper", secrets: [{ name: "api_key", state: "saved" }], ready: true, via: "own", mode: "auto", credit: null, enabled: true, budget_usd: 5, spent_usd: 0.12, offers: ["result pages"], signup: "https://serper.dev" },
-  { id: "browser", name: "Browser (attended)", secrets: [], ready: true, via: "own", mode: "auto", credit: null, enabled: true, budget_usd: null, spent_usd: 0, offers: ["result pages"], signup: "" },
 ];
-
-/** The engines whose chain lists the browser. */
-const browserEngines = () => (["google", "yandex", "bing"] as const).filter((engine) => settings.serp.chains[engine]?.includes("browser"));
 
 const CREDIT_SOURCES = ["wordstat", "dataforseo", "serpapi", "yandex-cloud", "serper"];
 const cloud: CloudStatus = { signed_in: false, account: null, error: null, portal_url: "https://my.octopuson.com", api: "https://api.octopuson.com" };
@@ -242,8 +237,8 @@ function emit(job: Job) {
   window.dispatchEvent(new CustomEvent("keywords-demo-progress", { detail: { ...job } }));
 }
 
-/** A job; with `checkAt`, a check page waits for the person at that step for a few ticks. */
-function startJob(kind: JobKind, total: number, step: string, checkAt?: number) {
+/** A job that moves one step on every tick. */
+function startJob(kind: JobKind, total: number, step: string) {
   const job: Job = {
     id: `demo-${jobs.length + 1}`,
     kind,
@@ -260,20 +255,7 @@ function startJob(kind: JobKind, total: number, step: string, checkAt?: number) 
   };
   jobs.unshift(job);
   emit(job);
-  let waited = 0;
   const timer = setInterval(() => {
-    if (checkAt !== undefined && job.done === checkAt && waited < 8) {
-      waited += 1;
-      job.check = {
-        kind: "captcha",
-        url: "https://www.google.com/search?q=kahve+makinesi&hl=tr&gl=tr",
-        until: new Date(Date.now() + 600_000).toISOString().replace(/\.\d+Z$/, "Z"),
-      };
-      job.revision += 1;
-      emit(job);
-      return;
-    }
-    job.check = undefined;
     job.done = Math.min(job.total, job.done + 1);
     job.found += 37;
     job.cost_usd = Math.round(job.done * 0.0132 * 1000) / 1000;
@@ -406,26 +388,13 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
     case "estimate_enrichment":
       return { keywords: [12, 40, 0], requests: 2, cost_usd: 0.1068, reason: null };
     case "estimate_serps":
-      // With the browser in the chain, the sample APIs before it are out of budget or keys.
-      return browserEngines().includes("google")
-        ? {
-            keywords: 30,
-            cached: 40,
-            provider: "browser",
-            cost_usd: 0,
-            skipped: [
-              ["dataforseo", "switched off"],
-              ["serper", "the monthly budget of 5 USD is reached"],
-              ["serpapi", "SerpApi key `api_key` is not set"],
-            ],
-          }
-        : { keywords: 30, cached: 40, provider: "serper", cost_usd: 0.03, skipped: [["dataforseo", "switched off"]] };
+      return { keywords: 30, cached: 40, provider: "serper", cost_usd: 0.03, skipped: [["dataforseo", "switched off"]] };
     case "start_discovery":
       return startJob("discover", 6, "dataforseo-related");
     case "start_enrichment":
       return startJob("enrich", 2, "dataforseo-ads");
     case "start_serps":
-      return startJob("serp", 8, "google", browserEngines().length > 0 ? 2 : undefined);
+      return startJob("serp", 8, "google");
     case "start_cluster":
       return startJob("cluster", 1, "hybrid");
     case "start_google_login":
@@ -505,18 +474,6 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       if (provider) provider.enabled = Boolean(args.enabled);
       return null;
     }
-    case "browser_status":
-      return {
-        executable: settings.browser.executable ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-        enabled: !settings.disabled.includes("browser"),
-        engines: browserEngines(),
-        used_today: { google: browserEngines().includes("google") ? 12 : 0, bing: 0, yandex: 0 },
-        daily_cap: settings.browser.daily_cap,
-        delay_secs: settings.browser.delay_secs,
-        profile_dir: "~/Library/Application Support/com.octopusSEO.octopusSEO-Keyword-Miner/browser-profile",
-      };
-    case "reset_browser_profile":
-      return null;
     default:
       return null;
   }

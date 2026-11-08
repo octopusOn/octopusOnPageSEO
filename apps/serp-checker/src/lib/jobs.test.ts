@@ -21,7 +21,8 @@ it("adds new jobs first and keeps the newest revision", () => {
   expect(mergeJob([job("a", 5, "done")], job("a", 4))[0]?.status).toBe("done");
 });
 
-it("treats a check page as active work", () => {
-  expect(isActive(job("a", 0, "challenge"))).toBe(true);
+it("treats only running jobs as active work", () => {
+  expect(isActive(job("a", 0))).toBe(true);
   expect(isActive(job("a", 0, "failed"))).toBe(false);
+  expect(isActive(job("a", 0, "done"))).toBe(false);
 });

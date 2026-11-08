@@ -49,14 +49,14 @@ export function Tracking({
     enabled: Boolean(project),
   });
   const projectJobs = jobs.filter((job) => job.kind === "track" && job.project_id === project?.id);
-  const running = projectJobs.find((job) => job.status === "running" || job.status === "challenge");
+  const running = projectJobs.find((job) => job.status === "running");
   const failed = projectJobs.find((job) => job.status === "failed");
 
   // Reload the report when a check of this project ends.
   const seen = useRef(new Set<string>());
   useEffect(() => {
     for (const job of jobs.filter((item) => item.kind === "track")) {
-      if (job.status === "running" || job.status === "challenge") seen.current.add(job.id);
+      if (job.status === "running") seen.current.add(job.id);
       else if (seen.current.delete(job.id)) {
         void queryClient.invalidateQueries({ queryKey: ["rank-report", job.project_id] });
         void queryClient.invalidateQueries({ queryKey: ["projects"] });

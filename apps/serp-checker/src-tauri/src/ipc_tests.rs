@@ -121,16 +121,21 @@ type Invoke<'a> = &'a dyn Fn(&str, Value) -> Result<Value, String>;
 
 fn assert_settings(invoke: Invoke<'_>) {
     let mut settings = invoke("get_settings", json!({})).unwrap();
-    assert_eq!(settings["browser"]["delay_secs"], 30);
-    assert_eq!(settings["chains"]["google"][0], "serper");
-    settings["browser"]["delay_secs"] = json!(45);
+    // The browser mode is gone (ADR 0086): APIs only.
+    assert!(settings.get("browser").is_none());
+    assert_eq!(
+        settings["chains"]["google"],
+        json!(["serper", "dataforseo", "serpapi"])
+    );
+    assert!(invoke("reset_browser_profile", json!({})).is_err());
+    settings["timeout_secs"] = json!(45);
     invoke("save_settings", json!({ "settings": settings })).unwrap();
     assert_eq!(
-        invoke("get_settings", json!({})).unwrap()["browser"]["delay_secs"],
+        invoke("get_settings", json!({})).unwrap()["timeout_secs"],
         45
     );
-    // The browser waits at least ten seconds between searches.
-    settings["browser"]["delay_secs"] = json!(3);
+    // Requests wait at least five seconds before they are given up.
+    settings["timeout_secs"] = json!(3);
     assert!(invoke("save_settings", json!({ "settings": settings })).is_err());
 }
 
@@ -142,9 +147,10 @@ fn assert_providers(invoke: Invoke<'_>) {
         .iter()
         .map(|provider| provider["id"].as_str().unwrap())
         .collect();
-    for id in ["serper", "serpapi", "dataforseo", "yandex-cloud", "browser"] {
+    for id in ["serper", "serpapi", "dataforseo", "yandex-cloud"] {
         assert!(ids.contains(&id), "{id} in {ids:?}");
     }
+    assert!(!ids.contains(&"browser"), "{ids:?}");
     invoke(
         "set_secret",
         json!({"provider": "serper", "name": "api_key", "value": " test-key "}),

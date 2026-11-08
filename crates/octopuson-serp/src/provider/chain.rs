@@ -124,7 +124,6 @@ mod tests {
                 engines: self.engines.clone(),
                 devices: vec![Device::Desktop],
                 max_depth: 100,
-                interactive: false,
             }
         }
 
@@ -203,7 +202,7 @@ mod tests {
     #[test]
     fn stops_at_challenges_and_reports_the_last_error() {
         let blocked = Canned {
-            id: "browser",
+            id: "html",
             engines: vec![Engine::Google],
             result: Err(ProviderError::Blocked(Challenge {
                 kind: ChallengeKind::Captcha,

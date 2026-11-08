@@ -410,19 +410,7 @@ export interface Settings {
     ads_login_customer_id: string | null;
   };
   serp: { chains: Record<string, string[]>; max_age_days: number };
-  browser: { executable: string | null; delay_secs: number; daily_cap: number; proxy: string | null };
   network: { proxy: string | null; timeout_secs: number };
-}
-
-/** Where the attended browser mode stands. */
-export interface BrowserStatus {
-  executable: string | null;
-  enabled: boolean;
-  engines: Engine[];
-  used_today: Record<string, number>;
-  daily_cap: number;
-  delay_secs: number;
-  profile_dir: string;
 }
 
 export type JobKind = "discover" | "enrich" | "serp" | "cluster" | "search-console" | "google-login" | "account-login";
@@ -432,15 +420,6 @@ export interface Failure {
   provider: string;
   step: string;
   error: string;
-}
-
-export type ChallengeKind = "consent" | "captcha" | "blocked";
-
-/** A check page in the browser window waiting for the person. */
-export interface CheckPage {
-  kind: ChallengeKind;
-  url: string;
-  until: string;
 }
 
 export interface Job {
@@ -454,7 +433,6 @@ export interface Job {
   total: number;
   found: number;
   waiting_until?: string;
-  check?: CheckPage;
   result?: number;
   cost_usd: number;
   error?: string;

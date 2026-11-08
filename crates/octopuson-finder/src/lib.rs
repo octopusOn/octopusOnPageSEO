@@ -1,15 +1,15 @@
 //! OctopusOn Index Checker (`octopuson-finder`).
 //!
-//! Discovers indexed URLs of a domain across free search engines (Google, Yandex, Bing,
-//! DuckDuckGo), Internet Archive Wayback CDX, and optional search APIs (Google Custom Search,
-//! Yandex XML/Search API, Serper.dev), then verifies each URL over HTTP and HTML analysis to
-//! identify indexed 404/410s, other 4xx/5xx errors, Soft-404s, and thin-content 200 OK pages.
+//! Discovers indexed URLs of a domain through search APIs (Serper.dev, SerpApi, Google Custom
+//! Search, Yandex XML), sitemaps, Internet Archive Wayback CDX, Common Crawl and pasted URL
+//! lists, then verifies each URL over HTTP and HTML analysis to identify indexed 404/410s,
+//! other 4xx/5xx errors, Soft-404s, and thin-content 200 OK pages. The free `site:` engines
+//! that ran in a browser window were removed (ADR 0086): search results come from APIs only.
 //!
 //! Serper and SerpApi run on the user's own key or, with a connected OctopusOn SEO account, on
 //! OctopusOn SEO credits through the OctopusOn SEO gateway.
 
 pub mod archive;
-pub mod browser_serp;
 mod cloud;
 pub mod cluster;
 pub mod compare;
@@ -69,6 +69,12 @@ pub enum FinderError {
     /// A setting cannot be used.
     #[error("invalid setting: {0}")]
     InvalidSettings(String),
+    /// The scan has nothing to discover URLs with.
+    #[error(
+        "the scan has no source: add a search API (Serper or SerpApi on your key or OctopusOn \
+         SEO credits, Google Custom Search, Yandex XML), turn on sitemaps, or paste URLs"
+    )]
+    NoSource,
 }
 
 /// Event emitted during a running scan.
@@ -173,6 +179,9 @@ impl FinderWorkspace {
             return Err(FinderError::InvalidDomain(config.domain));
         };
         let plan = self.credit_plan(&config.api, transport)?;
+        if !has_source(&config, &plan.api) {
+            return Err(FinderError::NoSource);
+        }
 
         let (scan_id, dir, mut meta) = self.store.reserve_scan(&base_host, &config)?;
         on_event(FinderEvent::Started { scan_id });
@@ -265,6 +274,18 @@ impl FinderWorkspace {
 }
 
 /// The data folder of a store (the parent of its `scans` folder).
+/// Whether a scan can discover anything: a search API that can run (`api` is the credit plan's,
+/// where sources on credits have a key), sitemaps, or pasted URLs. Wayback and Common Crawl
+/// only mark URLs another source found.
+fn has_source(config: &ScanConfig, api: &ApiConfig) -> bool {
+    api.has_serper_api()
+        || api.has_serpapi()
+        || api.has_google_api()
+        || api.has_yandex_api()
+        || config.use_sitemaps
+        || config.extra_urls.iter().any(|line| !line.trim().is_empty())
+}
+
 fn data_dir_of(store: &FinderStore) -> PathBuf {
     store
         .path()
@@ -275,6 +296,35 @@ fn data_dir_of(store: &FinderStore) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_scan_without_a_source_is_refused_and_old_configs_still_load() {
+        let temp = tempfile::tempdir().unwrap();
+        let ws = FinderWorkspace::resolve(Some(temp.path().to_path_buf())).unwrap();
+        // A config saved before ADR 0086 names the free engines; they are ignored. The
+        // archives only mark URLs another source found.
+        let config: ScanConfig = serde_json::from_value(serde_json::json!({
+            "domain": "acme.com",
+            "engines": ["google", "yandex", "bing", "duckduckgo"],
+            "use_wayback": true,
+            "use_commoncrawl": true
+        }))
+        .unwrap();
+        let transport = octopuson_core::http::testing::FakeTransport::new();
+        let refused = ws.run_scan_with(config.clone(), &ScanControl::new(), &transport, |_| {});
+        assert!(matches!(refused, Err(FinderError::NoSource)), "{refused:?}");
+        assert_eq!(ws.store().list_scans().unwrap().len(), 0);
+
+        // Pasted URLs are a source of their own.
+        let pasted = ScanConfig {
+            extra_urls: vec!["https://other.example/a".to_owned()],
+            use_wayback: false,
+            use_commoncrawl: false,
+            ..config
+        };
+        ws.run_scan_with(pasted, &ScanControl::new(), &transport, |_| {})
+            .unwrap();
+    }
 
     #[test]
     fn store_persists_queries_and_compares_scans() {

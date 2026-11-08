@@ -25,7 +25,7 @@ export function Sidebar({
   version?: string;
 }) {
   const { t, lang, setLang } = useI18n();
-  const running = jobs.filter((job) => job.status === "running" || job.status === "challenge");
+  const running = jobs.filter((job) => job.status === "running");
   return (
     <aside className="oc-rail">
       <div className="oc-titlebar" data-tauri-drag-region />
@@ -60,7 +60,6 @@ export function Sidebar({
             {running.map((job) => (
               <button
                 key={job.id}
-                className={job.status === "challenge" ? "attention" : ""}
                 onClick={() => onPage(job.kind === "track" ? "tracking" : job.kind === "account" ? "providers" : "analyze")}
               >
                 <span className="loading-dot" />

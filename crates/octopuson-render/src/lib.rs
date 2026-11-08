@@ -4,15 +4,14 @@
 //! The main document is fulfilled from the crawler's HTTP response; scripts/styles/XHR use
 //! the browser's normal network stack, origin rules and certificate verification.
 //!
-//! [`BrowserSession`] is the other mode: a visible window with a persistent profile of the
-//! program's own, for attended searches where a person may need to step in.
+//! [`print_pdf`] prints HTML reports to PDF with the same browser. The visible window with a
+//! persistent profile that the free browser modes used was removed (ADR 0086).
 
 mod browser;
 mod cache;
 mod cdp;
 mod downloads;
 mod pdf;
-mod session;
 mod slots;
 
 use std::path::PathBuf;
@@ -23,7 +22,6 @@ use octopuson_crawl::{
 };
 
 pub use pdf::{MAX_PDF_HTML, print_pdf};
-pub use session::{BrowserOptions, BrowserPage, BrowserSession};
 
 /// The Chrome, Chromium or Edge executable that would be used: `explicit` if it exists, else
 /// `OCTOPUSSEO_CHROME_PATH`, else the usual install locations and `PATH`.
@@ -53,9 +51,6 @@ pub enum RenderError {
     /// A profile or process operation failed.
     #[error("rendering I/O error: {0}")]
     Io(#[from] std::io::Error),
-    /// Another window of this program uses the browser profile.
-    #[error("the browser profile `{}` is in use by another window", .0.display())]
-    Busy(PathBuf),
     /// The browser did not do what was asked.
     #[error("browser error: {0}")]
     Browser(String),

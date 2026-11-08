@@ -5,7 +5,6 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use miette::{IntoDiagnostic, WrapErr, miette};
-use octopuson_serp::challenge::ChallengeKind;
 use octopuson_serp::provider::SearchEvent;
 use octopuson_serp::{Device, Engine, Location, MatchMode, SerpQuery, SerpSnapshot, Target};
 use octopuson_serp_app::domains::DomainOptions;
@@ -388,15 +387,6 @@ fn print_event(event: &SearchEvent, progress: bool) {
             }
             format!("{provider}: page {page} of {pages}")
         }
-        SearchEvent::Challenge { kind, url, .. } => format!(
-            "The search engine shows a {} page. Please complete it in the browser window; the search continues by itself. ({url})",
-            match kind {
-                ChallengeKind::Consent => "consent",
-                ChallengeKind::Captcha => "verification (CAPTCHA)",
-                ChallengeKind::Blocked => "blocked",
-            }
-        ),
-        SearchEvent::Resumed { .. } => "Thanks — continuing.".to_owned(),
     };
     write_stderr(&format!("{line}\n"));
 }
@@ -846,7 +836,7 @@ mod tests {
                 "chain",
                 "google",
                 "serper",
-                "browser"
+                "dataforseo"
             ])
             .is_ok()
         );

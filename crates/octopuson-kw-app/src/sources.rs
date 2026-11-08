@@ -39,7 +39,7 @@ pub struct ProviderDef {
 pub const GOOGLE: &str = "google";
 
 /// Every source the SEO Keyword Research asks: paid keyword and result-page APIs, the user's Google
-/// data, the attended browser mode and the free suggestion endpoints.
+/// data and the free suggestion endpoints.
 pub const PROVIDERS: &[ProviderDef] = &[
     ProviderDef {
         id: Wordstat::ID,
@@ -117,16 +117,6 @@ pub const PROVIDERS: &[ProviderDef] = &[
         origin: "https://google.serper.dev",
         offers: &["result pages"],
         signup: "https://serper.dev",
-    },
-    ProviderDef {
-        id: octopuson_serp::provider::BROWSER_ID,
-        name: "Browser (attended)",
-        secrets_of: octopuson_serp::provider::BROWSER_ID,
-        secrets: &[],
-        optional: &[],
-        origin: "",
-        offers: &["result pages"],
-        signup: "",
     },
     ProviderDef {
         id: FreeSuggest::GOOGLE,

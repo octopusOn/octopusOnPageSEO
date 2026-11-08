@@ -87,10 +87,6 @@ a {
   font-size: 11px;
   margin-bottom: 6px;
 }
-.rail-jobs button.attention {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
 .rail-jobs button span:nth-child(2) {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -357,17 +353,6 @@ a {
 }
 .job-card .oc-progress {
   margin-top: 14px;
-}
-.job-card .challenge {
-  margin-top: 14px;
-}
-.job-card code {
-  display: inline-block;
-  margin-top: 6px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .job-card .dismiss {
   margin-left: auto;
@@ -815,12 +800,6 @@ h3.critical,
   margin: 0 0 2px;
   font-size: 17px;
 }
-.provider-note {
-  color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 0;
-}
 .secret-row {
   display: flex;
   align-items: center;
@@ -860,9 +839,6 @@ h3.critical,
   flex-direction: column;
   gap: 14px;
   align-items: stretch;
-}
-.settings-grid .oc-panel > .oc-btn {
-  align-self: flex-start;
 }
 .settings-actions {
   grid-column: 1 / -1;
@@ -910,9 +886,6 @@ h3.critical,
 
 /* ---------------------------------------------------------------- Rank tracking */
 
-.challenge-banner {
-  margin-bottom: 18px;
-}
 .empty-project .oc-btn {
   margin-top: 6px;
 }

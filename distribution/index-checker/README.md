@@ -22,12 +22,12 @@ Or close the message, open **System Settings → Privacy & Security** and click 
 
 ### Find the URLs search engines still remember
 
-Free sources first, optional APIs when you need more.
+Sitemaps, web archives and your own URL lists for free, search APIs for site: searches.
 
-- site: searches on Google, Bing, Yandex and DuckDuckGo in a browser you watch, no key needed
+- site: searches through Serper, SerpApi, Google Custom Search and Yandex XML
 - XML sitemaps, robots.txt, extra keywords and ready-made search operators
 - URL lists pasted in or imported from Search Console and Yandex Webmaster
-- Optional Serper and SerpApi with your own key or OctopusOn credits
+- Serper and SerpApi with your own key or OctopusOn credits; Google Custom Search and Yandex XML with your own key
 - Wayback Machine and Common Crawl marks for URLs that were archived
 
 ### Check every indexed URL like a crawler
@@ -67,7 +67,7 @@ octopuson-index redirects latest --format nginx -o redirects.conf
 
 ## Your own APIs or OctopusOn credits
 
-Everything that runs on your computer is free. Search APIs are optional: connect your own keys (DataForSEO, Serper, SerpApi, Yandex), or use all of them with prepaid credits through one connection at [my.octopuson.com](https://my.octopuson.com).
+Everything that runs on your computer is free, and sitemaps, web archives and URL lists need no key. site: searches run through search APIs: connect your own keys (Serper, SerpApi, Google Custom Search, Yandex XML), or use Serper and SerpApi with prepaid credits through one connection at [my.octopuson.com](https://my.octopuson.com).
 
 ## Source code and issues
 

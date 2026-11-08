@@ -73,7 +73,6 @@ impl SerpProvider for YandexCloud {
             engines: vec![Engine::Yandex],
             devices: vec![Device::Desktop, Device::Mobile],
             max_depth: MAX_DEPTH,
-            interactive: false,
         }
     }
 

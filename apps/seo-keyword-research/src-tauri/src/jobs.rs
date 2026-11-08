@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use octopuson_kw_app::runner::{CheckPage, Failure, Progress, RunControl, RunSummary};
+use octopuson_kw_app::runner::{Failure, Progress, RunControl, RunSummary};
 use octopuson_kw_app::store::RunStatus;
 use octopuson_kw_app::{KeywordWorkspace, KwAppError};
 use serde::Serialize;
@@ -62,9 +62,6 @@ pub(crate) struct Job {
     /// Waiting for the Wordstat quota until about this time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) waiting_until: Option<String>,
-    /// A check page in the browser window waiting for the person.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) check: Option<CheckPage>,
     /// Run or clustering id, once done.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) result: Option<i64>,
@@ -93,7 +90,6 @@ impl Job {
             total: 0,
             found: 0,
             waiting_until: None,
-            check: None,
             result: None,
             cost_usd: 0.0,
             error: None,
@@ -117,7 +113,6 @@ impl Job {
         self.total = u64::from(progress.planned);
         self.found = progress.found;
         self.waiting_until.clone_from(&progress.waiting_until);
-        self.check.clone_from(&progress.check);
         self.result = Some(progress.run_id);
     }
 }
@@ -197,37 +192,33 @@ pub(crate) fn spawn<R: tauri::Runtime>(
             };
             let outcome = work(&workspace, &control);
             let stopped = stop.load(Ordering::SeqCst);
-            update(&handle, &job_id, move |job| {
-                // A wait for a check page ends with the job.
-                job.check = None;
-                match outcome {
-                    Ok(Finish::Run(summary)) => {
-                        job.status = match summary.status {
-                            RunStatus::Done => JobStatus::Done,
-                            RunStatus::Partial => JobStatus::Partial,
-                            RunStatus::Cancelled => JobStatus::Cancelled,
-                            RunStatus::Failed | RunStatus::Running => JobStatus::Failed,
-                        };
-                        job.result = Some(summary.run_id);
-                        job.found = summary.found;
-                        job.cost_usd = summary.cost_usd;
-                        job.error = summary
-                            .failures
-                            .first()
-                            .map(|failure| failure.error.clone());
-                        job.failures = summary.failures;
-                        job.waiting_until = None;
-                    }
-                    Ok(Finish::Done(result)) => {
-                        job.status = JobStatus::Done;
-                        job.result = Some(result);
-                        job.done = job.total;
-                    }
-                    Err(_) if stopped => job.status = JobStatus::Cancelled,
-                    Err(error) => {
-                        job.status = JobStatus::Failed;
-                        job.error = Some(error.to_string());
-                    }
+            update(&handle, &job_id, move |job| match outcome {
+                Ok(Finish::Run(summary)) => {
+                    job.status = match summary.status {
+                        RunStatus::Done => JobStatus::Done,
+                        RunStatus::Partial => JobStatus::Partial,
+                        RunStatus::Cancelled => JobStatus::Cancelled,
+                        RunStatus::Failed | RunStatus::Running => JobStatus::Failed,
+                    };
+                    job.result = Some(summary.run_id);
+                    job.found = summary.found;
+                    job.cost_usd = summary.cost_usd;
+                    job.error = summary
+                        .failures
+                        .first()
+                        .map(|failure| failure.error.clone());
+                    job.failures = summary.failures;
+                    job.waiting_until = None;
+                }
+                Ok(Finish::Done(result)) => {
+                    job.status = JobStatus::Done;
+                    job.result = Some(result);
+                    job.done = job.total;
+                }
+                Err(_) if stopped => job.status = JobStatus::Cancelled,
+                Err(error) => {
+                    job.status = JobStatus::Failed;
+                    job.error = Some(error.to_string());
                 }
             });
         })

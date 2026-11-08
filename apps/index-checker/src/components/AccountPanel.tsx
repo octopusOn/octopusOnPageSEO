@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, LogIn, LogOut, MonitorSmartphone, X } from "lucide-react";
 import { api, errorText, isDemo } from "../api/client";
-import type { ApiConfig, CreditSource, Lang, SourceMode } from "../api/types";
+import type { ApiConfig, CreditSource, Lang, ScanConfig, SourceMode } from "../api/types";
 import { useI18n, type Key } from "../i18n";
 
 const CLOUD = ["finder-cloud"];
@@ -251,6 +251,64 @@ function PaymentRow({
   );
 }
 
+/** The paid search APIs and how the next scan with `config` reaches each one. */
+function useCreditSources(config: ApiConfig) {
+  const cloud = useQuery({ queryKey: CLOUD, queryFn: api.cloudStatus });
+  const signedIn = cloud.data?.signed_in ?? false;
+  // Only whether each key is filled in matters, so the keys stay out of the cache key.
+  const keys = [
+    config.serper_api_key.trim() !== "",
+    config.serpapi_key.trim() !== "",
+    config.google_api_key.trim() !== "" && config.google_cx.trim() !== "",
+    config.yandex_api_key.trim() !== "" && config.yandex_user.trim() !== "",
+  ];
+  const sources = useQuery({
+    queryKey: [SOURCES, signedIn, ...keys],
+    queryFn: () => api.creditSources(config),
+  });
+  return { signedIn, sources };
+}
+
+/** The search APIs a scan with `config` runs: on credits or with a key (Yandex XML needs the user as well). */
+export function runningApis(sources: CreditSource[]): CreditSource[] {
+  return sources.filter((source) => source.via !== null);
+}
+
+/** Whether a scan with `config` has anything to find URLs with; null while the search APIs are not known yet. Wayback and Common Crawl only mark URLs another source found. */
+export function hasScanSource(config: ScanConfig, sources: CreditSource[] | undefined): boolean | null {
+  if (config.use_sitemaps) return true;
+  if (config.extra_urls.some((url) => url.trim() !== "")) return true;
+  if (!sources) return null;
+  return runningApis(sources).length > 0;
+}
+
+/** The search APIs the next scan runs and whether a scan with `config` has any source at all. */
+export function useScanSources(config: ScanConfig) {
+  const { sources } = useCreditSources(config.api);
+  return {
+    running: sources.data ? runningApis(sources.data) : null,
+    hasSource: hasScanSource(config, sources.data),
+  };
+}
+
+/** The search APIs the next scan runs, each with how it is paid. */
+export function ApiBadges({ running }: { running: CreditSource[] | null }) {
+  const { t } = useI18n();
+  if (!running) return null;
+  if (running.length === 0) {
+    return <span className="faint" style={{ fontSize: 12.5 }}>{t("noSearchApi")}</span>;
+  }
+  return (
+    <>
+      {running.map((source) => (
+        <span key={source.id} className={`oc-badge ${source.via === "credit" ? "accent" : "good"}`}>
+          {source.name} · {source.via === "credit" ? t("viaCredit") : t("viaOwn")}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** How each paid search API is paid in the next scan: own key, credits or automatic. */
 export function PaymentModes({
   config,
@@ -260,19 +318,7 @@ export function PaymentModes({
   notify: Notify;
 }) {
   const { t } = useI18n();
-  const cloud = useQuery({ queryKey: CLOUD, queryFn: api.cloudStatus });
-  const signedIn = cloud.data?.signed_in ?? false;
-  // Only whether each key is filled in matters, so the keys stay out of the cache key.
-  const keys = [
-    config.serper_api_key.trim() !== "",
-    config.serpapi_key.trim() !== "",
-    config.google_api_key.trim() !== "" && config.google_cx.trim() !== "",
-    config.yandex_api_key.trim() !== "",
-  ];
-  const sources = useQuery({
-    queryKey: [SOURCES, signedIn, ...keys],
-    queryFn: () => api.creditSources(config),
-  });
+  const { signedIn, sources } = useCreditSources(config);
 
   return (
     <div className="payment-modes">

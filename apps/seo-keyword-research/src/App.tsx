@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, ShieldCheck } from "lucide-react";
 import { api, errorText, isDemo } from "./api/client";
 import type { Job } from "./api/types";
-import { CheckBanner } from "./components/JobCard";
 import { Sidebar } from "./components/Sidebar";
 import { persist, stored, useI18n, type Key } from "./i18n";
 import { isActive, mergeJob } from "./lib/jobs";
@@ -103,8 +102,6 @@ export function App() {
 
   const jobList = jobs.data ?? [];
   const shown: Page = NEEDS_PROJECT.includes(page) && !project ? "projects" : page;
-  // A check page waits for the person: shown on every page but the one with the job card.
-  const checking = jobList.find((job) => job.status === "running" && job.check);
   return (
     <div className="oc-shell oc-ground kw-shell">
       <Sidebar page={shown} onPage={setPage} jobs={jobList} project={project} version={info.data?.version} />
@@ -135,11 +132,6 @@ export function App() {
               <p className="oc-pagehead-lead">{t(leads[shown])}</p>
             </div>
           </header>
-          {checking?.check && shown !== "clusters" && (
-            <div className="check-banner">
-              <CheckBanner check={checking.check} label={checking.label} />
-            </div>
-          )}
           {shown === "projects" && (
             <Projects
               selected={project?.id ?? null}

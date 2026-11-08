@@ -212,8 +212,7 @@ export interface AnalysisSummary {
 }
 
 export type JobKind = "analysis" | "search" | "track" | "account";
-export type JobStatus = "running" | "challenge" | "done" | "failed" | "cancelled";
-export type ChallengeKind = "consent" | "captcha" | "blocked";
+export type JobStatus = "running" | "done" | "failed" | "cancelled";
 export interface Attempt {
   provider: string;
   outcome: "success" | "skipped" | { failed: string };
@@ -230,7 +229,6 @@ export interface Job {
   done: number;
   total: number;
   detail?: string;
-  challenge?: { provider: string; kind: ChallengeKind; url: string };
   result?: number;
   error?: string;
   attempts?: Attempt[];
@@ -260,7 +258,7 @@ export interface SecretInfo {
 export interface ProviderInfo {
   id: string;
   name: string;
-  kind: "builtin" | "custom" | "browser";
+  kind: "builtin" | "custom";
   engines: Engine[];
   devices: Device[];
   secrets: SecretInfo[];
@@ -321,7 +319,6 @@ export interface Settings {
   confirm_above_usd: number;
   proxy?: string;
   timeout_secs: number;
-  browser: { delay_secs: number; daily_cap: number; executable?: string };
 }
 
 export interface Dataset {
@@ -440,6 +437,8 @@ export interface Coverage {
   matched: number;
   usable: number;
 }
+/** A consent or check page a parser recognised in a stored or pasted page. */
+export type ChallengeKind = "consent" | "captcha" | "blocked";
 export interface ParsedPage {
   page: number;
   organic: Organic[];

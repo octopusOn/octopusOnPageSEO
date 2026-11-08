@@ -16,7 +16,6 @@ import type { Translate } from "../i18n";
 export const defaultConfig: ScanConfig = {
   domain: "",
   include_subdomains: false,
-  engines: ["google", "yandex", "bing", "duckduckgo"],
   use_wayback: false,
   use_commoncrawl: false,
   use_sitemaps: false,
@@ -46,7 +45,7 @@ export const defaultConfig: ScanConfig = {
 const demoRows: VerifiedUrl[] = [
   {
     url: "https://magaza.ornek.com.tr/urunler/yazlik-keten-gomlek-2024",
-    engines: "google,yandex,wayback,sitemap",
+    engines: "serper_api,serpapi,wayback,sitemap",
     serp_title: "Yazlık Keten Gömlek 2024 Koleksiyonu | Örnek Mağaza",
     serp_snippet: "2024 yaz sezonunun en çok tercih edilen %100 doğal keten gömlek modelleri...",
     found_by_query: "site:magaza.ornek.com.tr/urunler",
@@ -68,7 +67,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/kampanya/kara-cuma-2023-firsatlari",
-    engines: "google,bing,commoncrawl",
+    engines: "serper_api,commoncrawl",
     serp_title: "Kara Cuma 2023 İndirimleri Başladı - %50'ye Varan Fırsatlar",
     serp_snippet: "Kasım ayı boyunca geçerli sepette ek indirim kampanyasını kaçırmayın.",
     found_by_query: "site:magaza.ornek.com.tr/kampanya",
@@ -90,7 +89,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/urunler/deri-canta-limitli-seri",
-    engines: "google,yandex,sitemap",
+    engines: "serper_api,serpapi,sitemap",
     serp_title: "El Yapımı Deri Çanta Limitli Seri | Örnek Mağaza",
     serp_snippet: "Hakiki deri omuz çantası şimdi ücretsiz kargo avantajıyla.",
     found_by_query: "site:magaza.ornek.com.tr",
@@ -112,7 +111,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/blog/eski-stil-onerileri",
-    engines: "yandex,duckduckgo,commoncrawl",
+    engines: "serpapi,commoncrawl",
     serp_title: "Sonbahar Kombin ve Stil Önerileri — Blog",
     serp_snippet: "Gardırobunuzu yenilerken dikkat etmeniz gereken 7 temel parça.",
     found_by_query: "site:magaza.ornek.com.tr/blog",
@@ -134,7 +133,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/kategori/aksesuar/saat-kordonlari",
-    engines: "google,yandex,bing",
+    engines: "serper_api,serpapi",
     serp_title: "Saat Kordonları ve Aksesuar Modelleri",
     serp_snippet: "Farklı renk ve materyal seçenekleriyle saat kordonları.",
     found_by_query: "site:magaza.ornek.com.tr",
@@ -156,7 +155,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/kurumsal/bayilik-basvurusu-eski",
-    engines: "yandex,wayback",
+    engines: "serpapi,wayback",
     serp_title: "Bayilik Başvuru Formu — Örnek Mağaza",
     serp_snippet: "Türkiye genelinde bayilik başvurularımız devam etmektedir.",
     found_by_query: "wayback:cdx",
@@ -178,7 +177,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/bayi-ozel/fiyat-listesi-2025",
-    engines: "google",
+    engines: "serper_api",
     serp_title: "2025 Toptan Bayi Fiyat Listesi",
     serp_snippet: "Yetkili bayilerimiz için güncel iskonto ve fiyat tablosu.",
     found_by_query: "site:magaza.ornek.com.tr",
@@ -200,7 +199,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/odeme/taksit-hesaplayici",
-    engines: "google,yandex",
+    engines: "serper_api,serpapi",
     serp_title: "Kredi Kartı Taksit Hesaplayıcı",
     serp_snippet: "Bankalara göre vade farkı ve taksit seçeneklerini hesaplayın.",
     found_by_query: "site:magaza.ornek.com.tr",
@@ -222,7 +221,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/urunler/klasik-oxford-ayakkabi",
-    engines: "google,yandex,bing,duckduckgo",
+    engines: "serper_api,serpapi,commoncrawl",
     serp_title: "Klasik Oxford Deri Ayakkabı | Örnek Mağaza",
     serp_snippet: "Hakiki dana derisinden üretilen el işçiliği klasik erkek ayakkabısı.",
     found_by_query: "site:magaza.ornek.com.tr/urunler",
@@ -244,7 +243,7 @@ const demoRows: VerifiedUrl[] = [
   },
   {
     url: "https://magaza.ornek.com.tr/blog/keten-kumasi-nasil-yikanir",
-    engines: "google,yandex,bing",
+    engines: "serper_api,serpapi",
     serp_title: "Keten Kumaş Nasıl Yıkanır ve Ütülenir? — Bakım Rehberi",
     serp_snippet: "Keten kıyafetinizin ömrünü uzatacak yıkama ve kurutma ipuçları.",
     found_by_query: "site:magaza.ornek.com.tr/blog",
@@ -266,13 +265,21 @@ const demoRows: VerifiedUrl[] = [
   },
 ];
 
+/** The sample scans ran on Serper and SerpApi credits, with Wayback, Common Crawl and the sitemaps on. */
+const demoScanConfig: ScanConfig = {
+  ...defaultConfig,
+  use_wayback: true,
+  use_commoncrawl: true,
+  use_sitemaps: true,
+};
+
 const demoMeta: ScanMeta = {
   id: "demo-magaza-ornek-com-tr",
   domain: "magaza.ornek.com.tr",
   created_at_ms: 1792270000000,
   finished_at_ms: 1792270042000,
   status: "completed",
-  config: defaultConfig,
+  config: demoScanConfig,
   queries_executed: 18,
   discovered_urls: 10,
   verified_urls: 10,
@@ -283,6 +290,7 @@ const demoMeta: ScanMeta = {
   count_thin_200: 1,
   count_network_error: 0,
   count_healthy: 2,
+  credits: { sources: ["serper", "serpapi"], requests: 18, charged_micros: 24_300, stopped: null },
 };
 
 const olderDemoMeta: ScanMeta = {
@@ -291,7 +299,7 @@ const olderDemoMeta: ScanMeta = {
   created_at_ms: 1792180000000,
   finished_at_ms: 1792180038000,
   status: "completed",
-  config: defaultConfig,
+  config: demoScanConfig,
   queries_executed: 16,
   discovered_urls: 10,
   verified_urls: 10,
@@ -302,6 +310,7 @@ const olderDemoMeta: ScanMeta = {
   count_thin_200: 1,
   count_network_error: 0,
   count_healthy: 2,
+  credits: { sources: ["serper", "serpapi"], requests: 16, charged_micros: 21_600, stopped: null },
 };
 
 let scansStore: ScanMeta[] = [demoMeta, olderDemoMeta];
@@ -723,7 +732,7 @@ export const demoApi = {
       rows: [
         {
           url: "https://magaza.ornek.com.tr/odeme/taksit-hesaplayici",
-          engines: "google,yandex",
+          engines: "serper_api,serpapi",
           diff: "new_issue",
           base_status: 200,
           target_status: 502,
@@ -733,7 +742,7 @@ export const demoApi = {
         },
         {
           url: "https://magaza.ornek.com.tr/urunler/yazlik-keten-gomlek-2024",
-          engines: "google,yandex,wayback,sitemap",
+          engines: "serper_api,serpapi,wayback,sitemap",
           diff: "persistent_issue",
           base_status: 404,
           target_status: 404,
@@ -743,7 +752,7 @@ export const demoApi = {
         },
         {
           url: "https://magaza.ornek.com.tr/urunler/klasik-oxford-ayakkabi",
-          engines: "google,yandex,bing,duckduckgo",
+          engines: "serper_api,serpapi,commoncrawl",
           diff: "resolved",
           base_status: 404,
           target_status: 200,
@@ -753,7 +762,7 @@ export const demoApi = {
         },
         {
           url: "https://magaza.ornek.com.tr/kampanya/eski-bahar-firsati-2022",
-          engines: "google,wayback",
+          engines: "serper_api,wayback",
           diff: "resolved",
           base_status: 410,
           target_status: 0,

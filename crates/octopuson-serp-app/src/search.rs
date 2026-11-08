@@ -14,9 +14,8 @@ use octopuson_serp::{Rank, SerpQuery, SerpSnapshot, Target, find_rank};
 use octopuson_serp_store::{RunKind, RunStatus};
 use serde::{Deserialize, Serialize};
 
-use crate::browser::SharedBrowser;
 use crate::files::write_atomically;
-use crate::providers::{self, BROWSER, Entry, ProviderKind, load_custom};
+use crate::providers::{self, Entry, load_custom};
 use crate::secrets::SecretState;
 use crate::settings::Settings;
 use crate::{SerpAppError, SerpWorkspace};
@@ -80,7 +79,7 @@ impl SerpWorkspace {
         let settings = self.settings()?;
         self.warm_catalog(&settings)?;
         let ids = chain_ids(request, &settings);
-        let entries = self.entries(&settings, &ids)?;
+        let entries = self.entries()?;
         let month = &now()[..7];
         let store = self.store()?;
         ids.into_iter()
@@ -115,20 +114,10 @@ impl SerpWorkspace {
             .collect()
     }
 
-    /// Providers of the catalog, with the browser added when the chain uses it.
-    fn entries(&self, settings: &Settings, ids: &[String]) -> Result<Vec<Entry>, SerpAppError> {
-        let (mut entries, _) =
+    /// Providers of the catalog: the built-in APIs and the user's own specs.
+    fn entries(&self) -> Result<Vec<Entry>, SerpAppError> {
+        let (entries, _) =
             providers::catalog(load_custom(&self.data_dir().join("providers.json"))?);
-        if ids.iter().any(|id| id == BROWSER) {
-            entries.push(Entry {
-                provider: Box::new(SharedBrowser(self.browser_provider(settings)?)),
-                kind: ProviderKind::Browser,
-                secrets: Vec::new(),
-                origins: Vec::new(),
-                per_request_usd: 0.0,
-                notes: None,
-            });
-        }
         Ok(entries)
     }
 
@@ -152,19 +141,6 @@ impl SerpWorkspace {
                 query.device.as_str(),
                 query.engine
             )));
-        }
-        if id == BROWSER {
-            if octopuson_render::find_browser(settings.browser.executable.as_deref()).is_none() {
-                return Ok(Some("Chrome or Edge was not found".to_owned()));
-            }
-            let today = &now()[..10];
-            let used = store.requests_on(BROWSER, query.engine.as_str(), today)?;
-            if used + u64::from(query.pages()) > u64::from(settings.browser.daily_cap) {
-                return Ok(Some(format!(
-                    "daily limit of {} {} pages reached in browser mode",
-                    settings.browser.daily_cap, query.engine
-                )));
-            }
         }
         let origins = entry.origin_refs();
         let mut missing = None;
@@ -279,11 +255,11 @@ impl SerpWorkspace {
             .map_err(|error| SerpAppError::InvalidQuery(error.to_string()))?;
         let settings = self.settings()?;
         let ids = chain_ids(request, &settings);
-        let entries = self.entries(&settings, &ids)?;
+        let entries = self.entries()?;
         let started = now();
         let month = started[..7].to_owned();
-        // The store is not held while providers are asked: a browser search can wait minutes
-        // for the person, and the desktop app's views read the store meanwhile.
+        // The store is not held while providers are asked: a search can take a while, and the
+        // desktop app's views read the store meanwhile.
         let store = self.store()?;
         let (chain, skipped) =
             self.usable(&entries, ids, &request.query, &settings, &store, &month)?;
@@ -419,8 +395,6 @@ fn via_of(on_credit: &[&str], provider: &str) -> &'static str {
 }
 
 fn chain_ids(request: &SearchRequest, settings: &Settings) -> Vec<String> {
-    request
-        .providers
-        .clone()
+    providers::without_retired(request.providers.clone())
         .unwrap_or_else(|| settings.chain(request.query.engine))
 }

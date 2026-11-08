@@ -10,8 +10,7 @@ use std::sync::Arc;
 use clap::{Parser, Subcommand};
 use miette::IntoDiagnostic;
 use octopuson_finder::{
-    ApiConfig, FinderEvent, FinderPageRequest, FinderWorkspace, IndexEngine, ScanConfig,
-    ScanControl, ScanMeta,
+    ApiConfig, FinderEvent, FinderPageRequest, FinderWorkspace, ScanConfig, ScanControl, ScanMeta,
 };
 
 use crate::account::{AccountCommand, ProvidersCommand};
@@ -19,7 +18,7 @@ use crate::account::{AccountCommand, ProvidersCommand};
 #[derive(Debug, Parser)]
 #[command(
     name = "octopuson-index",
-    about = "OctopusOn Index Checker — discover indexed URLs across Google, Yandex, Bing, DuckDuckGo, Wayback and APIs, and detect 404, 4xx, 5xx, Soft 404 and thin 200 pages."
+    about = "OctopusOn Index Checker — discover indexed URLs through search APIs (Serper, SerpApi, Google Custom Search, Yandex XML), sitemaps, Wayback and Common Crawl, and detect 404, 4xx, 5xx, Soft 404 and thin 200 pages."
 )]
 struct Cli {
     /// Custom data directory.
@@ -40,9 +39,6 @@ enum Command {
     Scan {
         /// Domain or start URL (e.g. `example.com`).
         domain: String,
-        /// Comma-separated free search engines (`google,yandex,bing,duckduckgo`).
-        #[arg(long, default_value = "google,yandex,bing,duckduckgo")]
-        engines: String,
         /// Disable free Internet Archive Wayback CDX discovery.
         #[arg(long)]
         no_wayback: bool,
@@ -116,7 +112,7 @@ enum Command {
         /// Category filter (`issues`, `error_404`, `error_4xx`, `error_5xx`, `thin_soft_404`, `redirected`, `noindex`, `sitemap_issues`, `orphan_indexed`, `all`).
         #[arg(long, default_value = "issues")]
         category: String,
-        /// Engine filter (`google`, `yandex`, `bing`, `duckduckgo`, `wayback`, `commoncrawl`, `sitemap`, `multi`).
+        /// Engine filter (`serper_api`, `serpapi`, `google_api`, `yandex_api`, `wayback`, `commoncrawl`, `sitemap`, `seed_list`, `multi`; old scans also `google`, `yandex`, `bing`, `duckduckgo`).
         #[arg(long, default_value = "")]
         engine: String,
         /// Substring search on URL, SERP title or live title.
@@ -202,7 +198,6 @@ fn main() -> miette::Result<()> {
     match cli.command {
         Command::Scan {
             domain,
-            engines,
             no_wayback,
             no_commoncrawl,
             no_sitemaps,
@@ -221,18 +216,12 @@ fn main() -> miette::Result<()> {
             serper_api_key,
             serpapi_key,
         } => {
-            let parsed_engines: Vec<IndexEngine> = engines
-                .split(',')
-                .filter(|s| !s.trim().is_empty())
-                .filter_map(|s| s.parse::<IndexEngine>().ok())
-                .collect();
             let extra_urls = match urls_file {
                 Some(path) => vec![std::fs::read_to_string(&path).into_diagnostic()?],
                 None => Vec::new(),
             };
             let config = ScanConfig {
                 domain,
-                engines: parsed_engines,
                 use_wayback: !no_wayback,
                 use_commoncrawl: !no_commoncrawl,
                 use_sitemaps: !no_sitemaps,

@@ -68,33 +68,22 @@ fn commands_match_the_frontend_contract() {
     let mut settings = invoke("get_settings", json!({})).unwrap();
     assert_eq!(settings["suggest"]["google"], false);
     assert_eq!(settings["clustering"]["method"], "hybrid");
+    // The browser mode is gone (ADR 0086): no section, no commands, APIs only.
+    assert!(settings.get("browser").is_none());
     assert_eq!(
-        settings["browser"],
-        json!({"executable": null, "delay_secs": 30, "daily_cap": 100, "proxy": null})
+        settings["serp"]["chains"]["google"],
+        json!(["dataforseo", "serper", "serpapi"])
     );
+    assert!(invoke("browser_status", json!({})).is_err());
     settings["confirm_above_usd"] = json!(3.5);
     invoke("save_settings", json!({"settings": settings})).unwrap();
     assert_eq!(
         invoke("get_settings", json!({})).unwrap()["confirm_above_usd"],
         3.5
     );
-    let mut fast = settings.clone();
-    fast["browser"]["delay_secs"] = json!(5);
-    assert!(invoke("save_settings", json!({"settings": fast})).is_err());
-
-    // The browser stays out of the chains until the user adds it.
-    let browser = invoke("browser_status", json!({})).unwrap();
-    assert_eq!(browser["engines"], json!([]));
-    assert_eq!(browser["enabled"], true);
-    assert_eq!(browser["daily_cap"], 100);
-    assert_eq!(browser["used_today"]["google"], 0);
-    assert!(
-        browser["profile_dir"]
-            .as_str()
-            .unwrap()
-            .ends_with("browser-profile")
-    );
-    invoke("reset_browser_profile", json!({})).unwrap();
+    let mut invalid = settings.clone();
+    invalid["clustering"]["threshold"] = json!(5);
+    assert!(invoke("save_settings", json!({"settings": invalid})).is_err());
 
     let project = invoke(
         "create_project",

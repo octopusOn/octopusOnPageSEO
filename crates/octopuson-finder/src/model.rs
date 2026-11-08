@@ -11,13 +11,13 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IndexEngine {
-    /// Free Google Search (`site:` SERP).
+    /// Former free Google `site:` engine (removed in ADR 0086; old scans only).
     Google,
-    /// Free Yandex Search (`site:` SERP).
+    /// Former free Yandex `site:` engine (removed in ADR 0086; old scans only).
     Yandex,
-    /// Free Microsoft Bing Search (`site:` SERP).
+    /// Former free Bing `site:` engine (removed in ADR 0086; old scans only).
     Bing,
-    /// Free DuckDuckGo HTML Search (`site:` SERP).
+    /// Former free DuckDuckGo `site:` engine (removed in ADR 0086; old scans only).
     #[serde(rename = "duckduckgo", alias = "duck_duck_go", alias = "ddg")]
     DuckDuckGo,
     /// Free Internet Archive Wayback Machine CDX index.
@@ -57,11 +57,6 @@ impl IndexEngine {
             Self::SerpApi => "serpapi",
             Self::SeedList => "seed_list",
         }
-    }
-
-    /// Default free search engines.
-    pub fn default_free() -> Vec<Self> {
-        vec![Self::Google, Self::Yandex, Self::Bing, Self::DuckDuckGo]
     }
 }
 
@@ -200,9 +195,6 @@ pub struct ScanConfig {
     /// Include subdomains (`*.example.com`) when matching indexed URLs.
     #[serde(default)]
     pub include_subdomains: bool,
-    /// Free search engines to query with `site:`.
-    #[serde(default = "IndexEngine::default_free")]
-    pub engines: Vec<IndexEngine>,
     /// Query Internet Archive Wayback Machine CDX API for historically indexed HTML URLs.
     #[serde(default)]
     pub use_wayback: bool,
@@ -280,7 +272,6 @@ impl Default for ScanConfig {
         Self {
             domain: String::new(),
             include_subdomains: false,
-            engines: IndexEngine::default_free(),
             use_wayback: false,
             use_commoncrawl: false,
             use_sitemaps: false,

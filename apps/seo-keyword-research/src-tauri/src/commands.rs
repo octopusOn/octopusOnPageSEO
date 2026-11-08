@@ -4,7 +4,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use octopuson_kw_app::browser::BrowserStatus;
 use octopuson_kw_app::cloud::CloudStatus;
 use octopuson_kw_app::cloud_api::SourceMode;
 use octopuson_kw_app::cluster::ClusterRequest;
@@ -572,24 +571,6 @@ pub(crate) fn start_search_console<R: tauri::Runtime>(
         let outcome = workspace.import_search_console(project_id, &request, control.cancelled)?;
         Ok(Finish::Done(outcome.run_id))
     })
-}
-
-/// Where the attended browser mode stands.
-#[tauri::command]
-pub(crate) async fn browser_status(state: State<'_, AppState>) -> Result<BrowserStatus> {
-    blocking(&state, KeywordWorkspace::browser_status).await
-}
-
-/// Closes the browser window and deletes its profile (cookies, consent choices).
-#[tauri::command]
-pub(crate) async fn reset_browser_profile(state: State<'_, AppState>) -> Result<()> {
-    if jobs::list(&state)
-        .iter()
-        .any(|job| job.is_active() && job.kind == JobKind::Serp)
-    {
-        return Err("stop the result-page runs first".to_owned());
-    }
-    blocking(&state, KeywordWorkspace::reset_browser_profile).await
 }
 
 /// The state of one secret, for the settings of the free suggestion endpoints.

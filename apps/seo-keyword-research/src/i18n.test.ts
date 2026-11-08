@@ -71,7 +71,6 @@ const FAMILIES: Record<string, string[]> = {
   offer: ["discover", "volume", "trend", "difficulty", "intent", "competitors", "autocomplete", "site pages", "result pages"],
   secret: ["api_key", "folder_id", "credentials", "client_secret", "refresh_token", "developer_token"],
   secretState: ["saved", "environment", "unset", "rebind"],
-  check: ["consent", "captcha", "blocked"],
   secretPlaceholder: ["api_key", "folder_id", "credentials"],
 };
 

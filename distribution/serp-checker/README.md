@@ -20,12 +20,11 @@ Or close the message, open **System Settings → Privacy & Security** and click 
 
 ## What it does
 
-### Check rankings for free, or at scale with APIs
+### Rankings from the search APIs you choose
 
-Start without any key, then add data sources when you need more volume, mobile results or page-level Google results.
+Connect your own keys or use OctopusOn credits, and choose the order of the sources for each search engine.
 
-- Free browser mode for Google, Bing and Yandex: a visible Chrome or Edge window, 30 seconds between searches and 100 searches per engine per day by default
-- Optional APIs with your own key or OctopusOn credits: DataForSEO, Serper, SerpApi and the Yandex Search API
+- DataForSEO, Serper, SerpApi and the Yandex Search API, with your own key or OctopusOn credits
 - Custom providers mapped with JSONPath, CSS selectors or regex
 - Monthly budgets and a cost estimate before every run
 
@@ -66,7 +65,7 @@ octopuson-serp track --due
 
 ## Your own APIs or OctopusOn credits
 
-Everything that runs on your computer is free. Search APIs are optional: connect your own keys (DataForSEO, Serper, SerpApi, Yandex), or use all of them with prepaid credits through one connection at [my.octopuson.com](https://my.octopuson.com).
+Everything that runs on your computer is free. Rankings come from search APIs: connect your own keys (DataForSEO, Serper, SerpApi, Yandex), or use all of them with prepaid credits through one connection at [my.octopuson.com](https://my.octopuson.com).
 
 ## Source code and issues
 

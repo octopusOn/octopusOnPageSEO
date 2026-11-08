@@ -167,7 +167,6 @@ export function Providers({
   const list = providers.data ?? [];
   const store = t(info?.secret_store === "file" ? "file" : "keychain");
 
-  const nameOf = (provider: ProviderInfo) => (provider.kind === "browser" ? t("browserMode") : provider.name);
   const toggle = (provider: ProviderInfo) => {
     const disabled = new Set(settings.disabled ?? []);
     if (disabled.has(provider.id)) disabled.delete(provider.id);
@@ -207,7 +206,7 @@ export function Providers({
                   return (
                     <li key={id}>
                       <span className={`oc-dot ${provider?.ready && provider.enabled ? "good" : ""}`} />
-                      <span className="chain-name">{provider ? nameOf(provider) : id}</span>
+                      <span className="chain-name">{provider?.name ?? id}</span>
                       <Button small className="icon ghost" aria-label="↑" disabled={index === 0} onClick={() => move(engine, index, -1)}>
                         <ArrowUp size={13} />
                       </Button>
@@ -228,7 +227,7 @@ export function Providers({
           <section key={provider.id} className="oc-card provider-card">
             <div className="row between">
               <div>
-                <h3>{nameOf(provider)}</h3>
+                <h3>{provider.name}</h3>
                 <small className="faint">
                   {provider.engines.map((engine) => t(engine)).join(" · ")}
                   {provider.per_request_usd > 0 ? ` · ${t("perRequest", { usd: usd(provider.per_request_usd, lang) })}` : ""}
@@ -248,7 +247,6 @@ export function Providers({
             {provider.kind === "builtin" && CREDITABLE.includes(provider.id) && (
               <PayWith provider={provider} signedIn={cloud.data?.signed_in ?? false} notify={notify} />
             )}
-            {provider.kind === "browser" && <p className="provider-note">{t("browserModeLead")}</p>}
             {provider.error && <div className="oc-banner error">{provider.error}</div>}
             {provider.secrets.map((secret) => (
               <div key={secret.name} className="secret-row">

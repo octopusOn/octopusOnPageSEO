@@ -60,7 +60,6 @@ pub(crate) fn run(args: &Cli) -> miette::Result<()> {
             })
         }
         Command::Suggest(suggest) => crate::runs::run_suggest(&workspace, suggest),
-        Command::Browser(browser) => crate::runs::run_browser(&workspace, browser),
         Command::Cluster(cluster) => run_cluster(&workspace, cluster),
         Command::Clusters {
             project,

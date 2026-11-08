@@ -1,6 +1,6 @@
 [package]
 name = "octopuson-finder"
-description = "OctopusOn Index Checker: discover indexed URLs from Google, Yandex, Bing, DuckDuckGo, Wayback and APIs, and detect 404, 4xx, 5xx, soft-404 and thin 200 pages."
+description = "OctopusOn Index Checker: discover indexed URLs from search APIs, sitemaps, Wayback and Common Crawl, and detect 404, 4xx, 5xx, soft-404 and thin 200 pages."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

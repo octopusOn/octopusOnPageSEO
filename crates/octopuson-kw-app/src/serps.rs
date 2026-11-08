@@ -1,7 +1,7 @@
 //! Result pages for clustering: the top results of chosen keywords through the Keyword
-//! Miner's own provider chain (DataForSEO, Serper, SerpApi, the Yandex Search API, and the
-//! attended browser when the user adds it), reused while fresh, within each provider's
-//! monthly budget; the site's ranking pages are kept for mapping.
+//! Miner's own provider chain (DataForSEO, Serper, SerpApi and the Yandex Search API), reused
+//! while fresh, within each provider's monthly budget; the site's ranking pages are kept for
+//! mapping.
 
 use std::collections::{HashMap, HashSet};
 
@@ -12,13 +12,13 @@ use octopuson_kw_store::{
     SitePageRecord,
 };
 use octopuson_serp::provider::{
-    self, Attempt, BROWSER_ID, BrowserPacing, ChainFailure, ProviderError, SearchContext,
-    SearchEvent, SerpProvider, SpecProvider, YandexCloud, builtin_specs, search_chain,
+    self, Attempt, ChainFailure, ProviderError, SearchContext, SearchEvent, SerpProvider,
+    SpecProvider, YandexCloud, builtin_specs, search_chain,
 };
 use octopuson_serp::{Device, Engine, FeatureKind, SerpQuery, SerpSnapshot};
 use serde::{Deserialize, Serialize};
 
-use crate::runner::{CheckPage, Failure, Progress, RunControl, RunSummary, usable};
+use crate::runner::{Failure, Progress, RunControl, RunSummary, usable};
 use crate::{KeywordWorkspace, KwAppError, ago, month, now};
 
 /// Source of the site's pages read from result pages.
@@ -206,22 +206,6 @@ fn site_pages(
 }
 
 impl KeywordWorkspace {
-    /// The result-page providers of an engine: the APIs, and the browser when the engine's
-    /// chain lists it.
-    fn serp_catalog(&self, engine: &str) -> Result<Vec<Box<dyn SerpProvider>>, KwAppError> {
-        let settings = self.settings()?;
-        let mut providers = catalog();
-        if settings
-            .serp
-            .chains
-            .get(engine)
-            .is_some_and(|chain| chain.iter().any(|id| id == BROWSER_ID))
-        {
-            providers.push(self.browser_provider(&settings)?);
-        }
-        Ok(providers)
-    }
-
     /// The chosen keywords (id and text) and how many of them have a fresh page already.
     fn serp_keywords(
         &self,
@@ -301,13 +285,7 @@ impl KeywordWorkspace {
                 continue;
             };
             let reason = if provider.capabilities().supports(query) {
-                match usable(self, &settings, id) {
-                    Err(reason) => Some(reason),
-                    Ok(()) if id == BROWSER_ID => {
-                        self.browser_unusable(&settings, engine, query.pages())?
-                    }
-                    Ok(()) => None,
-                }
+                usable(self, &settings, id).err()
             } else {
                 Some(format!(
                     "does not return {} {} results",
@@ -356,7 +334,7 @@ impl KeywordWorkspace {
         let engine = self.engine_for(project_id, request.engine.as_deref())?;
         let (keywords, cached) = self.serp_keywords(project_id, request, &engine)?;
         self.warm_catalog(&self.settings()?)?;
-        let providers = self.serp_catalog(&engine)?;
+        let providers = catalog();
         let query = self.query_for(project_id, &engine, &request.device, "kahve")?;
         let (chain, skipped) = self.serp_chain(&providers, &engine, &query)?;
         let count = u32::try_from(keywords.len()).unwrap_or(u32::MAX);
@@ -419,7 +397,7 @@ impl KeywordWorkspace {
                     .to_owned(),
             ));
         }
-        let providers = self.serp_catalog(&engine)?;
+        let providers = catalog();
         let planned = u32::try_from(keywords.len()).unwrap_or(u32::MAX);
         let run_id =
             self.store()?
@@ -439,7 +417,6 @@ impl KeywordWorkspace {
             step: engine.clone(),
             found: 0,
             waiting_until: None,
-            check: None,
         };
         let mut in_a_row = 0;
         for (index, (keyword_id, keyword)) in keywords.iter().enumerate() {
@@ -456,7 +433,6 @@ impl KeywordWorkspace {
                 *keyword_id,
                 transport,
                 control,
-                &progress,
                 &mut summary,
                 &mut in_a_row,
             )? {
@@ -496,9 +472,8 @@ impl KeywordWorkspace {
         })
     }
 
-    /// Fetches the result page of one keyword through the chain and stores it. A check page
-    /// in the browser is reported while it waits for the person; one left uncleared stops the
-    /// run.
+    /// Fetches the result page of one keyword through the chain and stores it. A provider
+    /// that is shown a check page (CAPTCHA) stops the run.
     #[allow(clippy::too_many_arguments)]
     fn fetch_one(
         &self,
@@ -509,7 +484,6 @@ impl KeywordWorkspace {
         keyword_id: i64,
         transport: &dyn HttpTransport,
         control: &RunControl<'_>,
-        progress: &Progress,
         summary: &mut RunSummary,
         in_a_row: &mut u32,
     ) -> Result<Next, KwAppError> {
@@ -527,20 +501,7 @@ impl KeywordWorkspace {
             return Ok(Next::Stop);
         }
         let secrets = |owner: &str, name: &str| self.secret(owner, name);
-        let events = |event: &SearchEvent| match event {
-            SearchEvent::Challenge { kind, url, .. } => {
-                let timeout = BrowserPacing::default().challenge_timeout.as_secs();
-                let mut waiting = progress.clone();
-                waiting.check = Some(CheckPage {
-                    kind: *kind,
-                    url: url.clone(),
-                    until: ago(-i64::try_from(timeout).unwrap_or(i64::MAX)),
-                });
-                (control.progress)(&waiting);
-            }
-            SearchEvent::Resumed { .. } => (control.progress)(progress),
-            SearchEvent::Waiting { .. } | SearchEvent::Page { .. } => {}
-        };
+        let events = |_: &SearchEvent| {};
         let context = SearchContext {
             transport,
             secrets: &secrets,
@@ -568,7 +529,7 @@ impl KeywordWorkspace {
                 if matches!(error, ProviderError::Cancelled) {
                     return Ok(Next::Cancel);
                 }
-                // Nobody cleared the check page: the next keyword would only wait again.
+                // A check page (CAPTCHA) would only come back for the next keyword.
                 let blocked = matches!(error, ProviderError::Blocked(_));
                 let message = error.to_string();
                 if !summary

@@ -14,20 +14,13 @@ import {
 import type {
   FinderJob,
   FindingCategory,
-  IndexEngine,
   ScanConfig,
   ScanOverview,
   VerifiedUrl,
 } from "../api/types";
-import { computeScanProgress } from "../api/demo";
+import { computeScanProgress, defaultConfig } from "../api/demo";
+import { ApiBadges, useScanSources } from "../components/AccountPanel";
 import { useI18n, number, percent, usd, type Key } from "../i18n";
-
-const QUICK_ENGINES: { id: IndexEngine; label: string }[] = [
-  { id: "google", label: "Google" },
-  { id: "yandex", label: "Yandex" },
-  { id: "bing", label: "Bing" },
-  { id: "duckduckgo", label: "DuckDuckGo" },
-];
 
 export function categoryBadgeClass(cat: FindingCategory): string {
   switch (cat) {
@@ -79,14 +72,9 @@ export function Overview({
   const thinAndSoft = meta.count_soft_404 + meta.count_thin_200;
   const isSampleScan = meta.id.startsWith("finder-demo-");
   const progressInfo = runningJob ? computeScanProgress(runningJob, t) : null;
-
-  const toggleQuickEngine = (eng: IndexEngine) => {
-    if (!config || !onChangeConfig || isScanning) return;
-    const nextEngines = config.engines.includes(eng)
-      ? config.engines.filter((e) => e !== eng)
-      : [...config.engines, eng];
-    onChangeConfig({ ...config, engines: nextEngines });
-  };
+  // A quick scan starts straight away with these settings, so it needs a source as much as the form does.
+  const { running, hasSource } = useScanSources(config ?? defaultConfig);
+  const noSource = Boolean(config) && hasSource === false;
 
   return (
     <div className="finder-page">
@@ -142,7 +130,7 @@ export function Overview({
             style={{ gap: 12, flexWrap: "wrap" }}
             onSubmit={(e) => {
               e.preventDefault();
-              if (isScanning) return;
+              if (isScanning || noSource) return;
               if (quickDomain.trim()) {
                 onQuickStartScan(quickDomain.trim());
                 setQuickDomain("");
@@ -183,7 +171,7 @@ export function Overview({
               <button
                 type="submit"
                 className="oc-btn primary"
-                disabled={isScanning}
+                disabled={isScanning || noSource}
               >
                 <Play size={14} />
                 {progressInfo
@@ -210,19 +198,9 @@ export function Overview({
             >
               <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
                 <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>
-                  {t("quickEngines")}
+                  {t("searchApisLabel")}
                 </span>
-                {QUICK_ENGINES.map((eng) => (
-                  <label key={eng.id} className="oc-check" style={{ fontSize: 12.5 }}>
-                    <input
-                      type="checkbox"
-                      disabled={isScanning}
-                      checked={config.engines.includes(eng.id)}
-                      onChange={() => toggleQuickEngine(eng.id)}
-                    />
-                    <span>{eng.label}</span>
-                  </label>
-                ))}
+                <ApiBadges running={running} />
               </div>
 
               <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
@@ -291,6 +269,12 @@ export function Overview({
             </div>
           )}
 
+          {noSource && (
+            <div className="oc-banner warning" style={{ marginTop: 12 }}>
+              {t("noScanSource")}
+            </div>
+          )}
+
           {progressInfo && runningJob && (
             <div style={{ marginTop: 12 }}>
               <div
@@ -329,7 +313,7 @@ export function Overview({
             {number(meta.verified_urls, lang)}
           </div>
           <div className="oc-stat-hint">
-            Google, Yandex, Bing, DDG, Wayback, CC, Sitemap
+            {engines.map((eng) => eng.engine).join(", ") || "—"}
           </div>
         </div>
 

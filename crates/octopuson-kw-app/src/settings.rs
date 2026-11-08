@@ -1,5 +1,5 @@
 //! `settings.json`: defaults of new projects and clusterings, budgets, the free suggestion
-//! endpoints, the attended browser mode and the network.
+//! endpoints and the network.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -14,8 +14,9 @@ use crate::KwAppError;
 pub const SUGGEST_DAILY_LIMIT: u32 = 2_000;
 /// Shortest pause between suggestion requests, milliseconds.
 pub const SUGGEST_MIN_PAUSE_MS: u64 = 2_000;
-/// Shortest pause between two result pages in the browser, seconds.
-pub const BROWSER_MIN_DELAY_SECS: u64 = 10;
+/// Result-page sources that no longer exist: the attended browser mode was removed (ADR 0086).
+/// Saved settings that still name them drop them, so the chains fall back to the APIs.
+const RETIRED_PROVIDERS: &[&str] = &["browser"];
 
 /// How keywords are grouped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -119,34 +120,6 @@ impl Default for SuggestSettings {
     }
 }
 
-/// The attended browser mode: result pages read in a visible Chrome or Edge window of the
-/// program's own, one at a time. It is a result-page source only when the user adds
-/// `browser` to an engine's chain.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct BrowserSettings {
-    /// Chrome or Edge executable; found automatically when absent.
-    pub executable: Option<String>,
-    /// Pause between two result pages, seconds (at least [`BROWSER_MIN_DELAY_SECS`]).
-    pub delay_secs: u64,
-    /// Most result pages per engine and day.
-    pub daily_cap: u32,
-    /// One proxy of the user's for the window (`http://`, `https://` or `socks5://`); the
-    /// network proxy is not used by the window.
-    pub proxy: Option<String>,
-}
-
-impl Default for BrowserSettings {
-    fn default() -> Self {
-        Self {
-            executable: None,
-            delay_secs: 30,
-            daily_cap: 100,
-            proxy: None,
-        }
-    }
-}
-
 /// Network settings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -236,8 +209,6 @@ pub struct Settings {
     pub google: GoogleSettings,
     /// Result pages for clustering.
     pub serp: SerpSettings,
-    /// The attended browser mode.
-    pub browser: BrowserSettings,
     /// Network.
     pub network: NetworkSettings,
 }
@@ -256,7 +227,6 @@ impl Default for Settings {
             suggest: SuggestSettings::default(),
             google: GoogleSettings::default(),
             serp: SerpSettings::default(),
-            browser: BrowserSettings::default(),
             network: NetworkSettings::default(),
         }
     }
@@ -270,8 +240,10 @@ impl Settings {
     pub fn load(path: &Path) -> Result<Self, KwAppError> {
         match fs::read_to_string(path) {
             Ok(text) => {
-                let settings: Self = serde_json::from_str(&text)
-                    .map_err(|error| KwAppError::invalid_file(path, error))?;
+                let settings = Self::without_retired(
+                    serde_json::from_str(&text)
+                        .map_err(|error| KwAppError::invalid_file(path, error))?,
+                );
                 settings
                     .validate()
                     .map_err(|error| KwAppError::invalid_file(path, error))?;
@@ -291,10 +263,25 @@ impl Settings {
     /// [`KwAppError::InvalidSettings`] for invalid values; I/O errors.
     pub fn save(&self, path: &Path) -> Result<(), KwAppError> {
         self.validate().map_err(KwAppError::InvalidSettings)?;
-        let text = serde_json::to_string_pretty(self)
+        let text = serde_json::to_string_pretty(&self.clone().without_retired())
             .map_err(|error| KwAppError::InvalidSettings(error.to_string()))?;
         octopuson_secrets::write_atomically(path, text.as_bytes())
             .map_err(|error| KwAppError::Secrets(error.to_string()))
+    }
+
+    /// The settings without the sources that no longer exist ([`RETIRED_PROVIDERS`]): out of
+    /// the result-page chains, the switches and the budgets. An old `browser` section is
+    /// already ignored when the file is read.
+    #[must_use]
+    pub fn without_retired(mut self) -> Self {
+        for chain in self.serp.chains.values_mut() {
+            chain.retain(|id| !RETIRED_PROVIDERS.contains(&id.as_str()));
+        }
+        self.disabled
+            .retain(|id| !RETIRED_PROVIDERS.contains(&id.as_str()));
+        self.budgets
+            .retain(|id, _| !RETIRED_PROVIDERS.contains(&id.as_str()));
+        self
     }
 
     /// Checks value ranges.
@@ -356,30 +343,10 @@ impl Settings {
         if !(1..=365).contains(&self.serp.max_age_days) {
             return Err("serp.max_age_days must be 1–365".to_owned());
         }
-        if self.browser.delay_secs < BROWSER_MIN_DELAY_SECS {
-            return Err(format!(
-                "browser.delay_secs must be at least {BROWSER_MIN_DELAY_SECS}"
-            ));
-        }
-        if self.browser.daily_cap == 0 {
-            return Err("browser.daily_cap must be at least 1".to_owned());
-        }
-        if self
-            .browser
-            .executable
-            .as_deref()
-            .is_some_and(|path| path.trim().is_empty())
-        {
-            return Err(
-                "browser.executable must not be empty (leave it out to find Chrome or Edge)"
-                    .to_owned(),
-            );
-        }
         if !(5..=300).contains(&self.network.timeout_secs) {
             return Err("network.timeout_secs must be 5–300".to_owned());
         }
         check_proxy("network.proxy", self.network.proxy.as_deref())?;
-        check_proxy("browser.proxy", self.browser.proxy.as_deref())?;
         crate::projects::check_market(
             &self.projects.country,
             &self.projects.language,

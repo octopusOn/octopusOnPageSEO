@@ -1,15 +1,16 @@
 //! Search engine result pages.
 //!
 //! A [`SerpQuery`] names a keyword, an engine (Google, Bing or Yandex), a country, a language,
-//! an optional location, a device and how deep to look. Whatever fetches the results (the
-//! user's browser, a SERP API or a provider the user defined) produces a [`SerpSnapshot`]: the
+//! an optional location, a device and how deep to look. Whatever fetches the results (a SERP
+//! API or a provider the user defined) produces a [`SerpSnapshot`]: the
 //! organic results by position and the other blocks of the page (ads, featured snippets,
 //! "People also ask", local packs, AI overviews, related searches, ...).
 //!
 //! Results are read by declarative [`mapping`]s: `JSONPath` for JSON APIs, CSS selectors for
 //! HTML pages and regular expressions for anything else. The built-in Google, Bing and Yandex
 //! HTML parsers are such mappings ([`profile`]), embedded and versioned, so a user can patch a
-//! selector when an engine changes its markup and re-read stored pages without a new request.
+//! selector when an engine changes its markup and re-read stored pages without a new request
+//! (pages stored by the former browser mode, removed in ADR 0086).
 //! The same engine runs the providers users add themselves ([`spec`]): a request template
 //! and a response mapping in JSON.
 //!

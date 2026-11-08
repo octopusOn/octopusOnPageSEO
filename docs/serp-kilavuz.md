@@ -6,11 +6,17 @@ Masaüstü uygulaması ve `octopuson-serp` komut satırı aracı aynı veri klas
 
 ## 1. Kaynaklar ve anahtarlar
 
-Her arama motoru kaynaklarını sizin belirlediğiniz sırayla sorar (Kaynaklar → Kaynak sırası). Bir kaynak şu durumlarda atlanır ve sıradakine geçilir: kapalıysa, anahtarı yoksa, aylık bütçesi dolduysa, kotası bittiyse ya da ağa ulaşılamıyorsa. Tarayıcıdaki doğrulama sayfası ise hiçbir zaman sessizce atlanmaz; sizi bekler. Bir kayıt her zaman tek bir kaynaktan gelir.
+Her arama motoru kaynaklarını sizin belirlediğiniz sırayla sorar (Kaynaklar → Kaynak sırası). Bir kaynak şu durumlarda atlanır ve sıradakine geçilir: kapalıysa, anahtarı yoksa, aylık bütçesi dolduysa, kotası bittiyse ya da ağa ulaşılamıyorsa. Bir kayıt her zaman tek bir kaynaktan gelir.
+
+Sonuç sayfaları yalnızca API'lerden gelir. Varsayılan sıra şöyledir:
+- Google: `serper, dataforseo, serpapi`
+- Bing: `dataforseo, serpapi`
+- Yandex: `yandex-cloud, dataforseo, serpapi`
+
+Kendi anahtarınız ya da OctopusOn SEO krediniz yoksa sıra kontrolü yapılamaz.
 
 | Kaynak | Motorlar | Anahtar |
 |---|---|---|
-| Tarayıcı modu (ücretsiz) | Google, Bing, Yandex | yok |
 | Yandex Search API | Yandex | `api_key`, `folder_id` |
 | DataForSEO | Google, Bing, Yandex | `credentials` (`kullanıcı:şifre`) |
 | Serper | Google | `api_key` |
@@ -24,7 +30,7 @@ Her arama motoru kaynaklarını sizin belirlediğiniz sırayla sorar (Kaynaklar 
 - Her anahtar, kaydedildiği andaki sağlayıcı adresine bağlanır. Tanım başka bir adrese istek gönderecek şekilde değiştirilirse anahtar yeniden istenir.
 - Ayar dosyalarına, dışa aktarımlara ve loglara asla yazılmaz.
 
-**Derinlik ve istek sayısı:** DataForSEO ve Yandex Search API 100 sonucu tek istekte döndürür. Google ise Eylül 2025'ten beri `num=100`'ü yok sayıyor ve her 10 sonucu ayrı sayfa olarak veriyor. Bu yüzden tarayıcı modu, Serper ya da SerpApi ile Google'da derinlik 100, 10 istek demektir. Tarayıcı modunda Bing ve Yandex de sayfa başına 10 sonuç veriyor: 18.10.2026'daki canlı denemede Bing `count=50`'yi, Yandex `numdoc=50`'yi yok saydı.
+**Derinlik ve istek sayısı:** DataForSEO ve Yandex Search API 100 sonucu tek istekte döndürür. Google ise Eylül 2025'ten beri `num=100`'ü yok sayıyor ve her 10 sonucu ayrı sayfa olarak veriyor. Bu yüzden Serper ya da SerpApi ile Google'da derinlik 100, 10 istek demektir.
 
 **Maliyet:** Her çalıştırmadan önce ilk kullanılabilir kaynağın istek sayısı ve tahmini maliyeti gösterilir. Tutar onay sınırını (varsayılan 1 USD) aşarsa onay istenir. Komut satırında `octopuson-serp estimate` tahmini, `octopuson-serp usage` ise sağlayıcı ve ay bazında istekleri ve harcamayı gösterir.
 
@@ -42,21 +48,6 @@ Yerleşik ücretli kaynaklar (Serper, SerpApi, DataForSEO, Yandex Search API) ke
 - Kredi bitince (402) zincir, reddedilen her anahtarda olduğu gibi sıradaki kaynağa geçer.
 - Hesap jetonu, tüm OctopusOn SEO programlarının ortak kullandığı ve yalnızca sizin okuyabildiğiniz tek bir dosyada (`account.json`) durur. Bir programda bağlanınca diğerleri de birkaç saniye içinde bağlanmış olur. `octopuson-serp account logout` bağlantıyı hepsinde keser.
 
-### Tarayıcı modu
-
-Kendi profiliyle (`<veri>/browser-profile`) görünür bir Chrome ya da Edge penceresi açar ve her seferinde tek sorgu arar.
-
-- **Hız:** Aramalar arasında sabit bir bekleme vardır (varsayılan 30 sn, en az 10 sn). Motor başına günlük bir sınır uygulanır (varsayılan 100). Her doğrulama sayfasından sonra bekleme iki katına çıkar.
-- **Doğrulama sayfaları:** Motor bir çerez onayı ya da doğrulama sayfası gösterirse pencere öne gelir ve arama, sayfayı sizin geçmeniz için en fazla 10 dakika bekler. Uygulama CAPTCHA çözmez, tarayıcının parmak izini ya da user-agent'ını değiştirmez, proxy döndürmez. Kendi tek proxy'nizi kullanabilirsiniz.
-- **Kapsam:** Yalnızca masaüstü sonuçları getirir. Mobil sonuçlar için API kullanın.
-- **Google adresleri gizliyor:** 2026'dan beri Google sonuç bağlantıları şifreli (`/goto?url=…`). Tarayıcı modu her Google sonucunun sitesini görünen adresinden okur ve onu *yalnızca site* olarak işaretler.
-  - Domain ya da host bazında sıralar kesindir.
-  - URL öneki eşleştirme ve kelime analizinde sayfa taraması için bir Google API kaynağı (Serper, DataForSEO, SerpApi) gerekir.
-  - Bing ve Yandex sonuçları tam adresleriyle gelir.
-- **Derinlik:** Google ilk sayfada 6–9 organik sonuç gösteriyor; ilk on için derinliği 20 seçin.
-
-Otomatik arama, arama motorlarının kullanım koşullarıyla çelişebilir. Tarayıcı modunu bilgisayar başındayken düşük hacimde kullanın; düzenli takip için API tercih edin.
-
 ### Kendi sağlayıcınız
 
 Herhangi bir SERP API'sini bir JSON tanımıyla ekleyebilirsiniz.
@@ -66,17 +57,22 @@ Herhangi bir SERP API'sini bir JSON tanımıyla ekleyebilirsiniz.
 - **Uygulamada:** Kaynaklar → Kendi sağlayıcılarınız bölümünde tanımı ekleyin. Yapıştırdığınız bir yanıtla istek göndermeden test edebilirsiniz.
 - **Komut satırında:** `octopuson-serp providers add tanim.json` tanımı ekler. `octopuson-serp providers test tanim.json --response yanit.json` kaydedilmiş bir yanıtı istek göndermeden ayrıştırır.
 
-### Arama motoru HTML'ini değiştirdiğinde
+### Eski tarayıcı modu
 
-Tarayıcı modu sayfaları sürümlü yerleşik seçicilerle okur (`google-html@1` gibi). Her yanıt `<veri>/raw/` altında sıkıştırılmış olarak saklanır.
+SERP Checker eskiden sonuç sayfalarını görünür bir Chrome ya da Edge penceresinde de okuyabiliyordu (sağlayıcı `browser`). Bu mod [ADR 0086](adr/0086-api-only-data-sources.md) ile kaldırıldı. Geride kalanlar şöyle davranır:
 
-Sonuçlar okunamamaya başlarsa uygulama "düşük kapsam" uyarısı verir ve sayfayı `<veri>/diagnostics/` altına kaydeder. Bu durumda:
+- `browser` bölümü olan ayar dosyaları yine açılır; bu bölüm yok sayılır. `browser` kaynak sırasından, kapatılan kaynaklardan, bütçelerden ve projelerin sağlayıcı listelerinden çıkarılır. Böylece sıra API'lere döner.
+- Bu modla alınan kayıtlar silinmez ve yeniden okunabilir (aşağıya bakın). Google adresleri gizlediği için bu kayıtlardaki Google sonuçlarında yalnızca site bilinir (*Yalnızca site*). Sayfa adresleri için bir API kaynağıyla yeniden arayın.
+
+### Saklanan sayfaları yeniden okumak
+
+Her yanıt `<veri>/raw/` altında sıkıştırılmış olarak saklanır. SERP kayıtları → **Yeniden oku** (ya da `octopuson-serp reparse <kayıt>`) bir kaydın saklanan yanıtlarını istek göndermeden yeniden okur. Kaydı kullanan sıra kontrollerinin sıraları da düzeltilir. Hiç sonuç okunamayan bir sayfa `<veri>/diagnostics/` altına kaydedilir.
+
+Eski tarayıcı modu Google, Bing ve Yandex sayfalarını sürümlü yerleşik seçicilerle okuyordu (`google-html@1` gibi). Bu seçiciler, o modun sakladığı sayfaları yeniden okumak için duruyor. Böyle bir kayıt hatalı okunursa:
 
 1. Kaynaklar → Sonuç sayfası seçicileri bölümünde seçicileri bir JSON merge patch ile yamayın.
 2. Yamayı saklanan bir sayfada test edin ve kaydedin.
-3. Eski kayıtları yeniden okuyun: SERP kayıtları → **Yeniden oku**, ya da `octopuson-serp reparse <kayıt>`.
-
-Yeniden okunan bir kaydı kullanan sıra kontrollerinin sıraları da düzeltilir.
+3. Kaydı yeniden okuyun: SERP kayıtları → **Yeniden oku**, ya da `octopuson-serp reparse <kayıt>`.
 
 ## 2. Kelime analizi
 
@@ -185,7 +181,7 @@ octopuson-serp export rank 1 siralar.xlsx
 **Zamanlama:**
 - Masaüstü uygulaması açıldıktan 20 saniye sonra, sonra da açık kaldığı sürece her 10 dakikada bir, zamanı gelen projeleri tek tek kontrol eder.
 - Uygulama kapalıyken kaçırılan kontroller açılışta yapılır.
-- Geçilmeyen bir doğrulama sayfası çalıştırmayı durdurur. Böylece engelleyen bir motor tekrar tekrar sorulmaz.
+- Doğrulama sayfası bildiren bir kaynak çalıştırmayı durdurur. Böylece engelleyen bir motor tekrar tekrar sorulmaz.
 
 **Sıra raporu şunları gösterir:**
 - Kelime başına son sıra, değişim, en iyi sıra, geçmiş, sıralanan URL ve aylık hacim
@@ -196,7 +192,7 @@ octopuson-serp export rank 1 siralar.xlsx
 ## 4. Veri klasörü
 
 ```
-settings.json            varsayılanlar, kaynak sırası, bütçeler, tarayıcı modu, proxy
+settings.json            varsayılanlar, kaynak sırası, bütçeler, ödeme modları, proxy
 providers.json           kendi sağlayıcı tanımlarınız
 parser-overrides.json    seçici yamaları
 secret-bindings.json     hangi anahtarın hangi adrese ait olduğu (anahtarların kendisi değil)
@@ -204,8 +200,9 @@ serp.duckdb              çalıştırmalar, kayıtlar, sonuçlar, analizler, pro
 raw/YYYY-MM/             sıkıştırılmış ham yanıtlar
 crawls/                  analiz edilen sayfaların Spider taramaları
 datasets/                RDAP listesi, Tranco
-browser-profile/         tarayıcı modunun profili (Ayarlar → Tarayıcı profilini sıfırla)
 diagnostics/             sonuç okunamayan sayfalar
 ```
 
 Komut satırı ve uygulama sırayla kullanılabilir. Biri veritabanına yazarken veritabanı kilitlenir.
+
+Eski tarayıcı modundan kalan bir `browser-profile/` klasörü artık kullanılmaz; silebilirsiniz.

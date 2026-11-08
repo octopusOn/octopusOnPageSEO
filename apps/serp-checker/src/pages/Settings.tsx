@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, KeyRound, RotateCcw } from "lucide-react";
+import { Download, KeyRound } from "lucide-react";
 import { api, errorText } from "../api/client";
 import type { AppInfo, Device, Settings as SettingsData } from "../api/types";
 import { Button, Loading } from "../components/ui";
@@ -30,11 +30,6 @@ export function Settings({
       void queryClient.invalidateQueries({ queryKey: ["settings"] });
       void queryClient.invalidateQueries({ queryKey: ["estimate"] });
     },
-    onError: (error) => notify(errorText(error), true),
-  });
-  const reset = useMutation({
-    mutationFn: api.resetBrowser,
-    onSuccess: () => notify(t("resetProfileDone")),
     onError: (error) => notify(errorText(error), true),
   });
   const tranco = useMutation({
@@ -112,56 +107,6 @@ export function Settings({
               </select>
             </label>
           </div>
-        </section>
-
-        <section className="oc-panel">
-          <div className="oc-panel-head">
-            <h2>{t("browserMode")}</h2>
-          </div>
-          <p className="panel-lead">{t("browserModeLead")}</p>
-          <div className="field-row">
-            <label className="oc-field">
-              <span>{t("delaySecs")}</span>
-              <input
-                className="oc-input"
-                type="number"
-                min={10}
-                value={draft.browser.delay_secs}
-                onChange={(event) =>
-                  update((old) => ({ ...old, browser: { ...old.browser, delay_secs: integer(event.target.value, old.browser.delay_secs) } }))
-                }
-              />
-            </label>
-            <label className="oc-field">
-              <span>{t("dailyCap")}</span>
-              <input
-                className="oc-input"
-                type="number"
-                min={1}
-                value={draft.browser.daily_cap}
-                onChange={(event) =>
-                  update((old) => ({ ...old, browser: { ...old.browser, daily_cap: integer(event.target.value, old.browser.daily_cap) } }))
-                }
-              />
-            </label>
-          </div>
-          <label className="oc-field">
-            <span>{t("browserPath")}</span>
-            <input
-              className="oc-input"
-              value={draft.browser.executable ?? ""}
-              onChange={(event) =>
-                update((old) => {
-                  const { executable: _old, ...browser } = old.browser;
-                  return { ...old, browser: event.target.value.trim() ? { ...browser, executable: event.target.value } : browser };
-                })
-              }
-            />
-          </label>
-          <Button small type="button" busy={reset.isPending} onClick={() => reset.mutate()}>
-            <RotateCcw size={14} />
-            {t("resetProfile")}
-          </Button>
         </section>
 
         <section className="oc-panel">

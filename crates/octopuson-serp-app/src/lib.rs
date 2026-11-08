@@ -7,12 +7,12 @@
 //! or over their monthly budget, stores what came back and every attempt with its cost.
 
 pub mod analysis;
-pub mod browser;
 pub mod cloud;
 pub mod crawl;
 pub mod domains;
 pub mod export;
 mod files;
+pub mod parsers;
 pub mod providers;
 pub mod rank;
 pub mod reparse;
@@ -128,7 +128,6 @@ impl SerpAppError {
 pub struct SerpWorkspace {
     data_dir: PathBuf,
     secrets: Secrets,
-    browser: std::sync::Mutex<browser::BrowserState>,
     cloud: cloud::CloudState,
 }
 
@@ -179,7 +178,6 @@ impl SerpWorkspace {
         Self {
             data_dir,
             secrets,
-            browser: std::sync::Mutex::new(browser::BrowserState::default()),
             cloud: cloud::CloudState::new(tokens),
         }
     }
@@ -263,7 +261,6 @@ impl SerpWorkspace {
                 Ok(info)
             })
             .collect::<Result<Vec<_>, SerpAppError>>()?;
-        infos.push(Self::browser_info(&settings));
         infos.extend(invalid.into_iter().map(|(spec, error)| ProviderInfo {
             id: spec.id.clone(),
             name: spec.name.clone(),
@@ -283,37 +280,6 @@ impl SerpWorkspace {
             credit: None,
         }));
         Ok(infos)
-    }
-
-    /// The browser provider as listed.
-    fn browser_info(settings: &Settings) -> ProviderInfo {
-        let found = octopuson_render::find_browser(settings.browser.executable.as_deref());
-        ProviderInfo {
-            id: providers::BROWSER.to_owned(),
-            name: "Browser (attended)".to_owned(),
-            kind: ProviderKind::Browser,
-            engines: octopuson_serp::Engine::ALL.to_vec(),
-            devices: vec![octopuson_serp::Device::Desktop],
-            secrets: Vec::new(),
-            origins: Vec::new(),
-            ready: found.is_some(),
-            enabled: !settings.disabled.contains(providers::BROWSER),
-            per_request_usd: 0.0,
-            budget_usd: None,
-            notes: Some(format!(
-                "Your Chrome or Edge in a visible window, one page every {} s, at most {} pages per engine and day; you solve consent pages and CAPTCHAs yourself.{}",
-                settings.browser.delay_secs,
-                settings.browser.daily_cap,
-                found.map_or_else(
-                    || " No browser was found.".to_owned(),
-                    |path| format!(" ({})", path.display())
-                )
-            )),
-            error: None,
-            via: None,
-            mode: octopuson_cloud::SourceMode::Auto,
-            credit: None,
-        }
     }
 
     /// The user's provider specs.

@@ -11,8 +11,8 @@ use octopuson_serp::profile::ProfileOverride;
 use octopuson_serp::spec::ProviderSpec;
 use octopuson_serp::{Engine, SerpSnapshot, Target};
 use octopuson_serp_app::analysis::AnalyzeRequest;
-use octopuson_serp_app::browser::ParserInfo;
 use octopuson_serp_app::domains::{DomainFacts, DomainOptions, TRANCO_NOTICE};
+use octopuson_serp_app::parsers::ParserInfo;
 use octopuson_serp_app::providers::ProviderInfo;
 use octopuson_serp_app::rank::{Project, ProjectSpec, RankReport, TrackEstimate};
 use octopuson_serp_app::reparse::StoredPage;
@@ -181,23 +181,6 @@ pub(crate) async fn remove_parser_override(
         workspace.remove_parser_override(engine)
     })
     .await
-}
-
-#[tauri::command]
-pub(crate) async fn close_browser(state: State<'_, AppState>) -> Result<()> {
-    blocking(&state, |workspace| {
-        workspace.close_browser();
-        Ok(())
-    })
-    .await
-}
-
-#[tauri::command]
-pub(crate) async fn reset_browser_profile(state: State<'_, AppState>) -> Result<()> {
-    if jobs::list(&state).iter().any(Job::is_active) {
-        return Err("stop the running searches first".to_owned());
-    }
-    blocking(&state, SerpWorkspace::reset_browser_profile).await
 }
 
 #[tauri::command]
@@ -444,7 +427,7 @@ pub(crate) async fn stored_pages(
     blocking(&state, move |workspace| workspace.stored_pages(snapshot_id)).await
 }
 
-/// Reads a stored browser page with the profile in use or the override being edited.
+/// Reads a stored (former) browser-mode page with the profile in use or the override being edited.
 #[tauri::command]
 pub(crate) async fn test_parser(
     state: State<'_, AppState>,

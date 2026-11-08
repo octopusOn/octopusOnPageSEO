@@ -1,6 +1,6 @@
 # OctopusOn SEO Keyword Research
 
-The SEO Keyword Research discovers keywords, groups them into clusters that one page can target, and maps the clusters to your site. Design decisions are in [ADR 0069](adr/0069-keyword-miner.md); a Turkish guide is in [keywords-kilavuz.md](keywords-kilavuz.md).
+The SEO Keyword Research discovers keywords, groups them into clusters that one page can target, and maps the clusters to your site. Design decisions are in [ADR 0069](adr/0069-keyword-miner.md), and result pages come from APIs only since [ADR 0086](adr/0086-api-only-data-sources.md); a Turkish guide is in [keywords-kilavuz.md](keywords-kilavuz.md).
 
 The CLI (`apps/octopuson-keywords-cli`) and the desktop app (`apps/seo-keyword-research`) share the use cases in `crates/octopuson-kw-app` and one data folder:
 - `OCTOPUSSEO_KW_DATA_DIR`, or the platform's application data directory for "octopusSEO Keyword Miner".
@@ -151,14 +151,14 @@ octopuson-keywords keywords 1 --cluster 4
 - **Result pages (`serp`)**: exact.
   - Keywords whose top ten share at least `serp_threshold` results (1–9, default 3) group together.
   - Soft mode compares with the pillar, hard mode with every member.
-  - Comparison is by page or by site. Google results that hold sites only (browser-mode data) switch it to sites.
+  - Comparison is by page or by site. Google results that hold sites only (stored by the former browser mode) switch it to sites.
 - **Hybrid**: result pages where fetched, wording elsewhere. Members placed by wording are marked unverified.
 
 50,000 keywords cluster in about two seconds in a release build.
 
 ### Result pages
 
-`octopuson-keywords serp` fetches the top ten for the chosen keywords through the SEO Keyword Research's own chain per engine (`settings.json` → `serp.chains`). The defaults are:
+`octopuson-keywords serp` fetches the top ten for the chosen keywords through the SEO Keyword Research's own chain per engine (`settings.json` → `serp.chains`, or Settings → Result-page sources in the app). Result pages come from APIs only: DataForSEO, Serper, SerpApi and the Yandex Search API, on your own key or on OctopusOn SEO credits. Without either, no result page is fetched, and wording clustering still works. The defaults are:
 - Google: DataForSEO, Serper, SerpApi.
 - Yandex: Yandex Search API, DataForSEO, SerpApi.
 - Bing: DataForSEO, SerpApi.
@@ -169,28 +169,11 @@ Fetching rules:
 - A run stops after three keywords in a row without a page.
 - `--top N` limits to the most searched keywords, and `--per-cluster K` to the most searched members of each cluster of the newest clustering.
 
-### Browser mode (attended)
+### The former browser mode
 
-For small lists, result pages can come from a visible Chrome or Edge window instead of an API. It is not in any default chain; add it yourself, in the app (Sources → Browser mode) or with:
-
-```sh
-octopuson-keywords browser add google      # last in Google's chain, after the APIs
-octopuson-keywords browser set --delay-secs 45 --daily-cap 60
-octopuson-keywords browser status
-octopuson-keywords serp 1 --per-cluster 2
-```
-
-How it works:
-- The window has the program's own profile (`<data>/browser-profile`), so your own browser profile is never touched. `octopuson-keywords browser reset-profile` deletes it (cookies, consent choices).
-- One query at a time, with a fixed pause (30 s by default, at least 10). The pause doubles after each check page, up to eight times as long.
-- A daily limit per engine (100 pages by default), counted from the recorded attempts.
-- A consent page or CAPTCHA brings the window forward and waits for you, up to 10 minutes. The job card (and the CLI) says so. Once you clear it the run goes on; if nobody does, the run stops.
-- It never solves CAPTCHAs, hides automation, changes the user agent or fingerprint, or rotates proxies. One proxy of your own can be set for the window (`browser.proxy`); the network proxy is not used by it.
-- Only desktop results, read with the built-in parser profiles.
-
-Google hides result addresses in the browser, so its pages give sites only. Clustering then compares sites, and mapping does not use those pages. Bing and Yandex keep full addresses.
-
-Automated searching may conflict with the engines' terms. Use an API source for large lists.
+Result pages could also come from a visible Chrome or Edge window (KW10). ADR 0086 removed it. What it left behaves like this:
+- Settings with a `browser` section still load, and the section is ignored. `browser` is dropped from the chains, switches and budgets, so they fall back to the APIs.
+- Result pages it stored stay. Their Google results hold sites only, so clustering compares sites for them and mapping does not use them.
 
 ### Cluster totals
 
@@ -238,3 +221,5 @@ kw.duckdb              projects, keywords, sources, tags, numbers, intents, resu
 ```
 
 The CLI and the app can be used one after the other; the store is locked while one of them writes.
+
+A `browser-profile/` folder left by the former browser mode is no longer used and can be deleted.
