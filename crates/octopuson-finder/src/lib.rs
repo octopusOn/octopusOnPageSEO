@@ -13,6 +13,7 @@ pub mod archive;
 mod cloud;
 pub mod cluster;
 pub mod compare;
+mod indexnow;
 pub mod matcher;
 mod model;
 pub mod serp;
@@ -27,6 +28,7 @@ use octopuson_core::http::HttpTransport;
 
 pub use cloud::{CloudStatus, CreditOffer, CreditSource, FinderSettings, app_name};
 pub use cluster::PathCluster;
+pub use indexnow::{IndexNowKeyCheck, IndexNowSent};
 pub use matcher::RedirectCandidate;
 pub use model::{
     ApiConfig, ComparedUrl, CreditUsage, DiffStatus, DiscoveredUrl, EngineSummary,
@@ -34,6 +36,7 @@ pub use model::{
     ScanControl, ScanMeta, ScanOverview, ScanPhase, ScanProgress, VerifiedUrl,
 };
 pub use octopuson_cloud::{Account, SignIn, SourceMode, TokenStore, Via};
+pub use octopuson_indexnow::KeyFile;
 pub use octopuson_report::ExportFormat;
 pub use store::FinderStore;
 
@@ -75,6 +78,9 @@ pub enum FinderError {
          SEO credits, Google Custom Search, Yandex XML), turn on sitemaps, or paste URLs"
     )]
     NoSource,
+    /// IndexNow refused, or there is nothing to send.
+    #[error("IndexNow: {0}")]
+    IndexNow(String),
 }
 
 /// Event emitted during a running scan.

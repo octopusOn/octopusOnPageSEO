@@ -10,6 +10,8 @@ import type {
   FinderJob,
   FinderPageRequest,
   FinderTablePage,
+  IndexNowKeyCheck,
+  IndexNowSent,
   RedirectCandidate,
   RedirectServerFormat,
   ScanComparison,
@@ -85,6 +87,14 @@ export const api = {
   ): Promise<string> {
     if (isDemoScanId(id)) return demoApi.redirectRules(id, server);
     return invoke<string>("redirect_rules", { id, server });
+  },
+  async submitIndexnow(id: string, key: string): Promise<IndexNowSent> {
+    if (isDemoScanId(id)) return demoApi.submitIndexnow(id);
+    return invoke<IndexNowSent>("submit_indexnow", { id, key });
+  },
+  async checkIndexnowKey(id: string, key: string): Promise<IndexNowKeyCheck> {
+    if (isDemoScanId(id)) return demoApi.checkIndexnowKey(id, key);
+    return invoke<IndexNowKeyCheck>("check_indexnow_key", { id, key, host: null });
   },
   async reverifyScan(id: string, url?: string): Promise<ScanOverview> {
     if (isDemoScanId(id)) return demoApi.reverifyScan(id, url);

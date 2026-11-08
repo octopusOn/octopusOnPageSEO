@@ -385,6 +385,23 @@ fn format_apache_410_rules(items: &[(String, &VerifiedUrl)]) -> String {
     lines.join("\n")
 }
 
+/// The dead pages a scan found: 404, 4xx and soft-404 addresses other than the home page (those
+/// its redirect files and IndexNow list name).
+pub fn gone_urls(rows: &[VerifiedUrl]) -> Vec<String> {
+    rows.iter()
+        .filter(|row| {
+            matches!(
+                row.category,
+                FindingCategory::Error404 | FindingCategory::Error4xx | FindingCategory::Soft404
+            )
+        })
+        .filter(|row| {
+            url::Url::parse(&row.url).is_ok_and(|url| !url.path().is_empty() && url.path() != "/")
+        })
+        .map(|row| row.url.clone())
+        .collect()
+}
+
 fn format_indexnow_json(items: &[(String, &VerifiedUrl)]) -> String {
     let host = items
         .first()

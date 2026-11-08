@@ -7,8 +7,9 @@ use std::sync::{Arc, Mutex};
 
 use octopuson_finder::{
     ApiConfig, CloudStatus, CreditSource, FinderError, FinderEvent, FinderPageRequest,
-    FinderTablePage, FinderWorkspace, RedirectCandidate, ScanComparison, ScanConfig, ScanControl,
-    ScanMeta, ScanOverview, ScanPhase, ScanProgress, SourceMode,
+    FinderTablePage, FinderWorkspace, IndexNowKeyCheck, IndexNowSent, RedirectCandidate,
+    ScanComparison, ScanConfig, ScanControl, ScanMeta, ScanOverview, ScanPhase, ScanProgress,
+    SourceMode,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -298,6 +299,35 @@ fn delete_scan(state: State<'_, AppState>, id: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Sends the scan's dead pages to IndexNow with the site's key.
+#[tauri::command]
+#[allow(clippy::needless_pass_by_value)]
+fn submit_indexnow(
+    state: State<'_, AppState>,
+    id: String,
+    key: String,
+) -> Result<IndexNowSent, String> {
+    state
+        .workspace
+        .submit_indexnow(&id, &key)
+        .map_err(|e| e.to_string())
+}
+
+/// Reads the key file on the scan's site.
+#[tauri::command]
+#[allow(clippy::needless_pass_by_value)]
+fn check_indexnow_key(
+    state: State<'_, AppState>,
+    id: String,
+    key: String,
+    host: Option<String>,
+) -> Result<IndexNowKeyCheck, String> {
+    state
+        .workspace
+        .check_indexnow_key(&id, &key, host.as_deref())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 #[allow(clippy::needless_pass_by_value)]
 fn reverify_scan(
@@ -513,6 +543,8 @@ pub fn run() {
             scan_page,
             export_scan,
             redirect_rules,
+            submit_indexnow,
+            check_indexnow_key,
             delete_scan,
             reverify_scan,
             compare_scans,

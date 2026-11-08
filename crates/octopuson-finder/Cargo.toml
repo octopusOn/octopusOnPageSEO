@@ -21,6 +21,7 @@ octopuson-cloud.workspace = true
 octopuson-core.workspace = true
 octopuson-crawl.workspace = true
 octopuson-html.workspace = true
+octopuson-indexnow.workspace = true
 octopuson-net.workspace = true
 octopuson-render.workspace = true
 octopuson-report.workspace = true

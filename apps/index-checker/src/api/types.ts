@@ -288,3 +288,19 @@ export interface AccountLogin {
   status: "waiting" | "approved" | "cancelled" | "failed";
   error: string | null;
 }
+
+/** What sending a scan's dead pages to IndexNow did. */
+export interface IndexNowSent {
+  sent: number;
+  requests: number;
+  /** An engine is still checking the key (202). */
+  pending: boolean;
+  hosts: string[];
+}
+
+/** What the scan's site serves at the IndexNow key's address. */
+export interface IndexNowKeyCheck {
+  host: string;
+  key_url: string;
+  file: { state: "found" } | { state: "wrong" } | { state: "missing"; status: number | null };
+}

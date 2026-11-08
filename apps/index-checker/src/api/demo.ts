@@ -2,6 +2,8 @@ import type {
   FinderJob,
   FinderPageRequest,
   FinderTablePage,
+  IndexNowKeyCheck,
+  IndexNowSent,
   PathCluster,
   RedirectCandidate,
   RedirectServerFormat,
@@ -510,6 +512,15 @@ export const demoApi = {
       total: sorted.length,
       rows: sorted.slice(req.offset, req.offset + req.limit),
     };
+  },
+  submitIndexnow(id: string): IndexNowSent {
+    const rows = (rowsByScan[id] ?? demoRows).filter((r) => (r.category === "error_404" || r.category === "error_4xx" || r.category === "soft_404") && new URL(r.url).pathname !== "/");
+    const hosts = [...new Set(rows.map((r) => new URL(r.url).host))];
+    return { sent: rows.length, requests: hosts.length, pending: false, hosts };
+  },
+  checkIndexnowKey(id: string, key: string): IndexNowKeyCheck {
+    const host = new URL((rowsByScan[id] ?? demoRows)[0]?.url ?? "https://example.com/").host;
+    return { host, key_url: `https://${host}/${key}.txt`, file: { state: "found" } };
   },
   redirectRules(id: string, server: RedirectServerFormat): string {
     const rows = (rowsByScan[id] ?? demoRows).filter(

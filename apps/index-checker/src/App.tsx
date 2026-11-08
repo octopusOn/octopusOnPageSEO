@@ -21,6 +21,7 @@ import type {
 import { useI18n, percent, persist, stored } from "./i18n";
 import { Sidebar } from "./components/Sidebar";
 import { NewScanModal } from "./components/NewScanModal";
+import { IndexNowSend } from "./components/IndexNowSend";
 import { Overview } from "./pages/Overview";
 import { Explorer } from "./pages/Explorer";
 import { EnginesPage } from "./pages/EnginesPage";
@@ -681,6 +682,9 @@ export function App() {
               readOnly
               value={redirectsModal.rules}
             />
+            {redirectsModal.server === "indexnow_json" && activeScan && (
+              <IndexNowSend scanId={activeScan.id} domain={activeScan.domain} notify={notify} />
+            )}
             <div className="row end" style={{ marginTop: 14, gap: 8 }}>
               <button
                 className="oc-btn"

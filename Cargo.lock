@@ -3617,6 +3617,7 @@ dependencies = [
  "octopuson-core",
  "octopuson-crawl",
  "octopuson-html",
+ "octopuson-indexnow",
  "octopuson-net",
  "octopuson-render",
  "octopuson-report",
