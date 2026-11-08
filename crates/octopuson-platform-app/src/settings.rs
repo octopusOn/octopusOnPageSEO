@@ -31,6 +31,9 @@ pub struct Settings {
     /// Semrush); the source's default when missing.
     #[serde(default)]
     pub unit_prices: BTreeMap<String, f64>,
+    /// IndexNow keys by project domain (`example.com`); the site serves each at its root.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub indexnow_keys: BTreeMap<String, String>,
 }
 
 impl Settings {

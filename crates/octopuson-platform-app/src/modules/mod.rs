@@ -16,6 +16,7 @@ pub mod crawl_views;
 pub mod gap;
 pub mod gsc;
 pub mod history;
+pub mod indexnow;
 pub mod jobs;
 pub mod keywords;
 pub mod links;
@@ -62,6 +63,7 @@ pub fn router() -> Router {
     vitals::register(&mut router);
     ai::register(&mut router);
     gsc::register(&mut router);
+    indexnow::register(&mut router);
     reports::register(&mut router);
     alerts::register(&mut router);
     research::register(&mut router);

@@ -179,7 +179,7 @@ fn start_content_brief(context: &Context<'_>, ask: BriefAsk) -> Result<Started, 
 
 /// The fetcher ranking pages are read with: the program's own crawler, which on the web reads
 /// only public addresses.
-fn page_fetcher(workspace: &Workspace, language: &str) -> Arc<dyn Fetcher> {
+pub(super) fn page_fetcher(workspace: &Workspace, language: &str) -> Arc<dyn Fetcher> {
     if let Some(fetcher) = workspace.test_fetcher() {
         return Arc::clone(fetcher);
     }

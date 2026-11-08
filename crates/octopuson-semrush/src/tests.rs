@@ -653,3 +653,21 @@ fn list_queries_become_display_filters_sorts_and_offsets() {
         .is_err()
     );
 }
+
+#[test]
+fn keyword_patterns_become_begins_ends_and_contains_filters() {
+    use octopuson_dataforseo::keywords::Pattern;
+    let pattern = Pattern::parse("best * for dogs").unwrap().unwrap();
+    let task = keywords::pattern_task(&pattern, &market(), 100).unwrap();
+    assert_eq!(task["type"], json!("phrase_fullsearch"));
+    assert_eq!(task["phrase"], json!("for dogs"));
+    assert_eq!(
+        task["display_filter"],
+        json!("+|Ph|Bw|best|+|Ph|Ew|for dogs")
+    );
+    let open = Pattern::parse("seo * *").unwrap().unwrap();
+    let task = keywords::pattern_task(&open, &market(), 100).unwrap();
+    assert_eq!(task["display_filter"], json!("+|Ph|Bw|seo"));
+    let barred = Pattern::parse("a|b *").unwrap().unwrap();
+    assert!(keywords::pattern_task(&barred, &market(), 10).is_err());
+}

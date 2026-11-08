@@ -3051,6 +3051,38 @@ a {
   gap: 10px;
 }
 
+.indexnow-key {
+  display: grid;
+  gap: 10px;
+}
+
+.indexnow-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.indexnow-steps a {
+  word-break: break-all;
+}
+
+.indexnow-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  word-break: break-all;
+}
+
+.import-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.import-panel textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
 .unit-balance {
   display: flex;
   flex-wrap: wrap;

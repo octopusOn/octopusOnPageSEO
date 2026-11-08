@@ -103,6 +103,12 @@ import type {
   ProjectRow,
   ProjectSpec,
   ProviderInfo,
+  GscFeed,
+  GscFeedDay,
+  ImportedKeywords,
+  IndexNowKeyCheck,
+  IndexNowSent,
+  IndexNowSetup,
   SourceUnits,
   RankedKeywords,
   RankMetrics,
@@ -1622,6 +1628,29 @@ function gscReport(projectId: number): GscReport | null {
     ],
     audit: { audit_id: 3, finished_at: NOW, problem_pages: 2 },
     tracked: [5, 8],
+    discover: discoverDemo(daily),
+    news: null,
+  };
+}
+
+/** Sample Google Discover numbers over the same days. */
+function discoverDemo(daily: GscDay[]): GscFeed {
+  const days: GscFeedDay[] = daily.map((day, index) => ({ date: day.date, period: day.period, clicks: Math.round(day.clicks * 0.35 + (index % 6) * 9), impressions: Math.round(day.impressions * 0.6) }));
+  const total = (period: "now" | "before") => {
+    const rows = days.filter((day) => day.period === period);
+    const clicks = rows.reduce((sum, day) => sum + day.clicks, 0);
+    const impressions = rows.reduce((sum, day) => sum + day.impressions, 0);
+    return { clicks, impressions, ctr: impressions > 0 ? Math.round((clicks / impressions) * 1000) / 10 : 0, position: null };
+  };
+  return {
+    now: total("now"),
+    before: total("before"),
+    daily: days,
+    pages: [
+      { page: "https://ornekmagaza.com/blog/2026-sneaker-trendleri", clicks: 1_240, impressions: 38_400, ctr: 3.2, clicks_change: 410 },
+      { page: "https://ornekmagaza.com/blog/beyaz-sneaker-nasil-temizlenir", clicks: 680, impressions: 21_900, ctr: 3.1, clicks_change: -120 },
+      { page: "https://ornekmagaza.com/blog/kosu-ayakkabisi-secimi", clicks: 310, impressions: 12_500, ctr: 2.5, clicks_change: null },
+    ],
   };
 }
 
@@ -1814,6 +1843,9 @@ const usage: UsageRow[] = [
 ];
 
 let settings: Settings = { modes: {}, budgets: {} };
+
+/** The sample project's IndexNow key, once saved. */
+let indexnowKey: string | null = null;
 
 const info: AppInfo = { name: "OctopusOn GEO-SEO Platform", version: "0.1.0", host: "desktop", data_dir: "~/Library/Application Support/com.OctopusOn.OctopusOn-GEO-SEO-Platform", mcp_command: "/Applications/OctopusOn GEO-SEO Platform.app/Contents/MacOS/octopuson-platform-desktop" };
 
@@ -2023,6 +2055,27 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
     }
     case "get_keywords":
     case "fetch_keywords": {
+      // A pattern (`en iyi * mama`): sample words in place of the star.
+      if (args.report === "suggestions" && typeof args.seed === "string" && args.seed.includes("*")) {
+        const pattern = args.seed;
+        const keywords: KeywordData[] = ["köpek", "kedi", "yavru köpek", "tahılsız", "yaşlı kedi", "küçük ırk"].map((word, index) => ({
+          keyword: pattern.replace(/\s*\*+\s*/g, ` ${word} `).replace(/\s+/g, " ").trim().toLowerCase(),
+          volume: 4400 - index * 600,
+          cpc: 0.4 + index * 0.05,
+          competition: 0.3,
+          competition_level: "MEDIUM",
+          difficulty: 28 + index * 4,
+          intent: "commercial",
+          other_intents: [],
+          monthly: [],
+          trend: { monthly: null, quarterly: null, yearly: null },
+          serp_features: [],
+          results: null,
+          top_backlinks: null,
+          top_referring_domains: null,
+        }));
+        return { data: { total: keywords.length, seed: null, keywords }, fetched_at: NOW, fresh: true, cached: true, spent_usd: 0, via: "credit", total: keywords.length } satisfies Fetched<KeywordList>;
+      }
       const data = keywordReport(String(args.report ?? "overview"), args);
       if (["ideas", "related", "suggestions"].includes(String(args.report)) && !isEmptyQuery(args.query as ListQuery | undefined)) {
         const list = data as KeywordList;
@@ -2055,6 +2108,39 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       for (const data of args.keywords as KeywordData[]) if (!known.some((entry) => entry.keyword === data.keyword)) known.push({ keyword: data.keyword, data, added_at: NOW });
       listEntries = { ...listEntries, [id]: known };
       return known.length;
+    }
+    case "indexnow_setup":
+    case "save_indexnow_key": {
+      const domain = projects.find((row) => row.id === args.project_id)?.domain ?? "ornekmagaza.com";
+      if (command === "save_indexnow_key") indexnowKey = typeof args.key === "string" ? args.key : null;
+      return { domain, key: indexnowKey, suggested_key: "3f2a9c41d07b4e58a1c6f0d2b8e7a913", key_url: indexnowKey ? `https://${domain}/${indexnowKey}.txt` : null } satisfies IndexNowSetup;
+    }
+    case "check_indexnow_key": {
+      const domain = projects.find((row) => row.id === args.project_id)?.domain ?? "ornekmagaza.com";
+      return { host: domain, key_url: `https://${domain}/${indexnowKey ?? ""}.txt`, file: { state: "found" } } satisfies IndexNowKeyCheck;
+    }
+    case "submit_indexnow": {
+      const urls = (args.urls as string[]) ?? [];
+      return { sent: urls.length, requests: 1, pending: false, hosts: ["ornekmagaza.com"], refused: [] } satisfies IndexNowSent;
+    }
+    case "import_keyword_list": {
+      const id = Number(args.list_id);
+      const known = listEntries[id] ?? [];
+      const lines = String(args.text ?? "")
+        .split(/\r?\n/)
+        .map((line) => line.split(/[,;\t]/)[0]?.trim().toLowerCase().replace(/\s+/g, " ") ?? "")
+        .filter((line) => line && line !== "keyword");
+      let added = 0;
+      let already = 0;
+      for (const keyword of lines) {
+        if (known.some((entry) => entry.keyword === keyword)) already += 1;
+        else {
+          known.push({ keyword, data: { keyword } as KeywordData, added_at: NOW });
+          added += 1;
+        }
+      }
+      listEntries = { ...listEntries, [id]: known };
+      return { added, already, skipped: 0, total: known.length } satisfies ImportedKeywords;
     }
     case "remove_from_keyword_list": {
       const id = Number(args.list_id);

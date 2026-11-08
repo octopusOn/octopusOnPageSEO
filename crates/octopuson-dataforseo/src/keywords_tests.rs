@@ -146,3 +146,32 @@ fn a_result_page_splits_organic_results_from_other_elements() {
     assert_eq!(task["depth"], 100);
     assert_eq!(task["device"], "mobile");
 }
+
+#[test]
+fn keyword_patterns_keep_their_words_and_stars() {
+    assert_eq!(Pattern::parse("best shoes").unwrap(), None);
+    let pattern = Pattern::parse("  Best *  for   Dogs ").unwrap().unwrap();
+    assert_eq!(pattern.text, "best * for dogs");
+    assert_eq!(
+        pattern.parts,
+        vec!["best".to_owned(), "for dogs".to_owned()]
+    );
+    assert!(!pattern.open_start && !pattern.open_end);
+    assert_eq!(pattern.seed(), "for dogs");
+    assert_eq!(pattern.like(), "best % for dogs");
+    let open = Pattern::parse("* * ayakkabı **").unwrap().unwrap();
+    assert_eq!(open.text, "* ayakkabı *");
+    assert!(open.open_start && open.open_end);
+    assert_eq!(open.seed(), "ayakkabı");
+    assert_eq!(Pattern::parse("ab * cd").unwrap().unwrap().seed(), "ab");
+    assert!(Pattern::parse(" * * ").is_err());
+    assert!(Pattern::parse(&format!("{} *", "x".repeat(80))).is_err());
+
+    let task = pattern_task(&pattern, &Market::new("us", "en"), 100).unwrap();
+    assert_eq!(task["keyword"], json!("for dogs"));
+    assert_eq!(
+        task["filters"],
+        json!(["keyword", "ilike", "best % for dogs"])
+    );
+    assert_eq!(task["limit"], json!(100));
+}

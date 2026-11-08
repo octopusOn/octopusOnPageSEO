@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ChartLine, Download, ExternalLink, Link2Off, LogIn, LogOut, RefreshCw, Search, Sparkles, Target, TrendingUp } from "lucide-react";
 import { Button, DataTable, Empty, ErrorState, Field, Loading, Modal, Segmented, Stat, type Column } from "@octopusseo/ui";
 import { api } from "../../api/client";
-import type { GoogleStatus, GscCompare, GscPage, GscQuery, GscReport, GscSchedule, GscSetup, GscSync, Job, ProjectRow, SearchRow } from "../../api/types";
+import type { GoogleStatus, GscCompare, GscDay, GscFeed, GscFeedPage, GscPage, GscQuery, GscReport, GscSchedule, GscSetup, GscSync, Job, ProjectRow, SearchRow } from "../../api/types";
 import { useI18n } from "../../i18n";
 import { Entity } from "../../lib/Entity";
 import { useGlossary } from "../../lib/glossary";
@@ -349,12 +349,12 @@ function PropertyBar({ project, setup, running }: { project: ProjectRow; setup: 
   );
 }
 
-function DailyChart({ report }: { report: GscReport }) {
+function DailyChart({ days, start, previousStart }: { days: readonly GscDay[]; start: string; previousStart: string }) {
   const { t, locale } = useI18n();
   const tokens = useChartTokens();
   const option = useMemo<ChartOption>(() => {
     const axis = axisStyle(tokens);
-    const series = dailySeries(report.daily, report.period[0], report.previous[0]);
+    const series = dailySeries(days, start, previousStart);
     const sessions = series.sessions.some((value) => value !== null);
     return {
       grid: { left: 44, right: 52, top: 36, bottom: 28 },
@@ -372,7 +372,7 @@ function DailyChart({ report }: { report: GscReport }) {
         ...(sessions ? [{ name: t("gsc.sessions"), type: "line", smooth: true, symbol: "none", lineStyle: { width: 1.5, type: "dotted" }, data: series.sessions }] : []),
       ],
     };
-  }, [report, tokens, t, locale]);
+  }, [days, start, previousStart, tokens, t, locale]);
   return <EChart option={option} height={280} />;
 }
 
@@ -641,6 +641,69 @@ function PageTable({ project, report }: { project: ProjectRow; report: GscReport
   );
 }
 
+/** Google Discover or Google News: clicks and impressions by day and by page (no queries or positions). */
+function FeedPanel({ kind, feed, report }: { kind: "discover" | "news"; feed: GscFeed; report: GscReport }) {
+  const { t, locale } = useI18n();
+  const days: GscDay[] = feed.daily.map((day) => ({ ...day, position: 0, sessions: null, key_events: null }));
+  const columns: Column<GscFeedPage>[] = [
+    {
+      key: "page",
+      label: t("gsc.colPage"),
+      render: (row) => (
+        <Entity kind="url" value={row.page}>
+          <span className="cell-url">{shortUrl(row.page)}</span>
+        </Entity>
+      ),
+      sort: (row) => row.page,
+    },
+    {
+      key: "clicks",
+      label: t("gsc.clicks"),
+      render: (row) => (
+        <span className="rank-position">
+          {formatNumber(row.clicks, locale)} <Change value={row.clicks_change} />
+        </span>
+      ),
+      sort: (row) => row.clicks,
+      numeric: true,
+    },
+    { key: "impressions", label: t("gsc.impressions"), render: (row) => formatNumber(row.impressions, locale), sort: (row) => row.impressions, numeric: true },
+    { key: "ctr", label: t("gsc.ctr"), render: (row) => formatPercent(row.ctr, locale), sort: (row) => row.ctr, numeric: true },
+  ];
+  return (
+    <section className="oc-panel report">
+      <header className="report-head">
+        <div className="report-title">
+          <h3 className="oc-panel-title">{t(`gsc.feed_${kind}`)}</h3>
+          <span className="faint">{t(`gsc.feedHint_${kind}`)}</span>
+        </div>
+        <div className="report-actions">
+          <Button
+            small
+            disabled={feed.pages.length === 0}
+            onClick={() =>
+              download(
+                `${kind}-pages-${report.period[1]}.csv`,
+                toCsv([t("gsc.colPage"), t("gsc.clicks"), t("gsc.clicksChange"), t("gsc.impressions"), t("gsc.ctr")], feed.pages.map((row) => [row.page, row.clicks, row.clicks_change, row.impressions, row.ctr])),
+              )
+            }
+          >
+            <Download size={14} />
+            {t("overview.export")}
+          </Button>
+        </div>
+      </header>
+      <div className="oc-stats">
+        <Stat label={t("gsc.clicks")} value={formatCompact(feed.now.clicks, locale)} hint={<Change value={percentChange(feed.now.clicks, feed.before.clicks)} percent />} />
+        <Stat label={t("gsc.impressions")} value={formatCompact(feed.now.impressions, locale)} hint={<Change value={percentChange(feed.now.impressions, feed.before.impressions)} percent />} />
+        <Stat label={t("gsc.ctr")} value={formatPercent(feed.now.ctr, locale)} hint={<Change value={Math.round((feed.now.ctr - feed.before.ctr) * 10) / 10} />} />
+      </div>
+      {days.filter((day) => day.period === "now").length > 1 && <DailyChart days={days} start={report.period[0]} previousStart={report.previous[0]} />}
+      <DataTable rows={feed.pages} columns={columns} rowKey={(row) => row.page} initialSort={{ key: "clicks", direction: "desc" }} empty={t("overview.emptyRows")} labels={tableLabels(t, locale)} />
+    </section>
+  );
+}
+
 function SplitBars({ rows, label, name }: { rows: SearchRow[]; label: string; name: (key: string) => string }) {
   const { locale } = useI18n();
   const total = rows.reduce((sum, row) => sum + row.clicks, 0) || 1;
@@ -757,7 +820,7 @@ function ReportView({ project, report, onOpen }: { project: ProjectRow; report: 
             <span className="faint">{t("gsc.dailyHint")}</span>
           </div>
         </header>
-        {report.daily.length > 1 ? <DailyChart report={report} /> : <p className="faint">{t("gsc.noDays")}</p>}
+        {report.daily.length > 1 ? <DailyChart days={report.daily} start={report.period[0]} previousStart={report.previous[0]} /> : <p className="faint">{t("gsc.noDays")}</p>}
       </section>
       <div className="two-columns">
         <section className="oc-panel report">
@@ -807,6 +870,8 @@ function ReportView({ project, report, onOpen }: { project: ProjectRow; report: 
       </div>
       <QueryTable project={project} rows={report.queries} onOpen={onOpen} />
       <PageTable project={project} report={report} />
+      {report.discover && <FeedPanel kind="discover" feed={report.discover} report={report} />}
+      {report.news && <FeedPanel kind="news" feed={report.news} report={report} />}
       {report.cannibalised.length > 0 && (
         <section className="oc-panel report">
           <header className="report-head">

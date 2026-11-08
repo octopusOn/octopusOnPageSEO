@@ -3,7 +3,7 @@
 //! report types.
 
 use octopuson_dataforseo::Market;
-use octopuson_dataforseo::keywords::{KeywordData, KeywordList};
+use octopuson_dataforseo::keywords::{KeywordData, KeywordList, Pattern};
 use octopuson_dataforseo::serp::{SerpItem, SerpPage};
 use serde_json::{Value, json};
 
@@ -122,6 +122,43 @@ pub fn matching_task(
         "limit": crate::row_limit(limit),
         "order_by": "volume:desc",
     }))
+}
+
+/// The conditions of a pattern on the `keyword` column: its first words as a prefix and its
+/// last as a suffix unless a star stands there, the others anywhere.
+fn pattern_conditions(pattern: &Pattern) -> Vec<Value> {
+    let last = pattern.parts.len().saturating_sub(1);
+    pattern
+        .parts
+        .iter()
+        .enumerate()
+        .map(|(index, part)| {
+            let word = if index == 0 && !pattern.open_start {
+                "prefix"
+            } else if index == last && !pattern.open_end {
+                "suffix"
+            } else {
+                "substring"
+            };
+            json!({ "field": "keyword", "is": [word, part] })
+        })
+        .collect()
+}
+
+/// The task of keywords matching `pattern` (`best * for dogs`): those holding its longest run of
+/// words, with its words in place, most searched first.
+///
+/// # Errors
+/// [`AhrefsError::Config`] for a seed that cannot be asked.
+pub fn pattern_task(pattern: &Pattern, market: &Market, limit: u32) -> Result<Value, AhrefsError> {
+    let mut task = matching_task(pattern.seed(), market, Matching::Phrase, limit)?;
+    let mut conditions = pattern_conditions(pattern);
+    task["where"] = if conditions.len() == 1 {
+        conditions.remove(0)
+    } else {
+        json!({ "and": conditions })
+    };
+    Ok(task)
 }
 
 /// The task of keywords related to `seed` (what the top ten pages also rank for or talk about),

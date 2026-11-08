@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use crate::GoogleError;
 use crate::analytics::{self, Breakdown};
-use crate::search_console::{self, Dimension, Search, Site};
+use crate::search_console::{self, Dimension, Search, SearchType, Site};
 
 fn body(transport: &FakeTransport, index: usize) -> Value {
     serde_json::from_slice(transport.requests()[index].body.as_deref().unwrap()).unwrap()
@@ -81,6 +81,7 @@ fn search_analytics_page_through_rows_up_to_the_limit() {
         end: "2026-10-18",
         dimensions: &[Dimension::Query, Dimension::Page],
         max_rows: 3,
+        search_type: SearchType::Web,
     };
     // Pages of the API's size: the limit of 3 asks 3, gets 2 → the last page.
     let rows = search_console::search(&transport, "t", &search).unwrap();
@@ -113,6 +114,17 @@ fn search_analytics_page_through_rows_up_to_the_limit() {
         2
     );
     assert_eq!(transport.requests().len(), 1, "the limit is reached");
+
+    // Discover and Google News are asked by their own type.
+    let transport = FakeTransport::new().reply(200, json!({ "rows": [] }).to_string());
+    let search = Search {
+        search_type: SearchType::GoogleNews,
+        dimensions: &[Dimension::Page],
+        ..search
+    };
+    search_console::search(&transport, "t", &search).unwrap();
+    assert_eq!(body(&transport, 0)["type"], "googleNews");
+    assert_eq!(SearchType::Discover.as_str(), "discover");
 }
 
 #[test]

@@ -169,6 +169,22 @@ pub(super) fn definitions() -> Vec<Value> {
             false,
         ),
         tool(
+            "submit_indexnow",
+            "Send pages to IndexNow",
+            "Tells Bing, Yandex and the other IndexNow engines that pages of the project's site were added, changed or removed, so they crawl them soon. Free. Needs the project's IndexNow key, served by the site (set on the Site Audit page). Google does not take part.",
+            schema(
+                &["project_id", "urls"],
+                vec![
+                    ("project_id", project_property()),
+                    (
+                        "urls",
+                        json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 10_000, "description": "Full addresses of the project's domain or its subdomains." }),
+                    ),
+                ],
+            ),
+            false,
+        ),
+        tool(
             "check_rankings",
             "Check rankings now",
             "Checks every tracked keyword of the project now (live result pages), in the background; rank_report shows the result. Without allow_spend_usd nothing is started: the answer gives the price. Paid.",
@@ -402,6 +418,34 @@ fn metric_history(platform: &Platform, arguments: &Value) -> Result<Value, CallE
     Ok(json!({ "points": platform.call("metric_history", ask)? }))
 }
 
+fn submit_indexnow(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+    let project = project_of(arguments)?;
+    let urls: Vec<&str> = arguments
+        .get("urls")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .take(10_000)
+        .collect();
+    if urls.is_empty() {
+        return Err("urls: give at least one address".to_owned());
+    }
+    let sent = platform
+        .call(
+            "submit_indexnow",
+            json!({ "project_id": project, "urls": urls }),
+        )
+        .map_err(|error| error.message)?;
+    Ok(json!({
+        "status": "sent",
+        "sent": sent.get("sent"),
+        "hosts": sent.get("hosts"),
+        "left_out": sent.get("refused"),
+        "key_check_pending": sent.get("pending"),
+    }))
+}
+
 fn track(platform: &Platform, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let keywords: Vec<Value> = arguments
@@ -616,6 +660,7 @@ pub(super) fn call(platform: &Platform, name: &str, arguments: &Value) -> Option
         "core_web_vitals" => read(vitals(platform, arguments)),
         "metric_history" => read(metric_history(platform, arguments)),
         "track_keywords" => act(track(platform, arguments)),
+        "submit_indexnow" => act(submit_indexnow(platform, arguments)),
         "check_rankings" => act(check_rankings(platform, arguments)),
         "start_site_audit" => act(start_audit(platform, arguments)),
         "run_ai_visibility" => act(run_ai(platform, arguments)),

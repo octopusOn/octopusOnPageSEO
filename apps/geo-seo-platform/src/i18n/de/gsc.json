@@ -142,5 +142,9 @@
   "exportAllHint": "Alle Zeilen der letzten Synchronisierung",
   "exportAll_queries": "Alle Suchanfragen (CSV)",
   "exportAll_pages": "Alle Seiten (CSV)",
-  "exportAll_query_pages": "Suchanfrage–Seite-Paare (CSV)"
+  "exportAll_query_pages": "Suchanfrage–Seite-Paare (CSV)",
+  "feed_discover": "Google Discover",
+  "feedHint_discover": "Klicks und Impressionen aus Discover, dem Feed auf Smartphones und in der Google-App. Discover hat keine Suchanfragen oder Positionen.",
+  "feed_news": "Google News",
+  "feedHint_news": "Klicks und Impressionen auf news.google.com und in der Google-News-App (nicht der News-Tab der Suche). Google News hat keine Suchanfragen oder Positionen."
 }

@@ -3693,6 +3693,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "octopuson-indexnow"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "octopuson-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+]
+
+[[package]]
 name = "octopuson-keyword-sources"
 version = "0.1.0"
 dependencies = [
@@ -3941,6 +3953,7 @@ dependencies = [
  "octopuson-dataforseo",
  "octopuson-google",
  "octopuson-html",
+ "octopuson-indexnow",
  "octopuson-keyword-sources",
  "octopuson-keywords",
  "octopuson-llm",

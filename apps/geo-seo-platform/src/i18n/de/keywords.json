@@ -1,7 +1,7 @@
 {
   "seedLabel": "Keyword",
   "seedPlaceholder": "Geben Sie ein Keyword ein; für mehrere eines pro Zeile (bis 700)",
-  "seedHint": "Enter: prüfen · Umschalt+Enter: neue Zeile",
+  "seedHint": "Enter: prüfen · Umschalt+Enter: neue Zeile · * steht für beliebige Wörter (beste * für hunde)",
   "analyze": "Prüfen",
   "startTitle": "Beginnen Sie mit einem Keyword",
   "startText": "Sehen Sie Volumen, Schwierigkeit und Intention eines Keywords; erkunden Sie Ideen, Fragen und die Ergebnisseite und fügen Sie passende zu Listen hinzu.",
@@ -115,5 +115,12 @@
   "withoutPage": "{n} Keywords ohne Ergebnisseite: {keywords}",
   "rankingPages": "Rankende Seiten:",
   "colTrendYear": "Jahrestrend (%)",
-  "createBrief": "Content-Briefing erstellen"
+  "createBrief": "Content-Briefing erstellen",
+  "importList": "Importieren",
+  "importTitle": "Keywords importieren",
+  "importHint": "Ein Keyword pro Zeile oder eine CSV- oder TXT-Datei, deren erste Spalte das Keyword ist. Eine Titelzeile wird übersprungen; Keywords, die schon in der Liste sind, behalten ihre Zahlen.",
+  "importFile": "Datei wählen",
+  "importAdd": "Zur Liste hinzufügen",
+  "importedToast": "{added} Keywords hinzugefügt, {already} waren schon in der Liste",
+  "importPlaceholder": "laufschuhe\ntrailschuhe\n…"
 }

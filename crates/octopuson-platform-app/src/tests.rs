@@ -3090,8 +3090,8 @@ fn search_console_syncs_join_analytics_and_the_rank_tracker() {
             .reply(200, json!({ "accountSummaries": [{ "displayName": "Example", "propertySummaries": [
                 { "property": "properties/42", "displayName": "Example site" }
             ]}]}).to_string())
-            // The sync: days (now, then before), queries, pages, devices, countries, queries on
-            // pages.
+            // The sync: days (now, then before), queries, pages, devices, countries; Discover's
+            // and Google News' days and pages; queries on pages.
             .reply(200, gsc_rows(&[(&now_day, 30.0, 600.0, 6.0)]))
             .reply(200, gsc_rows(&[(&before_day, 10.0, 400.0, 9.0)]))
             .reply(200, gsc_rows(&[("sneaker", 20.0, 300.0, 4.2), ("spor ayakkabı", 10.0, 2_000.0, 8.5)]))
@@ -3100,6 +3100,14 @@ fn search_console_syncs_join_analytics_and_the_rank_tracker() {
             .reply(200, gsc_rows(&[("https://example.com/sneaker", 8.0, 300.0, 6.0)]))
             .reply(200, gsc_rows(&[("MOBILE", 22.0, 400.0, 5.0), ("DESKTOP", 8.0, 200.0, 7.0)]))
             .reply(200, gsc_rows(&[("tur", 28.0, 550.0, 5.5)]))
+            .reply(200, gsc_rows(&[(&now_day, 50.0, 2_000.0, 0.0)]))
+            .reply(200, gsc_rows(&[(&before_day, 20.0, 1_000.0, 0.0)]))
+            .reply(200, gsc_rows(&[("https://example.com/sneaker", 40.0, 1_500.0, 0.0)]))
+            .reply(200, gsc_rows(&[("https://example.com/sneaker", 15.0, 900.0, 0.0)]))
+            .reply(200, gsc_rows(&[]))
+            .reply(200, gsc_rows(&[]))
+            .reply(200, gsc_rows(&[]))
+            .reply(200, gsc_rows(&[]))
             .reply(200, json!({ "rows": [
                 { "keys": ["sneaker", "https://example.com/sneaker"], "clicks": 18.0, "impressions": 250.0, "ctr": 0.07, "position": 4.0 },
                 { "keys": ["sneaker", "https://example.com/blog/sneaker"], "clicks": 2.0, "impressions": 50.0, "ctr": 0.04, "position": 9.0 }
@@ -3184,7 +3192,7 @@ fn search_console_syncs_join_analytics_and_the_rank_tracker() {
     let job = finished(&platform, job.as_str().unwrap());
     assert_eq!(job.status, crate::JobStatus::Done, "{:?}", job.error);
     let requests = transport.requests();
-    assert_eq!(requests.len(), 18);
+    assert_eq!(requests.len(), 26);
     let days: Value = serde_json::from_slice(requests[5].body.as_deref().unwrap()).unwrap();
     assert_eq!(days["dimensions"], json!(["date"]));
     assert_eq!(
@@ -3206,7 +3214,17 @@ fn search_console_syncs_join_analytics_and_the_rank_tracker() {
     );
     let before: Value = serde_json::from_slice(requests[8].body.as_deref().unwrap()).unwrap();
     assert_eq!(before["endDate"], ago(31));
-    assert!(requests[14].url.ends_with("/properties/42:runReport"));
+    let discover: Value = serde_json::from_slice(requests[13].body.as_deref().unwrap()).unwrap();
+    assert_eq!(
+        (&discover["type"], &discover["dimensions"]),
+        (&json!("discover"), &json!(["date"]))
+    );
+    let news: Value = serde_json::from_slice(requests[19].body.as_deref().unwrap()).unwrap();
+    assert_eq!(
+        (&news["type"], &news["dimensions"]),
+        (&json!("googleNews"), &json!(["page"]))
+    );
+    assert!(requests[22].url.ends_with("/properties/42:runReport"));
     assert_eq!(
         requests
             .iter()
@@ -3264,6 +3282,13 @@ fn search_console_syncs_join_analytics_and_the_rank_tracker() {
     assert_eq!(report["pages"][0]["clicks_change"], 17.0);
     assert_eq!(report["cannibalised"][0]["query"], "sneaker");
     assert_eq!(report["devices"][0]["key"], "MOBILE");
+    // Discover has no positions; a property without Google News has no section for it.
+    assert_eq!(report["discover"]["now"]["clicks"], 50.0);
+    assert_eq!(report["discover"]["before"]["clicks"], 20.0);
+    assert_eq!(report["discover"]["now"]["position"], Value::Null);
+    assert_eq!(report["discover"]["daily"].as_array().unwrap().len(), 2);
+    assert_eq!(report["discover"]["pages"][0]["clicks_change"], 25.0);
+    assert_eq!(report["news"], Value::Null);
     assert_eq!(report["tracked"], json!([1, 1]));
     assert_eq!(report["audit"], Value::Null);
     let pages = call(
@@ -5421,4 +5446,194 @@ fn mcp_tools_take_ahrefs_but_never_give_semrush_data_to_assistants() {
         json!({ "tool": "backlinks", "arguments": { "project_id": id, "provider": "ahrefs" } }),
     );
     assert_eq!(estimate["structuredContent"]["units"], 100);
+}
+
+#[test]
+fn keyword_lists_import_pasted_and_uploaded_keywords() {
+    let dir = tempfile::tempdir().unwrap();
+    let platform = platform(dir.path(), &Arc::new(FakeTransport::new()));
+    let id = project(&platform);
+    let list = call(
+        &platform,
+        "create_keyword_list",
+        json!({ "project_id": id, "name": "Imported" }),
+    );
+    let list_id = list["id"].as_i64().unwrap();
+    call(
+        &platform,
+        "add_to_keyword_list",
+        json!({ "list_id": list_id, "keywords": [{ "keyword": "kahve", "volume": 90500 }] }),
+    );
+    let long = "x".repeat(81);
+    let text = format!(
+        "\u{feff}Keyword,Volume\nKahve,100\n\"kahve makinesi, siyah\";5\n  Türk   Kahvesi \t12\n\nfiltre kahve\nfiltre kahve\n{long}\n"
+    );
+    let imported = call(
+        &platform,
+        "import_keyword_list",
+        json!({ "list_id": list_id, "text": text }),
+    );
+    assert_eq!(
+        imported,
+        json!({ "added": 3, "already": 1, "skipped": 1, "total": 4 })
+    );
+    let keywords = call(&platform, "list_keywords", json!({ "list_id": list_id }));
+    let names: Vec<&str> = keywords
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["keyword"].as_str().unwrap())
+        .collect();
+    assert!(names.contains(&"kahve makinesi, siyah"));
+    assert!(names.contains(&"türk kahvesi"));
+    assert!(names.contains(&"filtre kahve"));
+    // The keyword already in the list keeps its numbers.
+    let kahve = keywords
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["keyword"] == "kahve")
+        .unwrap();
+    assert_eq!(kahve["data"]["volume"], 90500);
+    assert_eq!(
+        error(
+            &platform,
+            "import_keyword_list",
+            json!({ "list_id": list_id, "text": "keyword\n\n" })
+        ),
+        ErrorCode::Invalid
+    );
+}
+
+#[test]
+fn keyword_suggestions_take_patterns_with_stars() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(FakeTransport::new().reply(
+        200,
+        json!({ "status_code": 20000, "tasks": [{ "status_code": 20000, "cost": 0.0102, "result": [{ "total_count": 1, "items": [
+            { "keyword": "best toys for dogs", "keyword_info": { "search_volume": 5400 } }
+        ] }] }] })
+        .to_string(),
+    ));
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "dataforseo", "name": "credentials", "value": "a:b" }),
+    );
+    let fetched = call(
+        &platform,
+        "fetch_keywords",
+        json!({ "project_id": id, "report": "suggestions", "seed": "Best *  for dogs" }),
+    );
+    assert_eq!(
+        fetched["data"]["keywords"][0]["keyword"],
+        "best toys for dogs"
+    );
+    let body: Value =
+        serde_json::from_slice(transport.requests()[0].body.as_deref().unwrap()).unwrap();
+    assert_eq!(body[0]["keyword"], "for dogs");
+    assert_eq!(
+        body[0]["filters"],
+        json!(["keyword", "ilike", "best % for dogs"])
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "keywords_estimate",
+            json!({ "project_id": id, "report": "related", "seed": "best * for dogs" })
+        ),
+        ErrorCode::Invalid
+    );
+}
+
+#[test]
+fn indexnow_keeps_a_key_checks_its_file_and_sends_the_sites_addresses() {
+    const KEY: &str = "0123456789abcdef0123456789abcdef";
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(FakeTransport::new().reply(200, "").reply(202, ""));
+    let site = FakeSite(std::collections::HashMap::from([(
+        format!("https://example.com/{KEY}.txt"),
+        format!("{KEY}\n"),
+    )]));
+    let platform = crawling_platform(dir.path(), Host::Desktop, &transport, site);
+    let id = project(&platform);
+
+    let setup = call(&platform, "indexnow_setup", json!({ "project_id": id }));
+    assert_eq!(setup["domain"], "example.com");
+    assert_eq!(setup["key"], Value::Null);
+    assert_eq!(setup["suggested_key"].as_str().unwrap().len(), 32);
+    assert_eq!(
+        error(
+            &platform,
+            "submit_indexnow",
+            json!({ "project_id": id, "urls": ["https://example.com/a"] })
+        ),
+        ErrorCode::Invalid,
+        "no key yet"
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "save_indexnow_key",
+            json!({ "project_id": id, "key": "too short" })
+        ),
+        ErrorCode::Invalid
+    );
+    let saved = call(
+        &platform,
+        "save_indexnow_key",
+        json!({ "project_id": id, "key": KEY }),
+    );
+    assert_eq!(saved["key_url"], format!("https://example.com/{KEY}.txt"));
+
+    let found = call(&platform, "check_indexnow_key", json!({ "project_id": id }));
+    assert_eq!(found["file"]["state"], "found");
+    let missing = call(
+        &platform,
+        "check_indexnow_key",
+        json!({ "project_id": id, "host": "www.example.com" }),
+    );
+    assert_eq!(
+        missing["file"],
+        json!({ "state": "missing", "status": 404 })
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "check_indexnow_key",
+            json!({ "project_id": id, "host": "evil.com" })
+        ),
+        ErrorCode::Invalid
+    );
+
+    let sent = call(
+        &platform,
+        "submit_indexnow",
+        json!({ "project_id": id, "urls": [
+            "https://example.com/a", "https://www.example.com/b", "https://other.com/c"
+        ] }),
+    );
+    assert_eq!(sent["sent"], 2);
+    assert_eq!(sent["requests"], 2);
+    assert_eq!(sent["pending"], true);
+    assert_eq!(sent["hosts"], json!(["example.com", "www.example.com"]));
+    assert_eq!(sent["refused"], json!(["https://other.com/c"]));
+    let requests = transport.requests();
+    assert_eq!(requests[0].url, octopuson_indexnow::ENDPOINT);
+    let body: Value = serde_json::from_slice(requests[1].body.as_deref().unwrap()).unwrap();
+    assert_eq!(body["host"], "www.example.com");
+    assert_eq!(
+        body["keyLocation"],
+        format!("https://www.example.com/{KEY}.txt")
+    );
+    assert_eq!(body["urlList"], json!(["https://www.example.com/b"]));
+
+    let forgotten = call(
+        &platform,
+        "save_indexnow_key",
+        json!({ "project_id": id, "key": null }),
+    );
+    assert_eq!(forgotten["key"], Value::Null);
 }

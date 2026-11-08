@@ -318,6 +318,88 @@ pub fn suggestions_match_task(
     Ok(task)
 }
 
+/// A keyword pattern where `*` stands for any words (`best * for dogs`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pattern {
+    /// The pattern, lowercase with single spaces and single stars (`best * for dogs`).
+    pub text: String,
+    /// The words between the stars, in order (`best`, `for dogs`).
+    pub parts: Vec<String>,
+    /// It starts with a star: anything may come first.
+    pub open_start: bool,
+    /// It ends with a star: anything may come last.
+    pub open_end: bool,
+}
+
+impl Pattern {
+    /// The pattern in `text`, or `None` when it has no `*`.
+    ///
+    /// # Errors
+    /// [`DfsError::Config`] for a pattern without words besides its stars, or longer than a
+    /// keyword can be.
+    pub fn parse(text: &str) -> Result<Option<Self>, DfsError> {
+        if !text.contains('*') {
+            return Ok(None);
+        }
+        let mut text = text
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase();
+        while text.contains("**") || text.contains("* *") {
+            text = text.replace("**", "*").replace("* *", "*");
+        }
+        let parts: Vec<String> = text
+            .split('*')
+            .map(|part| part.trim().to_owned())
+            .filter(|part| !part.is_empty())
+            .collect();
+        if parts.is_empty() {
+            return Err(DfsError::Config(
+                "keywords: a pattern needs words besides `*`".to_owned(),
+            ));
+        }
+        if text.chars().count() > MAX_KEYWORD {
+            return Err(DfsError::Config(format!(
+                "keywords: `{text}` is longer than 80 characters"
+            )));
+        }
+        Ok(Some(Self {
+            open_start: text.starts_with('*'),
+            open_end: text.ends_with('*'),
+            parts,
+            text,
+        }))
+    }
+
+    /// The seed asked for: the longest run of words (the first of equals).
+    pub fn seed(&self) -> &str {
+        self.parts
+            .iter()
+            .fold(None::<&String>, |longest, part| match longest {
+                Some(kept) if kept.chars().count() >= part.chars().count() => Some(kept),
+                _ => Some(part),
+            })
+            .map_or("", String::as_str)
+    }
+
+    /// The pattern as a `like` filter: each star becomes `%` (`best % for dogs`).
+    pub fn like(&self) -> String {
+        self.text.replace('*', "%")
+    }
+}
+
+/// The task of keywords matching `pattern`: suggestions holding its longest run of words,
+/// filtered by the whole pattern, most searched first.
+///
+/// # Errors
+/// [`DfsError::Config`] with an unknown country.
+pub fn pattern_task(pattern: &Pattern, market: &Market, limit: u32) -> Result<Value, DfsError> {
+    let mut task = suggestions_match_task(pattern.seed(), market, limit, false)?;
+    task["filters"] = json!(["keyword", "ilike", pattern.like()]);
+    Ok(task)
+}
+
 /// Estimated cost of measuring `keywords` keywords.
 pub fn overview_estimate(keywords: usize) -> f64 {
     prices::labs(u32::try_from(keywords).unwrap_or(u32::MAX))

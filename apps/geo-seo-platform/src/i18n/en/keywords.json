@@ -1,7 +1,7 @@
 {
   "seedLabel": "Keyword",
   "seedPlaceholder": "Type a keyword; for several, one per line (up to 700)",
-  "seedHint": "Enter: look up · Shift+Enter: new line",
+  "seedHint": "Enter: look up · Shift+Enter: new line · * stands for any words (best * for dogs)",
   "analyze": "Look up",
   "startTitle": "Start with a keyword",
   "startText": "See a keyword's volume, difficulty and intent; explore ideas, questions and the result page, and add the ones you like to lists.",
@@ -115,5 +115,12 @@
   "withoutPage": "{n} keywords without a result page: {keywords}",
   "rankingPages": "Ranking pages:",
   "colTrendYear": "Yearly trend (%)",
-  "createBrief": "Create content brief"
+  "createBrief": "Create content brief",
+  "importList": "Import",
+  "importTitle": "Import keywords",
+  "importHint": "One keyword a line, or a CSV or TXT file whose first column is the keyword. A title line is skipped; keywords already in the list keep their numbers.",
+  "importFile": "Choose a file",
+  "importAdd": "Add to the list",
+  "importedToast": "{added} keywords added, {already} already in the list",
+  "importPlaceholder": "running shoes\ntrail running shoes\n…"
 }

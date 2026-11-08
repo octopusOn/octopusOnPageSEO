@@ -676,3 +676,26 @@ fn reads_the_units_left() {
         )
     );
 }
+
+#[test]
+fn keyword_patterns_become_prefix_suffix_and_substring_conditions() {
+    use octopuson_dataforseo::keywords::Pattern;
+    let pattern = Pattern::parse("best * dog * shoes").unwrap().unwrap();
+    let task = keywords::pattern_task(&pattern, &market(), 200).unwrap();
+    assert_eq!(task["keywords"], json!("shoes"));
+    assert_eq!(task["match_mode"], json!("phrase"));
+    assert_eq!(
+        task["where"],
+        json!({ "and": [
+            { "field": "keyword", "is": ["prefix", "best"] },
+            { "field": "keyword", "is": ["substring", "dog"] },
+            { "field": "keyword", "is": ["suffix", "shoes"] }
+        ] })
+    );
+    let open = Pattern::parse("* running shoes").unwrap().unwrap();
+    let task = keywords::pattern_task(&open, &market(), 100).unwrap();
+    assert_eq!(
+        task["where"],
+        json!({ "field": "keyword", "is": ["suffix", "running shoes"] })
+    );
+}

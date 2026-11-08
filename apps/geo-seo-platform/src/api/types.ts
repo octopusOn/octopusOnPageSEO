@@ -413,6 +413,43 @@ export interface KeywordListRow {
   created_at: string;
 }
 
+/** The project's IndexNow key and where its site serves it. */
+export interface IndexNowSetup {
+  domain: string;
+  key: string | null;
+  /** A new key to save when there is none. */
+  suggested_key: string;
+  key_url: string | null;
+}
+
+/** What the site serves at its key's address. */
+export interface IndexNowKeyCheck {
+  host: string;
+  key_url: string;
+  file: { state: "found" } | { state: "wrong" } | { state: "missing"; status: number | null };
+}
+
+/** What sending addresses to IndexNow did. */
+export interface IndexNowSent {
+  sent: number;
+  requests: number;
+  /** An engine is still checking the key (202). */
+  pending: boolean;
+  hosts: string[];
+  /** Another site, or not an http(s) address. */
+  refused: string[];
+}
+
+/** What importing keywords into a list did. */
+export interface ImportedKeywords {
+  added: number;
+  /** Already in the list, kept with their numbers. */
+  already: number;
+  /** Too long, or past the lines one import reads. */
+  skipped: number;
+  total: number;
+}
+
 export interface ListKeyword {
   keyword: string;
   data: Partial<KeywordData> & { keyword: string };
@@ -1558,6 +1595,33 @@ export interface GscReport {
   audit: { audit_id: number; finished_at: string | null; problem_pages: number } | null;
   /** Tracked keywords with Search Console numbers, tracked keywords in all. */
   tracked: [number, number];
+  /** Google Discover, when the property shows in it (older reports leave it out). */
+  discover?: GscFeed | null;
+  /** Google News (news.google.com and its apps), when the property shows in it. */
+  news?: GscFeed | null;
+}
+
+/** A day of Google Discover or Google News: they have no queries or positions. */
+export interface GscFeedDay {
+  date: string;
+  period: "now" | "before";
+  clicks: number;
+  impressions: number;
+}
+
+export interface GscFeedPage {
+  page: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  clicks_change: number | null;
+}
+
+export interface GscFeed {
+  now: SearchTotals;
+  before: SearchTotals;
+  daily: GscFeedDay[];
+  pages: GscFeedPage[];
 }
 
 // Reports (`report*` commands).

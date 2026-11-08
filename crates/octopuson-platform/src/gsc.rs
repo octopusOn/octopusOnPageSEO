@@ -167,6 +167,14 @@ pub enum SearchKind {
     Country,
     /// Devices.
     Device,
+    /// Google Discover, days of both periods.
+    DiscoverDate,
+    /// Google Discover, pages.
+    DiscoverPage,
+    /// Google News, days of both periods.
+    NewsDate,
+    /// Google News, pages.
+    NewsPage,
 }
 
 impl SearchKind {
@@ -177,6 +185,10 @@ impl SearchKind {
             Self::Page => "page",
             Self::Country => "country",
             Self::Device => "device",
+            Self::DiscoverDate => "discover_date",
+            Self::DiscoverPage => "discover_page",
+            Self::NewsDate => "news_date",
+            Self::NewsPage => "news_page",
         }
     }
 }
@@ -542,7 +554,10 @@ impl PlatformStore {
         period: Period,
         limit: u32,
     ) -> Result<Vec<SearchRow>, PlatformStoreError> {
-        let order = if kind == SearchKind::Date {
+        let order = if matches!(
+            kind,
+            SearchKind::Date | SearchKind::DiscoverDate | SearchKind::NewsDate
+        ) {
             "key"
         } else {
             "clicks DESC, impressions DESC, key"

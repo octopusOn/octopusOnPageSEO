@@ -113,6 +113,30 @@ impl Dimension {
     }
 }
 
+/// Which Google results a question reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SearchType {
+    /// Google Search's "All" tab (not Discover or Google News).
+    #[default]
+    Web,
+    /// Google Discover. It has no queries or positions.
+    Discover,
+    /// news.google.com and the Google News apps. They have no queries or positions.
+    GoogleNews,
+}
+
+impl SearchType {
+    /// The API's name.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Web => "web",
+            Self::Discover => "discover",
+            Self::GoogleNews => "googleNews",
+        }
+    }
+}
+
 /// A search analytics question.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Search<'a> {
@@ -126,6 +150,8 @@ pub struct Search<'a> {
     pub dimensions: &'a [Dimension],
     /// Rows at most (up to [`ROWS`] a request).
     pub max_rows: u32,
+    /// Which results: web search, Discover or Google News.
+    pub search_type: SearchType,
 }
 
 /// One row: its keys in the order of the dimensions, and its numbers.
@@ -167,8 +193,8 @@ fn rows_of(value: &Value) -> Vec<Row> {
         .collect()
 }
 
-/// Search analytics of web search, final data, by the clicks Google sorts them by; asks page
-/// after page until `max_rows` or the last row.
+/// Search analytics of web search, Discover or Google News, final data, by the clicks Google
+/// sorts them by; asks page after page until `max_rows` or the last row.
 ///
 /// # Errors
 /// [`GoogleError`] when Search Console refuses or cannot be reached.
@@ -193,7 +219,7 @@ pub fn search(
             "startDate": search.start,
             "endDate": search.end,
             "dimensions": dimensions,
-            "type": "web",
+            "type": search.search_type.as_str(),
             "dataState": "final",
             "rowLimit": wanted,
             "startRow": rows.len(),

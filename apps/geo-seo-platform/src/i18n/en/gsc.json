@@ -142,5 +142,9 @@
   "exportAllHint": "Every row the last sync read",
   "exportAll_queries": "All queries (CSV)",
   "exportAll_pages": "All pages (CSV)",
-  "exportAll_query_pages": "Query–page pairs (CSV)"
+  "exportAll_query_pages": "Query–page pairs (CSV)",
+  "feed_discover": "Google Discover",
+  "feedHint_discover": "Clicks and impressions from Discover, the feed on phones and in the Google app. Discover has no queries or positions.",
+  "feed_news": "Google News",
+  "feedHint_news": "Clicks and impressions on news.google.com and the Google News app (not the News tab in search). Google News has no queries or positions."
 }

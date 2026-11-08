@@ -2,7 +2,7 @@
 //! keywords, questions and a keyword's organic results, read into the platform's report types.
 
 use octopuson_dataforseo::Market;
-use octopuson_dataforseo::keywords::{KeywordData, KeywordList};
+use octopuson_dataforseo::keywords::{KeywordData, KeywordList, Pattern};
 use octopuson_dataforseo::serp::{SerpItem, SerpPage};
 use serde_json::{Value, json};
 
@@ -137,6 +137,40 @@ pub fn matching_task(
         let phrase = task["phrase"].as_str().unwrap_or_default().to_owned();
         task["display_filter"] = json!(format!("+|Ph|Co|{phrase}"));
     }
+    Ok(task)
+}
+
+/// The task of keywords matching `pattern` (`best * for dogs`): broad matches of its longest run
+/// of words, kept when they begin and end with its first and last words (unless a star stands
+/// there) and hold the others, most searched first.
+///
+/// # Errors
+/// [`SemrushError::Config`] for words Semrush filters cannot hold (`|`) or a country without a
+/// database.
+pub fn pattern_task(pattern: &Pattern, market: &Market, limit: u32) -> Result<Value, SemrushError> {
+    if pattern.parts.iter().any(|part| part.contains('|')) {
+        return Err(SemrushError::Config(
+            "keywords: a pattern cannot hold `|`".to_owned(),
+        ));
+    }
+    let mut task = seed_task(&BROAD, pattern.seed(), market, limit)?;
+    let last = pattern.parts.len().saturating_sub(1);
+    let filters: Vec<String> = pattern
+        .parts
+        .iter()
+        .enumerate()
+        .map(|(index, part)| {
+            let operation = if index == 0 && !pattern.open_start {
+                "Bw"
+            } else if index == last && !pattern.open_end {
+                "Ew"
+            } else {
+                "Co"
+            };
+            format!("+|Ph|{operation}|{part}")
+        })
+        .collect();
+    task["display_filter"] = json!(filters.join("|"));
     Ok(task)
 }
 

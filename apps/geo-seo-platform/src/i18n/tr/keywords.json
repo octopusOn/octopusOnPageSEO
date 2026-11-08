@@ -1,7 +1,7 @@
 {
   "seedLabel": "Anahtar kelime",
   "seedPlaceholder": "Bir anahtar kelime yazın; çok kelime için her satıra bir tane (en fazla 700)",
-  "seedHint": "Enter: incele · Shift+Enter: yeni satır",
+  "seedHint": "Enter: incele · Shift+Enter: yeni satır · * herhangi kelimelerin yerini tutar (en iyi * mama)",
   "analyze": "İncele",
   "startTitle": "Bir anahtar kelimeyle başlayın",
   "startText": "Kelimenin hacmini, zorluğunu ve niyetini görün; fikirleri, soruları ve sonuç sayfasını inceleyin, beğendiklerinizi listelere ekleyin.",
@@ -115,5 +115,12 @@
   "withoutPage": "Sonuç sayfası olmayan {n} kelime: {keywords}",
   "rankingPages": "Sıralanan sayfalar:",
   "colTrendYear": "Yıllık eğilim (%)",
-  "createBrief": "İçerik brief'i oluştur"
+  "createBrief": "İçerik brief'i oluştur",
+  "importList": "İçe aktar",
+  "importTitle": "Anahtar kelimeleri içe aktar",
+  "importHint": "Her satıra bir kelime yazın ya da ilk sütunu anahtar kelime olan bir CSV veya TXT dosyası seçin. Başlık satırı atlanır; listede zaten olan kelimelerin sayıları korunur.",
+  "importFile": "Dosya seç",
+  "importAdd": "Listeye ekle",
+  "importedToast": "{added} kelime eklendi, {already} kelime zaten listedeydi",
+  "importPlaceholder": "koşu ayakkabısı\npatika koşu ayakkabısı\n…"
 }

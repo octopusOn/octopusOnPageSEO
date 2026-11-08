@@ -138,7 +138,8 @@ The desktop window and the web call the same commands with the same JSON. A fail
 | Snapshots | `snapshot_setup`, `save_snapshot_settings`, `snapshot_estimate`, `start_snapshot`, `list_snapshots`, `get_snapshot`, `delete_snapshot`, `compare_snapshots`, `snapshot_xlsx`, `snapshot_progress` |
 | Reports | `reports_setup`, `save_report_branding`, `save_report`, `delete_report`, `report_html`, `report_preview`, `report_pdf`, `report_xlsx`, `share_report` (web), `unshare_report`, `report_deliveries`, `send_report` (web) |
 | AI visibility | `ai_setup`, `save_ai_settings`, `add_ai_prompts`, `remove_ai_prompts`, `suggest_ai_prompts`, `ai_estimate`, `start_ai_run`, `ai_runs`, `ai_report`, `ai_answer`, `ai_mentions_estimate`, `get_ai_mentions`, `fetch_ai_mentions` |
-| Keyword lists | `keyword_lists`, `create_keyword_list`, `rename_keyword_list`, `delete_keyword_list`, `list_keywords`, `add_to_keyword_list`, `remove_from_keyword_list`, `cluster_keyword_list` |
+| Keyword lists | `keyword_lists`, `create_keyword_list`, `rename_keyword_list`, `delete_keyword_list`, `list_keywords`, `add_to_keyword_list`, `import_keyword_list`, `remove_from_keyword_list`, `cluster_keyword_list` |
+| IndexNow | `indexnow_setup`, `save_indexnow_key`, `check_indexnow_key`, `submit_indexnow` |
 | Sync (desktop) | `sync_status`, `set_sync`, `sync_now`, `sync_choose` |
 
 A new module adds its commands in its own file, `crates/octopuson-platform-app/src/modules/<module>.rs`, and its page in `apps/geo-seo-platform/src/modules/<module>/`; its translations go in `src/i18n/<language>/<module>.json`.
@@ -172,7 +173,7 @@ The keyword commands take `{ project_id, report, keywords?, seed?, limit?, depth
 | `overview` (default) | Labs `keyword_overview` | Volume, 12 months, trend, KD, CPC, competition, intents, SERP elements, the top ten's average backlinks (up to 700 `keywords`). |
 | `ideas` | Labs `keyword_ideas` | Keywords on the topics of the seeds (`keywords`, up to 200). |
 | `related` | Labs `related_keywords` | Google's related searches of `seed`, `depth` 1–4 (2 by default). |
-| `suggestions` | Labs `keyword_suggestions` | Searches containing `seed`; the interface also picks the questions from them. |
+| `suggestions` | Labs `keyword_suggestions` | Searches containing `seed`; the interface also picks the questions from them. A `seed` with `*` is a pattern (`best * for dogs`): the suggestions of its longest run of words, filtered by `keyword ilike "best % for dogs"` (Ahrefs: prefix, suffix and substring conditions; Semrush: `Bw`, `Ew` and `Co` filters). Other reports refuse a pattern. |
 | `serp` | SERP `google/organic/live/advanced` | The live top ten and the page's elements (`mobile` for the phone page). |
 | `wordstat` | Yandex Wordstat `topRequests` | Yandex's most frequent searches with `seed`, and similar searches. Uses the `yandex-cloud` keys (`api_key`, `folder_id`) or the `wordstat` credit connector. |
 
@@ -195,6 +196,7 @@ Free, never paid:
 - **Topics.** `cluster_keyword_list` groups a list's keywords by wording, with the project's language stems (`octopuson-keywords`). Each topic is the keywords one page can target.
 
 **Keyword lists.** Lists belong to a project and hold up to 10,000 keywords, each with its numbers when it was added. Deleting a project deletes its lists.
+- **Import.** `import_keyword_list { list_id, text }` adds keywords pasted or read from a CSV/TXT file: one a line, the first cell of a CSV or TSV line (a quoted cell is read whole), lowercase with single spaces. A title line (`keyword`, `anahtar kelime` …) is skipped and repeats are dropped. Keywords already in the list keep their numbers; imported ones have none until the explorer measures them. It reads up to 10,000 lines and answers `added`, `already`, `skipped` and `total`.
 
 ## Backlink reports
 
@@ -296,6 +298,7 @@ A project reads its own Google data: one Search Console property and, optionally
 - **Properties.** `google_properties { project_id }` lists the Search Console properties the user can read (not unverified ones), the GA4 properties of their accounts (when Analytics was granted), and the property that covers the project's domain (its `sc-domain:` property first, then an https prefix).
 - **Syncs.** A sync is a job (`search-console`) over the chosen period (7, 28, 90 or 180 days, ending three days ago: Google's final data) and as many days before it (`octopuson-google`):
   - Search Console, web search, final data: clicks, impressions and positions by day (both periods), by query and by page (both periods, 5,000 rows each), by device and country, and by query on page (25,000 rows);
+  - Google Discover (`type: discover`) and Google News (`type: googleNews`): clicks and impressions by day and by page (both periods, 1,000 pages each). They have no queries or positions. A property that does not show in them answers no rows; a refusal leaves them out and keeps the web numbers;
   - Analytics, when a property is chosen: organic search (`sessionDefaultChannelGroup` = Organic Search) sessions, engaged sessions, key events and revenue by day and by landing page (both periods). Sampled or thresholded numbers are marked. When Analytics fails the sync is `partial` and keeps the Search Console numbers.
 
   A sync replaces the project's numbers (`gsc_rows`, `gsc_query_pages`, `ga4_rows`, migration 6); Google keeps the history.
@@ -313,6 +316,15 @@ A project reads its own Google data: one Search Console property and, optionally
   - Periods of 7, 14, 28, 90, 180 or 240 days, compared with the period before or (up to 90 days) the same weekdays a year before (`compare`).
   - A brand split: the project's brands and its domain name, folded, mark brand queries.
   - Lists of 5,000 rows, and `gsc_export` for every row of queries, pages and query-page pairs.
+
+## IndexNow
+
+IndexNow tells Bing, Yandex, Seznam, Naver and the other engines taking part which pages of the project's site were added, changed or removed, so they crawl them soon (`crates/octopuson-indexnow`, `modules/indexnow.rs`). It is free; Google does not take part.
+
+- **The key.** `indexnow_setup { project_id }` gives the saved key (kept in the settings by the project's domain, `indexnow_keys`) or a new random one (32 hexadecimal characters) to save with `save_indexnow_key { project_id, key }` (`null` forgets it). A key is 8–128 letters, digits or dashes.
+- **The key file.** The site serves the key at its root (`https://{host}/{key}.txt`, the key as its content); the page offers the file to download. `check_indexnow_key { project_id, host? }` reads it (on the web only from public addresses) and answers `found`, `wrong` or `missing` with its status.
+- **Sending.** `submit_indexnow { project_id, urls }` (up to 50,000) keeps addresses of the domain and its subdomains, groups them by host and posts each group to `https://api.indexnow.org/indexnow` with `keyLocation` on that host, 10,000 a request. It answers `sent`, `requests`, `pending` (202: the key is still being checked), `hosts` and the `refused` addresses. 403 (key file not found), 422 (an address of another host) and 400 are `invalid`; 429 is `rate_limited`.
+- **Where.** The Site Audit page's IndexNow tab, and the MCP action `submit_indexnow`.
 
 ## Opportunities and the project dashboard
 

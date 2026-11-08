@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Layers, ListPlus, Network, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { Layers, ListPlus, Network, Pencil, Sparkles, Trash2, Upload } from "lucide-react";
 import { Button, DataTable, Empty, Loading, type Column } from "@octopusseo/ui";
 import { api } from "../../api/client";
 import type { ListKeyword, ProjectRow, Topic } from "../../api/types";
@@ -46,10 +46,12 @@ function Topics({ topics, onAnalyze }: { topics: Topic[]; onAnalyze: (keyword: s
 export function ListsTab({ project, onAnalyze }: { project: ProjectRow; onAnalyze: (keyword: string) => void }) {
   const { t, locale } = useI18n();
   const gloss = useGlossary();
-  const { fail } = useShell();
+  const { fail, notify } = useShell();
   const queryClient = useQueryClient();
   const lists = useQuery({ queryKey: ["keyword-lists", project.id], queryFn: () => api.keywordLists(project.id) });
   const [listId, setListId] = useState<number | null>(null);
+  // Keywords pasted or read from a file, to add to the list.
+  const [importText, setImportText] = useState<string | null>(null);
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [serpOpen, setSerpOpen] = useState(false);
   useEffect(() => {
@@ -58,6 +60,7 @@ export function ListsTab({ project, onAnalyze }: { project: ProjectRow; onAnalyz
   useEffect(() => {
     setTopics(null);
     setSerpOpen(false);
+    setImportText(null);
   }, [listId]);
   const keywords = useQuery({ queryKey: ["list-keywords", listId], queryFn: () => api.listKeywords(listId ?? 0), enabled: listId !== null });
   const refresh = () => {
@@ -77,6 +80,19 @@ export function ListsTab({ project, onAnalyze }: { project: ProjectRow; onAnalyz
   const remove = useMutation({ mutationFn: (id: number) => api.deleteKeywordList(id), onSuccess: refresh, onError: failed });
   const removeKeyword = useMutation({ mutationFn: (keyword: string) => api.removeFromKeywordList(listId ?? 0, [keyword]), onSuccess: refresh, onError: failed });
   const cluster = useMutation({ mutationFn: () => api.clusterKeywordList(listId ?? 0), onSuccess: setTopics, onError: failed });
+  const importKeywords = useMutation({
+    mutationFn: (text: string) => api.importKeywordList(listId ?? 0, text),
+    onSuccess: (imported) => {
+      notify(t("keywords.importedToast", { added: formatNumber(imported.added, locale), already: formatNumber(imported.already, locale) }));
+      setImportText(null);
+      refresh();
+    },
+    onError: failed,
+  });
+  const readFile = (file: File | undefined) => {
+    if (!file) return;
+    void file.text().then((text) => setImportText(text), failed);
+  };
   const current = lists.data?.find((list) => list.id === listId) ?? null;
   const number = (entry: ListKeyword, field: "volume" | "cpc" | "difficulty") => {
     const value = entry.data[field];
@@ -174,6 +190,10 @@ export function ListsTab({ project, onAnalyze }: { project: ProjectRow; onAnalyz
               <Trash2 size={14} />
               {t("common.delete")}
             </Button>
+            <Button small className="ghost" aria-pressed={importText !== null} onClick={() => setImportText(importText === null ? "" : null)}>
+              <Upload size={14} />
+              {t("keywords.importList")}
+            </Button>
             <span className="spacer" />
             <Button small disabled={current.keywords === 0} busy={cluster.isPending} onClick={() => cluster.mutate()}>
               <Layers size={14} />
@@ -207,6 +227,38 @@ export function ListsTab({ project, onAnalyze }: { project: ProjectRow; onAnalyz
             <p>{t("keywords.listsEmptyText")}</p>
           </Empty>
         </div>
+      )}
+      {importText !== null && current && (
+        <section className="oc-panel report import-panel">
+          <header className="report-head">
+            <div className="report-title">
+              <h3 className="oc-panel-title">{t("keywords.importTitle")}</h3>
+              <span className="faint">{t("keywords.importHint")}</span>
+            </div>
+          </header>
+          <textarea
+            className="oc-input"
+            rows={8}
+            value={importText}
+            onChange={(event) => setImportText(event.target.value)}
+            placeholder={t("keywords.importPlaceholder")}
+            aria-label={t("keywords.importTitle")}
+            spellCheck={false}
+          />
+          <div className="key-actions">
+            <label className="oc-btn small">
+              <Upload size={14} aria-hidden="true" />
+              {t("keywords.importFile")}
+              <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden onChange={(event) => readFile(event.target.files?.[0])} />
+            </label>
+            <Button primary small busy={importKeywords.isPending} disabled={!importText.trim()} onClick={() => importKeywords.mutate(importText)}>
+              {t("keywords.importAdd")}
+            </Button>
+            <Button small className="ghost" onClick={() => setImportText(null)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </section>
       )}
       {serpOpen && current && <SerpGroups project={project} list={current} />}
       {topics && (

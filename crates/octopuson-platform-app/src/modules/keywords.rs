@@ -144,6 +144,11 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
     } else {
         ask.keywords.clone()
     };
+    if ask.report != Report::Suggestions && words.iter().any(|word| word.contains('*')) {
+        return Err(AppError::Invalid(
+            "keywords: patterns with `*` work in keyword suggestions".to_owned(),
+        ));
+    }
     if ask.provider != DataSource::Dataforseo {
         let seed = match ask.report {
             Report::Overview | Report::Ideas => words.first().cloned().unwrap_or_default(),
@@ -213,7 +218,11 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
         }
         Report::Suggestions => {
             let seed = seed_of(ask)?;
-            let task = labs::suggestions_match_task(&seed, &market, rows, ask.exact)?;
+            // A seed with `*` is a pattern (`best * for dogs`).
+            let task = match labs::Pattern::parse(&seed)? {
+                Some(pattern) => labs::pattern_task(&pattern, &market, rows)?,
+                None => labs::suggestions_match_task(&seed, &market, rows, ask.exact)?,
+            };
             (
                 seed,
                 dataforseo(
@@ -264,6 +273,7 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
 }
 
 /// The question of a report to Ahrefs or Semrush.
+#[allow(clippy::too_many_lines)] // one arm per report and source
 fn unit_question(
     ask: &Ask,
     words: &[String],
@@ -327,10 +337,14 @@ fn unit_question(
             ahrefs::MATCHING_TERMS,
             ahrefs::matching_task(&seed()?, market, ahrefs::Matching::Terms, rows)?,
         ),
-        (DataSource::Ahrefs, Report::Suggestions) => ahrefs_list(
-            ahrefs::MATCHING_TERMS,
-            ahrefs::matching_task(&seed()?, market, suggestions, rows)?,
-        ),
+        (DataSource::Ahrefs, Report::Suggestions) => {
+            let seed = seed()?;
+            let task = match labs::Pattern::parse(&seed)? {
+                Some(pattern) => ahrefs::pattern_task(&pattern, market, rows)?,
+                None => ahrefs::matching_task(&seed, market, suggestions, rows)?,
+            };
+            ahrefs_list(ahrefs::MATCHING_TERMS, task)
+        }
         (DataSource::Ahrefs, Report::Related) => ahrefs_list(
             ahrefs::RELATED_TERMS,
             ahrefs::related_task(&seed()?, market, rows)?,
@@ -352,10 +366,19 @@ fn unit_question(
             semrush::BROAD,
             semrush::matching_task(&seed()?, market, semrush::Matching::Terms, rows)?,
         ),
-        (DataSource::Semrush, Report::Suggestions) => semrush_list(
-            semrush::matching_report(semrush_suggestions),
-            semrush::matching_task(&seed()?, market, semrush_suggestions, rows)?,
-        ),
+        (DataSource::Semrush, Report::Suggestions) => {
+            let seed = seed()?;
+            match labs::Pattern::parse(&seed)? {
+                Some(pattern) => semrush_list(
+                    semrush::BROAD,
+                    semrush::pattern_task(&pattern, market, rows)?,
+                ),
+                None => semrush_list(
+                    semrush::matching_report(semrush_suggestions),
+                    semrush::matching_task(&seed, market, semrush_suggestions, rows)?,
+                ),
+            }
+        }
         (DataSource::Semrush, Report::Related) => semrush_list(
             semrush::RELATED,
             semrush::related_task(&seed()?, market, rows)?,
@@ -606,6 +629,114 @@ fn add_to_keyword_list(context: &Context<'_>, ask: AddKeywords) -> Result<u64, A
         .add_to_keyword_list(ask.list_id, &entries, &now())?)
 }
 
+/// Most lines one import reads.
+const MAX_IMPORT_LINES: usize = 10_000;
+
+/// Titles a pasted or uploaded list's first line may have, skipped (folded).
+const IMPORT_HEADERS: &[&str] = &[
+    "keyword",
+    "keywords",
+    "query",
+    "queries",
+    "search term",
+    "search terms",
+    "phrase",
+    "anahtar kelime",
+    "anahtar kelimeler",
+    "kelime",
+    "sorgu",
+    "suchbegriff",
+    "keyword-phrase",
+    "palabra clave",
+    "palabras clave",
+];
+
+#[derive(Debug, Deserialize)]
+struct ImportKeywords {
+    list_id: i64,
+    /// One keyword a line, or a CSV/TSV whose first cell is the keyword.
+    text: String,
+}
+
+/// What an import did.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+struct Imported {
+    /// Keywords added.
+    added: u64,
+    /// Keywords already in the list, kept with their numbers.
+    already: u64,
+    /// Lines left out: longer than a keyword can be, or past the lines one import reads.
+    skipped: u64,
+    /// Keywords the list holds now.
+    total: u64,
+}
+
+/// The keyword of one imported line: its first cell (cells split by commas, semicolons or
+/// tabs; a quoted first cell is read whole), lowercase with single spaces.
+fn imported_keyword(line: &str) -> Option<String> {
+    let line = line.trim().trim_start_matches('\u{feff}').trim();
+    let cell = match line.strip_prefix('"') {
+        Some(rest) => rest.split('"').next().unwrap_or_default(),
+        None => line.split([',', ';', '\t']).next().unwrap_or_default(),
+    };
+    let keyword = cell
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase();
+    (!keyword.is_empty()).then_some(keyword)
+}
+
+/// Adds keywords pasted or read from a file to a list, without numbers (the explorer measures
+/// them); keywords already in the list keep theirs. A title line is skipped.
+fn import_keyword_list(context: &Context<'_>, ask: ImportKeywords) -> Result<Imported, AppError> {
+    let store = context.workspace.store()?;
+    let known: std::collections::HashSet<String> = store
+        .list_keywords(ask.list_id)?
+        .into_iter()
+        .map(|entry| entry.keyword)
+        .collect();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut entries: Vec<(String, Value)> = Vec::new();
+    let (mut already, mut skipped) = (0_u64, 0_u64);
+    let mut lines = ask.text.lines().filter_map(imported_keyword).peekable();
+    if lines
+        .peek()
+        .is_some_and(|first| IMPORT_HEADERS.contains(&first.as_str()))
+    {
+        lines.next();
+    }
+    for (index, keyword) in lines.enumerate() {
+        if index >= MAX_IMPORT_LINES || keyword.chars().count() > labs::MAX_KEYWORD {
+            skipped += 1;
+            continue;
+        }
+        if known.contains(&keyword) {
+            already += 1;
+            continue;
+        }
+        if seen.insert(keyword.clone()) {
+            entries.push((keyword.clone(), json!({ "keyword": keyword })));
+        }
+    }
+    if entries.is_empty() && already == 0 {
+        return Err(AppError::Invalid(
+            "keywords: nothing to import (one keyword a line)".to_owned(),
+        ));
+    }
+    let total = if entries.is_empty() {
+        store.keyword_list(ask.list_id)?.keywords
+    } else {
+        store.add_to_keyword_list(ask.list_id, &entries, &now())?
+    };
+    Ok(Imported {
+        added: entries.len() as u64,
+        already,
+        skipped,
+        total,
+    })
+}
+
 #[derive(Debug, Deserialize)]
 struct RemoveKeywords {
     list_id: i64,
@@ -704,5 +835,6 @@ pub fn register(router: &mut Router) {
     router.add("list_keywords", list_keywords);
     router.add("add_to_keyword_list", add_to_keyword_list);
     router.add("remove_from_keyword_list", remove_from_keyword_list);
+    router.add("import_keyword_list", import_keyword_list);
     router.add("cluster_keyword_list", cluster_keyword_list);
 }

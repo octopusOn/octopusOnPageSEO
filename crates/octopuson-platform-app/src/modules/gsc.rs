@@ -15,7 +15,7 @@ use octopuson_core::table::{Cell, TableBuffer};
 use octopuson_core::{Date, Timestamp};
 use octopuson_google::GoogleError;
 use octopuson_google::analytics::{self, Breakdown, Organic};
-use octopuson_google::search_console::{self, Dimension, Search};
+use octopuson_google::search_console::{self, Dimension, Search, SearchType};
 use octopuson_platform::{
     GscData, GscSettings, GscSyncEnd, GscSyncRow, Period, ProjectRow, QueryPage, SearchKind,
     SearchRow, TrafficKind, TrafficRow, unix_now,
@@ -43,6 +43,9 @@ const TOP_ROWS: u32 = 10_000;
 
 /// Queries on pages read.
 const QUERY_PAGES: u32 = 25_000;
+
+/// Discover and Google News pages read per period.
+const FEED_PAGES: u32 = 1_000;
 
 /// Countries read.
 const COUNTRIES: u32 = 250;
@@ -358,12 +361,13 @@ fn start_gsc_sync(context: &Context<'_>, ask: ProjectAsk) -> Result<String, AppE
     start(context.workspace, context.jobs, &project, false)
 }
 
-/// The search rows of one question, split by one dimension.
+/// The search rows of one question of web search, Discover or Google News, split by one
+/// dimension.
 fn search_rows(
     workspace: &Workspace,
     property: &str,
     (start, end): (&str, &str),
-    dimension: Dimension,
+    (dimension, search_type): (Dimension, SearchType),
     max_rows: u32,
 ) -> Result<Vec<SearchRow>, GoogleError> {
     let rows = with_token(workspace, |transport, token| {
@@ -376,6 +380,7 @@ fn search_rows(
                 end,
                 dimensions: &[dimension],
                 max_rows,
+                search_type,
             },
         )
     })?;
@@ -418,6 +423,7 @@ const fn kind_of(dimension: Dimension) -> SearchKind {
 }
 
 /// Reads Search Console into `data`, step by step.
+#[allow(clippy::too_many_lines)] // web search, then Discover and Google News, step by step
 fn read_search(
     workspace: &Workspace,
     property: &str,
@@ -445,8 +451,60 @@ fn read_search(
         if !step(dimension.as_str()) {
             return Ok(());
         }
-        let rows = search_rows(workspace, property, range, dimension, max_rows)?;
+        let rows = search_rows(
+            workspace,
+            property,
+            range,
+            (dimension, SearchType::Web),
+            max_rows,
+        )?;
         put(kind_of(dimension), period, rows);
+    }
+    // Discover and Google News have no queries: their days and pages. A property without them
+    // answers no rows; a refusal leaves them out and keeps the web numbers.
+    let feeds = [
+        (
+            SearchType::Discover,
+            SearchKind::DiscoverDate,
+            SearchKind::DiscoverPage,
+        ),
+        (
+            SearchType::GoogleNews,
+            SearchKind::NewsDate,
+            SearchKind::NewsPage,
+        ),
+    ];
+    for (search_type, date_kind, page_kind) in feeds {
+        if !step(search_type.as_str()) {
+            return Ok(());
+        }
+        let questions = [
+            (Dimension::Date, date_kind, Period::Days, now, 400),
+            (Dimension::Date, date_kind, Period::Days, before, 400),
+            (Dimension::Page, page_kind, Period::Now, now, FEED_PAGES),
+            (
+                Dimension::Page,
+                page_kind,
+                Period::Before,
+                before,
+                FEED_PAGES,
+            ),
+        ];
+        for (dimension, kind, period, range, max_rows) in questions {
+            match search_rows(
+                workspace,
+                property,
+                range,
+                (dimension, search_type),
+                max_rows,
+            ) {
+                Ok(rows) => put(kind, period, rows),
+                Err(error) => {
+                    tracing::warn!(feed = search_type.as_str(), %error, "not read");
+                    break;
+                }
+            }
+        }
     }
     if !step("query-pages") {
         return Ok(());
@@ -461,6 +519,7 @@ fn read_search(
                 end: now.1,
                 dimensions: &[Dimension::Query, Dimension::Page],
                 max_rows: QUERY_PAGES,
+                search_type: SearchType::Web,
             },
         )
     })?;
@@ -826,6 +885,80 @@ struct BrandSplit {
     other_before: Totals,
 }
 
+/// A day of Discover or Google News: clicks and impressions (they have no positions).
+#[derive(Debug, Serialize)]
+struct FeedDay {
+    date: String,
+    /// `now` or `before`.
+    period: &'static str,
+    clicks: f64,
+    impressions: f64,
+}
+
+/// A page shown in Discover or Google News.
+#[derive(Debug, Serialize)]
+struct FeedPage {
+    page: String,
+    clicks: f64,
+    impressions: f64,
+    ctr: f64,
+    /// Clicks gained or lost against the days before; `None` when it was not shown then.
+    clicks_change: Option<f64>,
+}
+
+/// Google Discover or Google News over both periods.
+#[derive(Debug, Serialize)]
+struct Feed {
+    now: Totals,
+    before: Totals,
+    daily: Vec<FeedDay>,
+    pages: Vec<FeedPage>,
+}
+
+/// A feed's report from its rows; `None` when the property shows nothing in it.
+fn feed(
+    day_rows: &[SearchRow],
+    pages_now: Vec<SearchRow>,
+    pages_before: Vec<SearchRow>,
+    start: &str,
+) -> Option<Feed> {
+    if day_rows.is_empty() && pages_now.is_empty() {
+        return None;
+    }
+    let in_now = |date: &str| date >= start;
+    let without_position = |totals: Totals| Totals {
+        position: None,
+        ..totals
+    };
+    let before: HashMap<String, f64> = pages_before
+        .into_iter()
+        .map(|row| (row.key, row.clicks))
+        .collect();
+    Some(Feed {
+        now: without_position(totals(day_rows.iter().filter(|row| in_now(&row.key)))),
+        before: without_position(totals(day_rows.iter().filter(|row| !in_now(&row.key)))),
+        daily: day_rows
+            .iter()
+            .map(|row| FeedDay {
+                date: row.key.clone(),
+                period: if in_now(&row.key) { "now" } else { "before" },
+                clicks: row.clicks,
+                impressions: row.impressions,
+            })
+            .collect(),
+        pages: pages_now
+            .into_iter()
+            .map(|row| FeedPage {
+                clicks_change: before.get(&row.key).map(|before| row.clicks - before),
+                ctr: ctr_of(row.clicks, row.impressions),
+                page: row.key,
+                clicks: row.clicks,
+                impressions: row.impressions,
+            })
+            .collect(),
+    })
+}
+
 #[derive(Debug, Serialize)]
 struct GscReport {
     /// The sync the numbers come from.
@@ -849,6 +982,10 @@ struct GscReport {
     audit: Option<AuditLink>,
     /// Tracked keywords Search Console has numbers for, and tracked keywords in all.
     tracked: (u32, u32),
+    /// Google Discover, when the property shows in it.
+    discover: Option<Feed>,
+    /// Google News (news.google.com and its apps), when the property shows in it.
+    news: Option<Feed>,
 }
 
 fn round(value: f64) -> f64 {
@@ -1063,6 +1200,18 @@ fn gsc_report(context: &Context<'_>, ask: ProjectAsk) -> Result<Option<GscReport
         .collect();
     let devices = store.gsc_rows(id, SearchKind::Device, Period::Now, 10)?;
     let countries = store.gsc_rows(id, SearchKind::Country, Period::Now, 20)?;
+    let discover = feed(
+        &store.gsc_rows(id, SearchKind::DiscoverDate, Period::Days, 1_000)?,
+        store.gsc_rows(id, SearchKind::DiscoverPage, Period::Now, REPORT_ROWS)?,
+        store.gsc_rows(id, SearchKind::DiscoverPage, Period::Before, 25_000)?,
+        &start,
+    );
+    let news = feed(
+        &store.gsc_rows(id, SearchKind::NewsDate, Period::Days, 1_000)?,
+        store.gsc_rows(id, SearchKind::NewsPage, Period::Now, REPORT_ROWS)?,
+        store.gsc_rows(id, SearchKind::NewsPage, Period::Before, 25_000)?,
+        &start,
+    );
     drop(store);
 
     let in_now = |date: &str| date >= start.as_str();
@@ -1232,6 +1381,8 @@ fn gsc_report(context: &Context<'_>, ask: ProjectAsk) -> Result<Option<GscReport
             tracked_seen,
             u32::try_from(tracked.len()).unwrap_or(u32::MAX),
         ),
+        discover,
+        news,
         sync,
     }))
 }

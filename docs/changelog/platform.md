@@ -9,6 +9,10 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 - **Ahrefs and Semrush as data sources:** with your own Ahrefs (Lite or higher) or Semrush (Business with API units) key, Site Explorer, Keyword Explorer, Backlinks and the keyword gap can show that provider's data. A source picker sits beside the market; reports a source does not give offer to switch back to DataForSEO.
 - **API units:** prices show the provider's units and their dollar value at your price of 1,000 units, which you set on the Sources page; the units left can be checked there for free.
 - **AI assistants (MCP):** the research tools take `provider: "ahrefs"`.
+- **IndexNow:** tell Bing, Yandex and the other IndexNow engines which pages changed, from the Site Audit page or the MCP action `submit_indexnow`. The page makes the key, offers its file and checks that your site serves it.
+- **Google Discover and Google News** in Search Console: clicks, impressions, CTR, a daily chart and pages for each, beside web search.
+- **Keyword patterns:** `best * for dogs` finds keyword suggestions with any words in place of the star, on DataForSEO, Ahrefs and Semrush.
+- **Importing keywords into a list:** paste them or choose a CSV/TXT file; keywords already in the list keep their numbers.
 
 ### Changed
 

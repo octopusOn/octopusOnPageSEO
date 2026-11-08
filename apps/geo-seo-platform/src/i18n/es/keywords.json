@@ -1,7 +1,7 @@
 {
   "seedLabel": "Palabra clave",
   "seedPlaceholder": "Escriba una palabra clave; para varias, una por línea (hasta 700)",
-  "seedHint": "Intro: consultar · Mayús+Intro: nueva línea",
+  "seedHint": "Intro: consultar · Mayús+Intro: nueva línea · * equivale a cualquier palabra (mejor * para perros)",
   "analyze": "Consultar",
   "startTitle": "Empiece con una palabra clave",
   "startText": "Vea el volumen, la dificultad y la intención de una palabra clave; explore ideas, preguntas y la página de resultados, y añada las que le gusten a listas.",
@@ -115,5 +115,12 @@
   "withoutPage": "{n} palabras sin página de resultados: {keywords}",
   "rankingPages": "Páginas posicionadas:",
   "colTrendYear": "Tendencia anual (%)",
-  "createBrief": "Crear brief de contenido"
+  "createBrief": "Crear brief de contenido",
+  "importList": "Importar",
+  "importTitle": "Importar palabras clave",
+  "importHint": "Una palabra clave por línea, o un archivo CSV o TXT cuya primera columna sea la palabra clave. Se omite una línea de títulos; las palabras que ya están en la lista conservan sus datos.",
+  "importFile": "Elegir un archivo",
+  "importAdd": "Añadir a la lista",
+  "importedToast": "{added} palabras clave añadidas, {already} ya estaban en la lista",
+  "importPlaceholder": "zapatillas de running\nzapatillas de trail\n…"
 }

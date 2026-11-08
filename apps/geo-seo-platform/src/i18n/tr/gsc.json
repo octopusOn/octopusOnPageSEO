@@ -142,5 +142,9 @@
   "exportAllHint": "Son eşitlemenin okuduğu tüm satırlar",
   "exportAll_queries": "Tüm sorgular (CSV)",
   "exportAll_pages": "Tüm sayfalar (CSV)",
-  "exportAll_query_pages": "Sorgu–sayfa çiftleri (CSV)"
+  "exportAll_query_pages": "Sorgu–sayfa çiftleri (CSV)",
+  "feed_discover": "Google Discover",
+  "feedHint_discover": "Telefonlarda ve Google uygulamasındaki Discover akışından gelen tıklama ve gösterimler. Discover'da sorgu ve sıra yoktur.",
+  "feed_news": "Google Haberler",
+  "feedHint_news": "news.google.com ve Google Haberler uygulamasındaki tıklama ve gösterimler (aramadaki Haberler sekmesi değil). Google Haberler'de sorgu ve sıra yoktur."
 }

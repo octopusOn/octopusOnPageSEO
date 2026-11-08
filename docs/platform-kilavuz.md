@@ -139,8 +139,10 @@ Tablolu sekmelerde **100 / 500 / 1000** satır seçilir; maliyet satır sayısı
   - Arama, niyet, en az hacim ve en fazla KD ile süzülür. Kelimeleri seçip bir listeye ekleyebilir, CSV indirebilirsiniz.
 - **Sonuç sayfası:** Google'ın şu anki ilk 10'u ve sayfadaki öğeler; masaüstü ya da mobil.
 - **Yandex Wordstat:** Türkiye ve Yandex'in güçlü olduğu ülkelerde görünür. Yandex'te kelimeyle yapılan en çok aramaları gösterir. Yandex Cloud anahtarınız (API anahtarı ve klasör kimliği) ya da krediyle çalışır; anahtar **Kaynaklar** sayfasından girilir.
+- **Joker karakter:** kelimenin yerine `*` yazın (`en iyi * mama`). Program bunu **Fikirler > Eşleşen** raporunda arar; yıldızın yerine herhangi kelimeler gelebilir. Diğer raporlar joker kabul etmez.
 - **Listeler:**
   - Kelimeler eklendikleri andaki sayılarıyla saklanır.
+  - **İçe aktar:** her satıra bir kelime yapıştırın ya da ilk sütunu anahtar kelime olan bir CSV/TXT dosyası seçin. Başlık satırı atlanır; listede zaten olan kelimelerin sayıları korunur. Yeni kelimelerin sayıları, kelimeler **Genel bakış**'ta ölçülünce gelir.
   - **Konulara ayır**, listeyi tek bir sayfanın hedefleyebileceği kelime gruplarına böler. Ücretsizdir; Türkçe ekleri tanır ("kahvesi", "kahve" aynı köktür). Soru biçimli kelimeler genelde ayrı bir konu olur; ayrı bir rehber sayfası için iyi bir işarettir.
 
 **0.2.0 ile gelenler:**
@@ -256,6 +258,12 @@ Sitenizi tarar, SEO Crawler'ın 118 teknik kontrolünü çalıştırır ve siten
   - Krediniz biterse tarama durur ve o ana kadar taranan sayfalar raporlanır.
   - Sunucu yalnızca herkese açık sitelere bağlanır. Yerel ağ, `localhost` ya da özel adresler taranmaz; bunlar için masaüstü programını kullanın.
 
+**IndexNow:** Site Denetimi'ndeki **IndexNow** sekmesinden Bing, Yandex ve IndexNow'a katılan diğer arama motorlarına yeni, değişen ya da kaldırılan sayfaları bildirebilirsiniz. Ücretsizdir; Google IndexNow'a katılmaz.
+1. **Anahtarı kaydet**'e basın.
+2. **Anahtar dosyasını indir**'e basın ve dosyayı sitenizin kök dizinine yükleyin (`https://siteniz.com/anahtar.txt`).
+3. **Dosyayı kontrol et** ile sitenin dosyayı sunduğunu doğrulayın.
+4. Adresleri her satıra bir tane olacak şekilde yazıp **Gönder**'e basın. Yalnızca projenin alan adı ve alt alan adlarındaki adresler gönderilir.
+
 **Tarayıcı kimliği:** Denetim, OctopusOn tarayıcısı olarak (`octopusSEO-Spider`) gelir ve robots.txt'e uyar. Başka sitelere, CSS ve JavaScript dosyalarına gitmez. JavaScript çalıştırmaz.
 
 **Raporda neler var:**
@@ -344,6 +352,7 @@ Projenin Search Console verilerini ve isterseniz Google Analytics 4 organik traf
   - tıklama alan sayfalardan kaçının son site denetiminde hatalı, yönlendirmeli ya da dizine kapalı çıktığı;
   - kaç sorguda birden fazla sayfanızın yarıştığı.
 - **Cihaz ve ülke** dağılımı.
+- **Google Discover ve Google Haberler:** siteniz bunlarda görünüyorsa tıklama, gösterim ve TO, günlük grafik ve sayfa listesi ayrı bölümlerde gelir. Bunlarda sorgu ve sıra yoktur.
 - **Sorgular:** tıklamaya göre ilk 500 sorgu.
   - **İlk sıralara yakın:** ortalama sırası 4–20 arasında ve yeterli gösterimi olan sorgular.
   - **Düşük TO:** sırasının genelde aldığı tıklama oranının yarısından azını alan sorgular.

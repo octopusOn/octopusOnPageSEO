@@ -14,9 +14,10 @@ import { download } from "../../lib/report";
 import { ALL_ISSUES, changeOf, creditsPerThousand, filterCategories, KINDS, pageChoices, scoreChange, totals, type IssueFilters } from "./audit";
 import { AuditTrend, HreflangView, LinksView } from "./AuditViews";
 import { PageExplorer } from "./PageExplorer";
+import { IndexNowView } from "./IndexNow";
 import { VitalsView } from "./Vitals";
 
-const TABS = ["issues", "links", "pages", "hreflang", "vitals", "trend"] as const;
+const TABS = ["issues", "links", "pages", "hreflang", "vitals", "trend", "indexnow"] as const;
 type Tab = (typeof TABS)[number];
 
 function one(value: number, locale: string): string {
@@ -410,7 +411,7 @@ export function SiteAudit({ project }: { project: ProjectRow }) {
   const { t, lang, locale } = useI18n();
   const { jobs, fail, go, params } = useShell();
   const tab: Tab = (TABS as readonly string[]).includes(params.tab ?? "") ? (params.tab as Tab) : "issues";
-  const tabLabels: Record<Tab, string> = { issues: t("audit.tabIssues"), links: t("audit.tabLinks"), pages: t("audit.tabPages"), hreflang: t("audit.tabHreflang"), vitals: t("audit.tabVitals"), trend: t("audit.tabTrend") };
+  const tabLabels: Record<Tab, string> = { issues: t("audit.tabIssues"), links: t("audit.tabLinks"), pages: t("audit.tabPages"), hreflang: t("audit.tabHreflang"), vitals: t("audit.tabVitals"), trend: t("audit.tabTrend"), indexnow: "IndexNow" };
   const queryClient = useQueryClient();
   const setup = useQuery({ queryKey: ["audit", "setup", project.id], queryFn: () => api.auditSetup(project.id) });
   const [auditId, setAuditId] = useState<number | null>(null);
@@ -450,12 +451,12 @@ export function SiteAudit({ project }: { project: ProjectRow }) {
       ))}
     </div>
   );
-  if (tab === "vitals") {
+  if (tab === "vitals" || tab === "indexnow") {
     return (
       <div className="page-stack">
         <SetupBar project={project} setup={data} running={running} />
         {tabs}
-        <VitalsView project={project} />
+        {tab === "vitals" ? <VitalsView project={project} /> : <IndexNowView project={project} />}
       </div>
     );
   }

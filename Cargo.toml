@@ -51,6 +51,7 @@ octopuson-serp-app = { path = "crates/octopuson-serp-app" }
 octopuson-dataforseo = { path = "crates/octopuson-dataforseo" }
 octopuson-ahrefs = { path = "crates/octopuson-ahrefs" }
 octopuson-semrush = { path = "crates/octopuson-semrush" }
+octopuson-indexnow = { path = "crates/octopuson-indexnow" }
 octopuson-llm = { path = "crates/octopuson-llm" }
 octopuson-google = { path = "crates/octopuson-google" }
 octopuson-platform = { path = "crates/octopuson-platform" }

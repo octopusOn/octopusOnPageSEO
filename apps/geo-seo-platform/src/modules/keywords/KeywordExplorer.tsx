@@ -265,7 +265,10 @@ export function KeywordExplorer({ project }: { project: ProjectRow }) {
   const ask = (list: string[]) => {
     if (list.length === 0) return;
     setAsked(list);
-    go({ params: { ...params, keyword: list.length === 1 ? list[0] : undefined } });
+    // A pattern (`best * for dogs`) is asked as keyword suggestions.
+    const starred = list.length === 1 && Boolean(list[0]?.includes("*"));
+    if (starred) setIdeaKind("suggestions");
+    go({ params: { ...params, keyword: list.length === 1 ? list[0] : undefined, ...(starred ? { tab: "ideas" } : {}) } });
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -379,7 +382,7 @@ export function KeywordExplorer({ project }: { project: ProjectRow }) {
                 label={t("keywords.tabIdeas")}
                 value={ideaKind}
                 onChange={setIdeaKind}
-                options={IDEA_KINDS.map((kind) => ({ value: kind, label: t(`keywords.ideas_${kind}`) }))}
+                options={IDEA_KINDS.filter((kind) => !seed.includes("*") || kind === "suggestions" || kind === "questions").map((kind) => ({ value: kind, label: t(`keywords.ideas_${kind}`) }))}
               />
             }
           >
