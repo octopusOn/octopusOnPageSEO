@@ -49,6 +49,8 @@ octopuson-cloud = { path = "crates/octopuson-cloud" }
 octopuson-serp-store = { path = "crates/octopuson-serp-store" }
 octopuson-serp-app = { path = "crates/octopuson-serp-app" }
 octopuson-dataforseo = { path = "crates/octopuson-dataforseo" }
+octopuson-ahrefs = { path = "crates/octopuson-ahrefs" }
+octopuson-semrush = { path = "crates/octopuson-semrush" }
 octopuson-llm = { path = "crates/octopuson-llm" }
 octopuson-google = { path = "crates/octopuson-google" }
 octopuson-platform = { path = "crates/octopuson-platform" }

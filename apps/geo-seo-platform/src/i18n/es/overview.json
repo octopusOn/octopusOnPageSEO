@@ -179,5 +179,7 @@
   "compareType": "Añadir un dominio a la comparación",
   "compareTypePlaceholder": "Dominios para comparar: otro.com, distinto.es",
   "compareAdd": "Comparar",
-  "compareRemove": "Quitar {domain} de la comparación"
+  "compareRemove": "Quitar {domain} de la comparación",
+  "costUnits": "≈ {units} unidades · {usd} (con tu propia clave)",
+  "pos13": "1–3"
 }

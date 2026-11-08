@@ -3457,6 +3457,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "octopuson-ahrefs"
+version = "0.1.0"
+dependencies = [
+ "octopuson-core",
+ "octopuson-dataforseo",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "octopuson-analytics"
 version = "0.1.0"
 dependencies = [
@@ -3921,6 +3932,7 @@ dependencies = [
  "base64 0.23.1",
  "directories",
  "getrandom 0.3.4",
+ "octopuson-ahrefs",
  "octopuson-audit",
  "octopuson-cloud",
  "octopuson-core",
@@ -3937,6 +3949,7 @@ dependencies = [
  "octopuson-platform",
  "octopuson-render",
  "octopuson-secrets",
+ "octopuson-semrush",
  "octopuson-serp",
  "octopuson-serp-score",
  "octopuson-text",
@@ -4054,6 +4067,17 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "octopuson-semrush"
+version = "0.1.0"
+dependencies = [
+ "octopuson-core",
+ "octopuson-dataforseo",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 

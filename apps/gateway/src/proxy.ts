@@ -37,6 +37,7 @@ import {
   secretNames,
   settle,
   settleHold,
+  textError,
   type TokenOwner,
   upstreamHeaders,
   upstreamUrl,
@@ -190,7 +191,7 @@ export async function forward(
   const raw = url.pathname.slice(`/v1/p/${connectorId}`.length) || "/";
   const path = normalizePath(raw);
   if (!path) return problem(400, "invalid_path", "The path is not allowed.");
-  if (!routeAllowed(connector.routes, connector.deny, method, path)) {
+  if (!routeAllowed(connector.routes, connector.deny, method, path, url.searchParams)) {
     return problem(403, "route_not_allowed", `${method} ${path} is not open through OctopusOn SEO credits.`);
   }
   if (secretNames(connector).some((name) => !secrets[name])) {
@@ -223,7 +224,7 @@ export async function forward(
   let waitingFor: string | null = null;
   try {
     const settings = await deps.registry.settings();
-    const route = routePattern(connector.routes, method, path);
+    const route = routePattern(connector.routes, method, path, url.searchParams);
     const seconds = settings.cacheEnabled ? cacheSeconds(connector, method, path) : 0;
     const key = seconds > 0 ? cacheKey(connector, method, path, url.searchParams, asked) : null;
     const refresh = /no-cache|no-store/i.test(request.headers.get("cache-control") ?? "");
@@ -255,7 +256,7 @@ export async function forward(
         inflight.set(key, new Promise<void>((resolve) => (done = resolve)));
       }
     }
-    const holdMicros = holdFor(connector, method, path);
+    const holdMicros = holdFor(connector, method, path, url.searchParams);
     if (owner.monthlyCapMicros !== null && (await monthSpend(deps.db, owner.tokenId)) + holdMicros > owner.monthlyCapMicros) {
       return problem(402, "token_limit", "This device reached its monthly spending limit.");
     }
@@ -345,10 +346,12 @@ export async function forward(
     }
 
     const answer = parseJson(reply, upstream.headers.get("content-type"));
-    const outcome = settle(connector, settings.markup, upstream.status, answer);
+    const outcome = settle(connector, settings.markup, upstream.status, answer, { headers: upstream.headers, raw: reply, query: url.searchParams });
     const wallet = await settleHold(deps.db, holdId, outcome.chargeMicros);
     // Our account's problems are not the user's: make the apps fall back instead of signing out.
-    const ours = upstream.status === 401 || upstream.status === 402 || upstream.status === 403;
+    const failure = textError(connector, reply);
+    const ours = upstream.status === 401 || upstream.status === 402 || upstream.status === 403 || failure?.kind === "account";
+    const reason = failure?.message ?? accountProblem(answer);
     const redirected = upstream.status >= 300 && upstream.status < 400;
     const status = ours ? 503 : redirected ? 502 : upstream.status;
     await recordUsage(deps.db, {
@@ -366,14 +369,14 @@ export async function forward(
       route,
       status,
       upstream_status: upstream.status,
-      ...(ours ? { upstream_message: accountProblem(answer) } : {}),
+      ...(ours ? { upstream_message: reason } : {}),
       charged_micros: outcome.chargeMicros,
       ms: now() - started,
     });
     const charge = { [CHARGE_HEADER]: usd(outcome.chargeMicros), [AVAILABLE_HEADER]: usd(wallet.availableMicros) };
     if (ours) {
       // Our account's problem (a spent balance, a closed API): the admin panel shows it.
-      await noteProviderProblem(deps.db, connector.id, { route, status: upstream.status, message: accountProblem(answer) }).catch(() => false);
+      await noteProviderProblem(deps.db, connector.id, { route, status: upstream.status, message: reason }).catch(() => false);
       return problem(503, "upstream_unavailable", "This source is not available with OctopusOn SEO credits right now.", charge);
     }
     if (redirected) return problem(502, "upstream_redirect", "The source answered with a redirect.", charge);

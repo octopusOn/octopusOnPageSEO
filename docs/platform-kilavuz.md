@@ -65,6 +65,20 @@ Teknik ayrıntılar [platform.md](platform.md) dosyasındadır.
 - Ekranınızdaki veri hâlâ tazeyken **Yenile**'ye basarsanız cevap sağlayıcıdan taze olarak alınır.
 - Bu indirimi istemezseniz **Kaynaklar**'daki **Önbellekten indirimli cevapları kullan** seçeneğini kapatın.
 
+**Ahrefs ve Semrush:** Bu iki sağlayıcıda aboneliğiniz varsa, araştırma sayfalarının verisini onlardan da alabilirsiniz. Şimdilik yalnızca kendi anahtarınızla çalışırlar. Kredili kullanım, sağlayıcıların yazılı izni gelene kadar kapalıdır.
+1. **Kaynaklar**'da Ahrefs ya da Semrush kartına API anahtarınızı girin.
+   - Ahrefs için API erişimi olan bir plan gerekir (Lite ve üstü).
+   - Semrush için Business planı ve API birimi gerekir.
+2. Harcama sağlayıcının **API birimi** cinsindendir. Kartta **1.000 birimin fiyatı**nı planınıza göre ayarlayın; maliyetler bu fiyatla dolar olarak da gösterilir.
+3. **Kalan birimi göster** ile kalan biriminizi ücretsiz görebilirsiniz.
+4. **Alan Adı Genel Bakış**, **Anahtar Kelimeler**, **Backlink'ler** ve **Boşluk Analizi** (kelime boşluğu) sayfalarında pazar seçicinin yanında **DataForSEO · Ahrefs · Semrush** seçicisi çıkar. Seçim adrese yazılır ve proje başına hatırlanır.
+5. Seçilen kaynağın vermediği raporlarda "Bu rapor yalnızca DataForSEO'dan gelir" yazar; tek tıkla DataForSEO'ya dönebilirsiniz.
+
+Bilmeniz gerekenler:
+- Fiyat tahmininde birim ve dolar birlikte görünür. Örneğin 100 kelimelik bir Ahrefs listesi yaklaşık 4.100 birimdir. ahrefs.com ve "ahrefs" kelimesiyle deneme ücretsizdir.
+- Otorite, Ahrefs'te **Domain Rating (DR)**, Semrush'ta **Authority Score (AS)** adıyla gösterilir. Tabloların altında verinin kaynağı yazar.
+- Bu veriler yalnızca bu cihazda saklanır ve web ile eşitlenmez. Anlık görüntülere, raporlara, içerik brief'lerine ve AI yazımına girmez. AI asistanları (MCP) Ahrefs verisini kullanabilir; Semrush verisi lisansı gereği asistanlara verilmez.
+
 Kaynak kartında şunlar da var:
 - **Aylık bütçe:** bütçeyi aşacak istek yapılmaz.
 - **Bu ay:** o ayki harcamanız.

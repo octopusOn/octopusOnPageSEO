@@ -1,0 +1,20 @@
+[package]
+name = "octopuson-ahrefs"
+description = "Ahrefs API v3 client of the OctopusOn GEO-SEO Platform: Site Explorer, Keywords Explorer and SERP Overview reports over the HTTP port, read into the platform's report types, with the API units spent."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+octopuson-core.workspace = true
+octopuson-dataforseo.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

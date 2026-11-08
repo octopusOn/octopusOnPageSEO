@@ -65,5 +65,16 @@
   "useOwnKey": "Bu kaynakta kendi anahtarımı kullan",
   "sharedCache": "Önbellekten indirimli cevapları kullan",
   "sharedCacheHint": "Aynı soruyu kısa süre önce bir başkası sorduysa cevap OctopusOn önbelleğinden indirimli gelir (backlink'ler 1 gün, Labs verileri 1 hafta, sıralamalar yarım gün saklanır). Kapatırsanız krediyle her zaman sağlayıcıdan taze veri alınır.",
-  "sharedCacheSaved": "Önbellek tercihi kaydedildi"
+  "sharedCacheSaved": "Önbellek tercihi kaydedildi",
+  "ahrefsNote": "API erişimi olan bir Ahrefs planı gerekir (Lite ve üstü). İstekler Ahrefs API biriminizi harcar; ahrefs.com ve “ahrefs” anahtar kelimesiyle deneme ücretsizdir.",
+  "semrushNote": "Semrush Business planı ve API birimi gerekir. İstekler biriminizi harcar: rapora göre satır başına 10–80 birim.",
+  "unitPrice": "1.000 birimin fiyatı (USD)",
+  "unitPriceHint": "Maliyetleri dolar olarak gösterir. Varsayılan {usd}.",
+  "unitPriceSaved": "Birim fiyatı kaydedildi",
+  "unitPriceReset": "Varsayılanı kullan",
+  "unitsCheck": "Kalan birimi göster",
+  "unitsLeft": "{n} birim kaldı",
+  "unitsUnlimited": "Birim sınırı bildirilmedi",
+  "unitsPlan": "plan: {plan}",
+  "unitsReset": "yenilenme: {date}"
 }

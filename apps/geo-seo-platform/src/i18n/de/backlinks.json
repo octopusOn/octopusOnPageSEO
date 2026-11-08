@@ -167,5 +167,9 @@
   "goToAudit": "Zum Site-Audit",
   "colOutbound": "Externe Adresse",
   "colHttp": "HTTP",
-  "colLinkingPages": "Verlinkende Seiten"
+  "colLinkingPages": "Verlinkende Seiten",
+  "authorityAhrefs": "Domain Rating (DR)",
+  "authorityAhrefsHint": "Domain Rating by Ahrefs, 0–100: die Stärke des Backlink-Profils einer Website.",
+  "authoritySemrush": "Authority Score (AS)",
+  "authoritySemrushHint": "Semrush Authority Score, 0–100: die Stärke der Links und des Traffics einer Website."
 }

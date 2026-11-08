@@ -3028,6 +3028,36 @@ a {
   border-color: var(--product);
 }
 
+/* The data source of a research page (DataForSEO, Ahrefs, Semrush). */
+.source-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+}
+
+.source-picker.other .oc-segmented {
+  box-shadow: 0 0 0 1px var(--product);
+  border-radius: var(--radius-sm, 8px);
+}
+
+.source-credit {
+  margin: 8px 0 0;
+  text-align: right;
+}
+
+.unit-price {
+  display: grid;
+  gap: 10px;
+}
+
+.unit-balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .tabs-with-tools {
   display: flex;
   flex-wrap: wrap;

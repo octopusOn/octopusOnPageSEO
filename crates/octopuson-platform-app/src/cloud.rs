@@ -279,13 +279,15 @@ impl Workspace {
         self.cached_catalog()?.connector(id).cloned()
     }
 
-    /// Whether the gateway forwards a request (`POST`, `/v3/serp/…`) of a source on credits.
+    /// Whether the gateway forwards a request (`POST`, `/v3/serp/…`, or a path with its query,
+    /// `/?type=domain_rank`) of a source on credits.
     pub(crate) fn credit_allows(&self, provider_id: &str, method: &str, path: &str) -> bool {
+        let (path, query) = path.split_once('?').unwrap_or((path, ""));
         self.credit_connector(provider_id).is_some_and(|connector| {
-            connector.routes.iter().any(|route| {
-                route.method.eq_ignore_ascii_case(method)
-                    && octopuson_cloud::matches_pattern(path, &route.path)
-            })
+            connector
+                .routes
+                .iter()
+                .any(|route| route.allows(method, path, query))
         })
     }
 

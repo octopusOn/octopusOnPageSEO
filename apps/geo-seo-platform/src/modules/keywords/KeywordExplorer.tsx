@@ -14,6 +14,7 @@ import { FilterBar, type FilterPreset } from "../../lib/FilterBar";
 import { ListSeen } from "../../lib/ListSeen";
 import { marketOf } from "../../lib/market";
 import { MarketPicker } from "../../lib/MarketPicker";
+import { SourcePicker } from "../../lib/source";
 import { PaidFrame } from "../../lib/PaidFrame";
 import { KEYWORD_FILTERS, withFilter, type QueryFilter } from "../../lib/query";
 import { useListQuery } from "../../lib/useListQuery";
@@ -304,6 +305,7 @@ export function KeywordExplorer({ project }: { project: ProjectRow }) {
         </Button>
         <span className="faint small">{t("keywords.seedHint")}</span>
         <MarketPicker project={project} />
+        <SourcePicker />
       </form>
       <div className="oc-tabs" role="tablist" aria-label={t("keywords.seedLabel")}>
         {visibleTabs.map((entry) => (

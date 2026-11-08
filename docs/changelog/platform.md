@@ -2,6 +2,24 @@
 
 All notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the program uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Ahrefs and Semrush as data sources:** with your own Ahrefs (Lite or higher) or Semrush (Business with API units) key, Site Explorer, Keyword Explorer, Backlinks and the keyword gap can show that provider's data. A source picker sits beside the market; reports a source does not give offer to switch back to DataForSEO.
+- **API units:** prices show the provider's units and their dollar value at your price of 1,000 units, which you set on the Sources page; the units left can be checked there for free.
+- **AI assistants (MCP):** the research tools take `provider: "ahrefs"`.
+
+### Changed
+
+- Ahrefs and Semrush answers stay on the device where they were fetched: they do not sync, and they do not go into snapshots, reports, content briefs or AI writing, as the providers' terms ask. Credits for them stay off until the providers allow resale.
+
+### Fixed
+
+- A DataForSEO task that finds nothing is an empty answer, not an error.
+- Local SEO finds the business on Google Maps and lets you choose it from a list.
+- More errors offer a report to support.
+
 ## [0.2.0] - 2026-10-23
 
 ### Added

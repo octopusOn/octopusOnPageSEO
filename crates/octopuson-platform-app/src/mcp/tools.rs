@@ -45,6 +45,12 @@ fn paid_tool(name: &str) -> Option<PaidTool> {
     })
 }
 
+/// The data source of a research tool: DataForSEO, or Ahrefs on the user's own key. Semrush
+/// is never offered: its licence forbids giving its output to an assistant.
+fn provider_property(reports: &str) -> Value {
+    json!({ "type": "string", "enum": ["dataforseo", "ahrefs"], "default": "dataforseo", "description": format!("Data source: DataForSEO, or Ahrefs on the user's Ahrefs key (priced in Ahrefs API units; {reports}). Semrush data is not given to assistants.") })
+}
+
 pub(super) fn project_property() -> Value {
     json!({ "type": "integer", "description": "Project id from list_projects." })
 }
@@ -179,6 +185,12 @@ pub(super) fn definitions() -> Vec<Value> {
                             "keywords report: keyword, volume, cpc, competition, kd, intent, features, position, previous, new, up, down, traffic, value, url",
                         ),
                     ),
+                    (
+                        "provider",
+                        provider_property(
+                            "summary, history, keywords (organic and lost), pages and competitors",
+                        ),
+                    ),
                 ],
                 &["project_id"],
             ),
@@ -211,6 +223,10 @@ pub(super) fn definitions() -> Vec<Value> {
                             "ideas, related and suggestions reports: keyword, volume, cpc, competition, kd, intent, features",
                         ),
                     ),
+                    (
+                        "provider",
+                        provider_property("overview, ideas, related and suggestions"),
+                    ),
                 ],
                 &["project_id"],
             ),
@@ -229,6 +245,12 @@ pub(super) fn definitions() -> Vec<Value> {
                         json!({ "type": "boolean", "description": "The mobile result page." }),
                     ),
                     ("market", market_property()),
+                    (
+                        "provider",
+                        provider_property(
+                            "Ahrefs gives its latest check of the page, not a live one",
+                        ),
+                    ),
                 ],
                 &["project_id", "keyword"],
             ),
@@ -254,6 +276,12 @@ pub(super) fn definitions() -> Vec<Value> {
                         "query",
                         query_property(
                             "backlinks report: domain, url, target, anchor, dofollow, rank, domain_rank, spam, first_seen, last_seen, status, country; referring_domains report: domain, rank, backlinks, spam, first_seen, pages",
+                        ),
+                    ),
+                    (
+                        "provider",
+                        provider_property(
+                            "summary with Domain Rating, backlinks, referring_domains, anchors and history",
                         ),
                     ),
                 ],
@@ -294,6 +322,7 @@ pub(super) fn definitions() -> Vec<Value> {
                         "categories",
                         json!({ "type": "array", "items": { "type": "integer" }, "maxItems": 5, "description": "players report: category codes from the categories report." }),
                     ),
+                    ("provider", provider_property("the keywords report")),
                 ],
                 &["project_id"],
             ),
@@ -470,7 +499,7 @@ pub(super) fn definitions() -> Vec<Value> {
         tool(
             "estimate_cost",
             "Estimate cost",
-            "What a paid tool call would cost now, without buying anything: US dollars, credits, how it would be paid, and whether kept data is fresh.",
+            "What a paid tool call would cost now, without buying anything: US dollars, credits, API units (Ahrefs), how it would be paid, and whether kept data is fresh.",
             schema(
                 &["tool", "arguments"],
                 vec![
@@ -563,6 +592,11 @@ fn command_arguments(name: &str, arguments: &Value) -> Result<Value, String> {
     if name != "list_projects" && name != "spending" && !out.contains_key("project_id") {
         return Err("project_id is required: call list_projects for the ids".to_owned());
     }
+    if out.get("provider").and_then(Value::as_str) == Some(octopuson_semrush::ID) {
+        return Err(
+            "Semrush data is not given to assistants (Semrush's licence): use dataforseo or ahrefs, or look at Semrush data in the program".to_owned(),
+        );
+    }
     if name == "serp_overview" {
         let keyword = given
             .get("keyword")
@@ -649,6 +683,7 @@ fn paid(
                 "price": {
                     "usd": usd,
                     "credits": estimate.get("credits"),
+                    "units": estimate.get("units"),
                     "paid_with": estimate.get("via"),
                 },
                 "message": format!(
@@ -940,6 +975,7 @@ fn estimate(platform: &Platform, arguments: &Value) -> Result<Value, String> {
     Ok(json!({
         "usd": estimate.get("usd"),
         "credits": estimate.get("credits"),
+        "units": estimate.get("units"),
         "paid_with": estimate.get("via"),
         "kept_fresh": estimate.pointer("/kept/fresh").and_then(Value::as_bool).unwrap_or(false),
         "blocked": estimate.get("blocked"),

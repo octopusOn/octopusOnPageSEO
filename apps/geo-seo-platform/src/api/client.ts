@@ -84,6 +84,7 @@ import type {
   ProjectSpec,
   OverviewReport,
   ProviderInfo,
+  SourceUnits,
   KeywordDetail,
   NewKeyword,
   RankEstimate,
@@ -162,6 +163,8 @@ export const api = {
   removeKey: (provider: string, name: string) => call<null>("remove_key", { provider, name }),
   setMode: (provider: string, mode: SourceMode) => call<null>("set_source_mode", { provider, mode }),
   setBudget: (provider: string, usd: number | null) => call<null>("set_budget", { provider, usd }),
+  setUnitPrice: (provider: string, usd: number | null) => call<null>("set_unit_price", { provider, usd_per_thousand: usd }),
+  sourceUnits: (provider: string) => call<SourceUnits>("source_units", { provider }),
   usage: () => call<UsageRow[]>("usage"),
 
   account: () => call<AccountStatus>("account_status"),

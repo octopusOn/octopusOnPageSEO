@@ -62,6 +62,17 @@ describe("rules", () => {
     expect(cacheSeconds(plain, "POST", "/v3/backlinks/summary/live")).toBe(0);
   });
 
+  it("keeps no Ahrefs or Semrush answers, even with their cache switched on", () => {
+    for (const id of ["ahrefs", "semrush"]) {
+      const locked = connectorSchema.parse(SEED_CONNECTORS.find((seed) => seed.id === id));
+      const switchedOn = { ...locked, cache: { ...locked.cache, enabled: true } };
+      for (const route of locked.routes) {
+        expect(cacheSeconds(locked, route.method, example(route.path)), `${id} ${route.path}`).toBe(0);
+        expect(cacheSeconds(switchedOn, route.method, example(route.path)), `${id} ${route.path}`).toBe(0);
+      }
+    }
+  });
+
   it("sells kept answers at a discount", () => {
     expect(DEFAULT_SETTINGS.cacheEnabled).toBe(true);
     expect(DEFAULT_SETTINGS.cacheDiscountPct).toBe(70);
@@ -172,6 +183,37 @@ describe("storage", () => {
       { path: "/autocomplete", hours: 168 },
     ]);
     expect(await applySeedCacheRules(db, "test")).toEqual([]);
+  });
+
+  it("keeps the cache of a seed that has it off switched off", async () => {
+    const seed = SEED_CONNECTORS.find((connector) => connector.id === "semrush")!;
+    await saveConnector(db, { ...seed, cache: { enabled: true, rules: [] } }, "test");
+    expect(await applySeedCacheRules(db, "test")).toEqual(["semrush"]);
+    const semrush = await getConnector(db, "semrush");
+    expect(semrush?.cache.enabled).toBe(false);
+    expect(semrush?.cache.rules).toEqual([
+      { path: "/", hours: 0 },
+      { path: "/analytics/v1/", hours: 0 },
+    ]);
+    expect(await applySeedCacheRules(db, "test")).toEqual([]);
+  });
+
+  it("adds a seed route whose query values changed beside the old one", async () => {
+    const seed = SEED_CONNECTORS.find((connector) => connector.id === "semrush")!;
+    const narrow = { method: "GET" as const, path: "/", query: { type: ["phrase_this", "domain_rank"] } };
+    await saveConnector(db, { ...seed, routes: [narrow] }, "test");
+    const changed = await applySeedRoutes(db, "test");
+    expect(changed).toHaveLength(1);
+    expect(changed[0]?.added).toHaveLength(2);
+    expect(changed[0]?.added[0]).toMatch(/^GET \/ type=domain_domains,domain_organic,domain_organic_organic,/);
+    expect(changed[0]?.added[1]).toBe("GET /analytics/v1/ type=backlinks,backlinks_anchors,backlinks_historical,backlinks_overview,backlinks_refdomains");
+    const routes = (await getConnector(db, "semrush"))!.routes;
+    expect(routes).toHaveLength(3);
+    expect(routes[0]).toEqual(narrow);
+    expect(await applySeedRoutes(db, "test")).toEqual([]);
+    // The same values in another order are the same route.
+    await saveConnector(db, { ...seed, routes: [...seed.routes].reverse().map((route) => ({ ...route, query: { type: [...route.query!.type!].reverse() } })) }, "test");
+    expect(await applySeedRoutes(db, "test")).toEqual([]);
   });
 
   it("adds the seeds' new routes to connectors in the database and keeps their own", async () => {

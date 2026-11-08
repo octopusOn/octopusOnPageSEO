@@ -11,8 +11,18 @@ const jsonPath = z.string().refine((path) => typeof parsePath(path) !== "string"
 
 const routePath = z
   .string()
-  .regex(/^(\/(\*\*|[A-Za-z0-9_.*-]+))+$/, "a path pattern like /v3/serp/*/organic/live/*")
+  .regex(/^(\/|(\/(\*\*|[A-Za-z0-9_.*-]+))+\/?)$/, "a path pattern like /v3/serp/*/organic/live/*, or / for the root")
   .refine((path) => !path.split("/").some((segment) => segment === "." || segment === ".."), "no . or .. segments");
+
+const paramName = z.string().regex(/^[A-Za-z0-9_.-]+$/, "a query parameter name");
+
+/** Query values a route is limited to, e.g. Semrush's `{ "type": ["domain_rank"] }`. */
+const routeQuery = z
+  .record(paramName, z.array(z.string().min(1).max(100)).min(1))
+  .refine((query) => Object.keys(query).length > 0, "at least one parameter");
+
+/** Units by report name. */
+const unitTable = z.record(z.string().min(1).max(100), z.number().nonnegative());
 
 /** How our credentials are added to a forwarded request. */
 export const authSchema = z.discriminatedUnion("type", [
@@ -56,6 +66,24 @@ export const costSchema = z.discriminatedUnion("from", [
     usd_per_item: z.number().nonnegative(),
     base_usd: z.number().nonnegative().default(0),
   }),
+  /** Provider units in a response header times their price, e.g. Ahrefs `x-api-units-cost-total-actual`. */
+  z.object({
+    from: z.literal("header"),
+    name: z.string().regex(/^[A-Za-z0-9-]+$/),
+    usd_per_unit: z.number().positive(),
+  }),
+  /**
+   * Units per data line of a CSV answer (its header line not counted), by the report a query
+   * parameter names, e.g. Semrush's `type`; a report in `units_per_request` costs that many
+   * once. Every route then lists the reports it allows, each with a price.
+   */
+  z.object({
+    from: z.literal("csv_lines"),
+    param: paramName,
+    units_per_line: unitTable.default({}),
+    units_per_request: unitTable.default({}),
+    usd_per_unit: z.number().positive(),
+  }),
 ]);
 
 export const pricingSchema = z.object({
@@ -70,6 +98,18 @@ export const pricingSchema = z.object({
   /** A response field that tells success apart from errors inside a 200 response. */
   error: z
     .object({ path: jsonPath, ok: z.array(z.union([z.number(), z.string()])).min(1) })
+    .optional(),
+  /**
+   * Errors written as a plain-text body `<prefix> <code> :: <message>`, e.g. Semrush's
+   * `ERROR 132 :: API UNITS BALANCE IS ZERO`. Codes in `empty` are an empty answer (no error,
+   * free); codes in `account` are our account's problem, answered like a refused key.
+   */
+  text_error: z
+    .object({
+      prefix: z.string().regex(/^[A-Za-z]+$/),
+      empty: z.array(z.number().int()).default([]),
+      account: z.array(z.number().int()).default([]),
+    })
     .optional(),
 });
 
@@ -131,6 +171,8 @@ export const connectorSchema = z
           path: routePath,
           /** Reserved for this route instead of `pricing.hold_usd` (a route that can cost more, or much less). */
           hold_usd: z.number().positive().max(100).optional(),
+          /** Only requests carrying these query values, e.g. `{ "type": ["domain_rank"] }`. */
+          query: routeQuery.optional(),
         }),
       )
       .min(1),
@@ -183,6 +225,23 @@ export const connectorSchema = z
     if (connector.test && !connector.routes.some((route) => route.method === connector.test?.method)) {
       context.addIssue({ code: "custom", path: ["test"], message: "the test request needs a route with its method" });
     }
+    const cost = connector.pricing.cost;
+    connector.routes.forEach((route, index) => {
+      if (route.path === "/" && !route.query) {
+        context.addIssue({ code: "custom", path: ["routes", index, "query"], message: "a route at the root needs query values" });
+      }
+      // Nothing is forwarded that could not be priced.
+      if (cost.from === "csv_lines") {
+        const reports = route.query?.[cost.param];
+        if (!reports || !reports.every((report) => Object.hasOwn(cost.units_per_line, report) || Object.hasOwn(cost.units_per_request, report))) {
+          context.addIssue({
+            code: "custom",
+            path: ["routes", index, "query"],
+            message: `the route needs ${cost.param} values, each with units in pricing.cost`,
+          });
+        }
+      }
+    });
   });
 
 export type Connector = z.infer<typeof connectorSchema>;
@@ -202,7 +261,8 @@ export interface CatalogEntry {
   name: string;
   description: string;
   upstream: string;
-  routes: { method: string; path: string }[];
+  /** `query`, when present, limits a route to those parameter values: `{ "type": ["domain_rank"] }`. */
+  routes: { method: string; path: string; query?: Record<string, string[]> }[];
   status: "active" | "test";
   /** Multiply an upstream price by this for the price in our credits. */
   price_multiplier: number;

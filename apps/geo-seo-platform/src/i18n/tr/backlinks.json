@@ -167,5 +167,9 @@
   "goToAudit": "Site denetimine git",
   "colOutbound": "Dış adres",
   "colHttp": "HTTP",
-  "colLinkingPages": "Link veren sayfa"
+  "colLinkingPages": "Link veren sayfa",
+  "authorityAhrefs": "Domain Rating (DR)",
+  "authorityAhrefsHint": "Domain Rating by Ahrefs, 0–100: sitenin backlink profilinin gücü.",
+  "authoritySemrush": "Authority Score (AS)",
+  "authoritySemrushHint": "Semrush Authority Score, 0–100: sitenin bağlantılarının ve trafiğinin gücü."
 }

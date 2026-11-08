@@ -19,6 +19,7 @@ use serde_json::{Value, json};
 
 use crate::fetch::{Estimate, Fetched, Paid, Reply};
 use crate::router::{Context, Router};
+use crate::unit_sources::{DataSource, Part, UnitQuestion, ahrefs_query, semrush_query};
 use crate::{AppError, Workspace, now};
 
 /// Module id, in spending records.
@@ -92,12 +93,15 @@ struct Ask {
     /// Another market than the project's: `country-language`.
     #[serde(default)]
     market: Option<String>,
-    /// Filters, order and the first row of an idea report, asked of DataForSEO.
+    /// Filters, order and the first row of an idea report, asked of the source.
     #[serde(default)]
     query: Option<ListQuery>,
     /// Pay for fresh data even while the kept answer is fresh.
     #[serde(default)]
     force: bool,
+    /// The source asked: DataForSEO, Ahrefs or Semrush.
+    #[serde(default)]
+    provider: DataSource,
 }
 
 impl Report {
@@ -116,6 +120,9 @@ struct Question {
     market: Market,
     seed: String,
     paid: Paid<'static>,
+    source: DataSource,
+    /// The question to Ahrefs or Semrush, with the price of 1,000 units.
+    unit: Option<(UnitQuestion, f64)>,
 }
 
 fn seed_of(ask: &Ask) -> Result<String, AppError> {
@@ -137,6 +144,27 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
     } else {
         ask.keywords.clone()
     };
+    if ask.provider != DataSource::Dataforseo {
+        let seed = match ask.report {
+            Report::Overview | Report::Ideas => words.first().cloned().unwrap_or_default(),
+            _ => seed_of(ask)?,
+        };
+        let unit = unit_question(ask, &words, &market, rows)?;
+        let price = workspace.units_price(ask.provider)?;
+        let class = if ask.report == Report::Serp {
+            CacheClass::Serp
+        } else {
+            CacheClass::Keywords
+        };
+        return Ok(Question {
+            report: ask.report,
+            paid: unit.paid(MODULE, class, Some(ask.project_id), price),
+            market,
+            seed,
+            source: ask.provider,
+            unit: Some((unit, price)),
+        });
+    }
     let dataforseo = |endpoint, class, task, estimate_usd| Paid {
         travels: true,
         module: MODULE,
@@ -230,7 +258,114 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
         market,
         seed,
         paid,
+        source: DataSource::Dataforseo,
+        unit: None,
     })
+}
+
+/// The question of a report to Ahrefs or Semrush.
+fn unit_question(
+    ask: &Ask,
+    words: &[String],
+    market: &Market,
+    rows: u32,
+) -> Result<UnitQuestion, AppError> {
+    use octopuson_ahrefs::keywords as ahrefs;
+    use octopuson_semrush::keywords as semrush;
+    let source = ask.provider;
+    let query = ask.query.as_ref();
+    let listed = matches!(
+        ask.report,
+        Report::Ideas | Report::Related | Report::Suggestions
+    );
+    if !listed && query.is_some_and(|query| !query.is_empty()) {
+        return Err(AppError::Invalid(
+            "query: this report is not filtered".to_owned(),
+        ));
+    }
+    let seed = || seed_of(ask);
+    let ahrefs_list = |report, mut task: Value| -> Result<UnitQuestion, AppError> {
+        let extra = ahrefs_query(
+            &mut task,
+            query,
+            Some(octopuson_ahrefs::query::KEYWORD_FIELDS),
+        )?;
+        Ok(UnitQuestion::one(
+            source,
+            Part::ahrefs(report, task, rows, &extra),
+        ))
+    };
+    let semrush_list =
+        |report: octopuson_semrush::Report, mut task: Value| -> Result<UnitQuestion, AppError> {
+            semrush_query(
+                &mut task,
+                query,
+                Some(octopuson_semrush::query::KEYWORD_FIELDS),
+            )?;
+            Ok(UnitQuestion::one(source, Part::semrush(report, task)))
+        };
+    let suggestions = if ask.exact {
+        ahrefs::Matching::Phrase
+    } else {
+        ahrefs::Matching::Terms
+    };
+    let semrush_suggestions = if ask.exact {
+        semrush::Matching::Phrase
+    } else {
+        semrush::Matching::Terms
+    };
+    match (source, ask.report) {
+        (DataSource::Ahrefs, Report::Overview) => {
+            let task = ahrefs::overview_task(words, market)?;
+            let count = u32::try_from(task["limit"].as_u64().unwrap_or(1)).unwrap_or(u32::MAX);
+            Ok(UnitQuestion::one(
+                source,
+                Part::ahrefs(ahrefs::OVERVIEW, task, count, &[]),
+            ))
+        }
+        (DataSource::Ahrefs, Report::Ideas) => ahrefs_list(
+            ahrefs::MATCHING_TERMS,
+            ahrefs::matching_task(&seed()?, market, ahrefs::Matching::Terms, rows)?,
+        ),
+        (DataSource::Ahrefs, Report::Suggestions) => ahrefs_list(
+            ahrefs::MATCHING_TERMS,
+            ahrefs::matching_task(&seed()?, market, suggestions, rows)?,
+        ),
+        (DataSource::Ahrefs, Report::Related) => ahrefs_list(
+            ahrefs::RELATED_TERMS,
+            ahrefs::related_task(&seed()?, market, rows)?,
+        ),
+        (DataSource::Ahrefs, Report::Serp) => Ok(UnitQuestion::one(
+            source,
+            Part::ahrefs(
+                ahrefs::SERP,
+                ahrefs::serp_task(&seed()?, market, 10)?,
+                10,
+                &[],
+            ),
+        )),
+        (DataSource::Semrush, Report::Overview) => Ok(UnitQuestion::one(
+            source,
+            Part::semrush(semrush::OVERVIEW, semrush::overview_task(words, market)?),
+        )),
+        (DataSource::Semrush, Report::Ideas) => semrush_list(
+            semrush::BROAD,
+            semrush::matching_task(&seed()?, market, semrush::Matching::Terms, rows)?,
+        ),
+        (DataSource::Semrush, Report::Suggestions) => semrush_list(
+            semrush::matching_report(semrush_suggestions),
+            semrush::matching_task(&seed()?, market, semrush_suggestions, rows)?,
+        ),
+        (DataSource::Semrush, Report::Related) => semrush_list(
+            semrush::RELATED,
+            semrush::related_task(&seed()?, market, rows)?,
+        ),
+        (DataSource::Semrush, Report::Serp) => Ok(UnitQuestion::one(
+            source,
+            Part::semrush(semrush::SERP, semrush::serp_task(&seed()?, market, 10)?),
+        )),
+        _ => Err(source.unsupported()),
+    }
 }
 
 /// A Wordstat keyword in the explorer's shape.
@@ -255,7 +390,27 @@ fn from_wordstat(found: &FoundKeyword) -> KeywordData {
 }
 
 /// The report read from a result list, as pages get it.
-fn read(report: Report, result: &[Value]) -> Value {
+fn read(source: DataSource, report: Report, seed: &str, result: &[Value]) -> Value {
+    let value = match (source, report) {
+        (DataSource::Ahrefs, Report::Serp) => {
+            serde_json::to_value(octopuson_ahrefs::keywords::serp_from_result(seed, result))
+        }
+        (DataSource::Ahrefs, _) => {
+            serde_json::to_value(octopuson_ahrefs::keywords::keyword_list_from_result(result))
+        }
+        (DataSource::Semrush, Report::Serp) => {
+            serde_json::to_value(octopuson_semrush::keywords::serp_from_result(seed, result))
+        }
+        (DataSource::Semrush, _) => serde_json::to_value(
+            octopuson_semrush::keywords::keyword_list_from_result(result),
+        ),
+        (DataSource::Dataforseo, _) => return read_dataforseo(report, result),
+    };
+    value.unwrap_or(Value::Null)
+}
+
+/// A DataForSEO or Wordstat report read from a result list.
+fn read_dataforseo(report: Report, result: &[Value]) -> Value {
     let value = match report {
         Report::Overview | Report::Ideas | Report::Related | Report::Suggestions => {
             serde_json::to_value(labs::list_from_result(result))
@@ -274,10 +429,10 @@ fn keywords_estimate(context: &Context<'_>, ask: Ask) -> Result<Estimate, AppErr
 
 fn get_keywords(context: &Context<'_>, ask: Ask) -> Result<Option<Fetched<Value>>, AppError> {
     let question = question(context.workspace, &ask)?;
-    let report = question.report;
+    let (source, report, seed) = (question.source, question.report, question.seed.clone());
     context
         .workspace
-        .kept(&question.paid, |result| read(report, result))
+        .kept(&question.paid, |result| read(source, report, &seed, result))
 }
 
 fn fetch_keywords(context: &Context<'_>, ask: Ask) -> Result<Fetched<Value>, AppError> {
@@ -286,11 +441,16 @@ fn fetch_keywords(context: &Context<'_>, ask: Ask) -> Result<Fetched<Value>, App
         market,
         seed,
         paid,
+        source,
+        unit,
     } = question(context.workspace, &ask)?;
     context.workspace.fetch(
         &paid,
         ask.force,
         |route| {
+            if let Some((unit, price)) = &unit {
+                return unit.ask(route, *price);
+            }
             if report == Report::Wordstat {
                 let secrets = |_: &str, name: &str| route.key(name).ok();
                 let source = SourceContext {
@@ -317,7 +477,7 @@ fn fetch_keywords(context: &Context<'_>, ask: Ask) -> Result<Fetched<Value>, App
             let client = Client::new(route.transport, &credentials)?;
             Ok(client.post(paid.endpoint, &paid.task)?.into())
         },
-        |result| read(report, result),
+        |result| read(source, report, &seed, result),
     )
 }
 

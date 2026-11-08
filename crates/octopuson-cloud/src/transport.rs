@@ -19,8 +19,17 @@ const KEPT_HEADERS: &[&str] = &[
 ];
 
 /// Whether `path` matches a gateway route pattern: `*` is one segment (or part of one), `**`
-/// any number of segments.
+/// any number of segments. A trailing slash on either does not count, as on the gateway
+/// (`/analytics/v1/`); the root stays `/`.
 pub fn matches_pattern(path: &str, pattern: &str) -> bool {
+    let trimmed = |text: &str| -> String {
+        if text.len() > 1 {
+            text.strip_suffix('/').unwrap_or(text).to_owned()
+        } else {
+            text.to_owned()
+        }
+    };
+    let (path, pattern) = (trimmed(path), trimmed(pattern));
     let parts: Vec<&str> = path.split('/').skip(1).collect();
     let wanted: Vec<&str> = pattern.split('/').skip(1).collect();
     matches_from(&parts, &wanted)
@@ -131,8 +140,11 @@ impl<T: HttpTransport> CreditTransport<T> {
             .collect();
         let routed = candidates.iter().find(|connector| {
             connector.routes.iter().any(|route| {
-                route.method.eq_ignore_ascii_case(request.method.as_str())
-                    && matches_pattern(url.path(), &route.path)
+                route.allows(
+                    request.method.as_str(),
+                    url.path(),
+                    url.query().unwrap_or_default(),
+                )
             })
         });
         routed

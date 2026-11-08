@@ -4,10 +4,13 @@ import { catalogEntry, type ConnectorInput, connectorSchema, secretNames } from 
 import { digest, masterKey, newDeviceCode, newToken, normalizeUserCode, open, sameDigest, seal } from "./crypto.ts";
 import { parsePath, select, selectNumber } from "./jsonpath.ts";
 import { creditsToMicros, microsToCredits, usdToMicros } from "./money.ts";
-import { chargeFor, holdFor, settle } from "./pricing.ts";
+import { chargeFor, csvDataLines, holdFor, settle, textError } from "./pricing.ts";
 import { providerBalance, testConnector } from "./probe.ts";
-import { matchesPattern, normalizePath, routeAllowed, routePattern } from "./routes.ts";
+import { matchesPattern, matchesQuery, normalizePath, routeAllowed, routePattern } from "./routes.ts";
 import { SEED_CONNECTORS } from "./seeds.ts";
+
+const seed = (id: string) => connectorSchema.parse(SEED_CONNECTORS.find((candidate) => candidate.id === id));
+const csv = (text: string) => Buffer.from(text, "utf8");
 
 const KEY = Buffer.alloc(32, 7);
 
@@ -106,6 +109,51 @@ describe("routes", () => {
     expect(routePattern(routes, "POST", "/v3/serp/x")).toBe("/v3/serp/**");
     expect(routePattern(routes, "GET", "/v3/serp/x")).toBe("?");
   });
+
+  it("matches the root and ignores a trailing slash", () => {
+    expect(normalizePath("/")).toBe("/");
+    expect(matchesPattern("/", "/")).toBe(true);
+    expect(matchesPattern("/search", "/")).toBe(false);
+    expect(matchesPattern("/", "/*")).toBe(false);
+    expect(matchesPattern("/analytics/v1", "/analytics/v1/")).toBe(true);
+    expect(matchesPattern("/analytics/v1/", "/analytics/v1")).toBe(true);
+    expect(matchesPattern("/analytics/v1/x", "/analytics/v1/")).toBe(false);
+  });
+
+  it("limits a route to query values, each given once", () => {
+    const query = { type: ["domain_rank", "phrase_this"] };
+    const search = (text: string) => new URLSearchParams(text);
+    expect(matchesQuery(search("type=domain_rank&domain=example.com"), query)).toBe(true);
+    expect(matchesQuery(search("domain=example.com&type=phrase_this"), query)).toBe(true);
+    expect(matchesQuery(search("t%79pe=domain_rank"), query)).toBe(true);
+    expect(matchesQuery(undefined, undefined)).toBe(true);
+    for (const refused of [
+      "",
+      "domain=example.com",
+      "type=backlinks",
+      "type=DOMAIN_RANK",
+      "type=domain_rank&type=domain_rank",
+      "type=domain_rank&type=backlinks",
+      "type=domain_rank&Type=backlinks",
+      "type=domain_rank&type[]=backlinks",
+      "TYPE=domain_rank",
+    ]) {
+      expect(matchesQuery(search(refused), query), refused).toBe(false);
+    }
+    expect(matchesQuery(undefined, query)).toBe(false);
+
+    const routes = [
+      { method: "GET", path: "/", query },
+      { method: "GET", path: "/analytics/v1/", query: { type: ["backlinks"] } },
+    ];
+    expect(routeAllowed(routes, [], "GET", "/", search("type=domain_rank"))).toBe(true);
+    expect(routeAllowed(routes, [], "GET", "/", search("type=backlinks"))).toBe(false);
+    expect(routeAllowed(routes, [], "GET", "/")).toBe(false);
+    expect(routeAllowed(routes, [], "GET", "/analytics/v1", search("type=backlinks"))).toBe(true);
+    expect(routeAllowed(routes, ["/analytics/**"], "GET", "/analytics/v1", search("type=backlinks"))).toBe(false);
+    expect(routePattern(routes, "GET", "/analytics/v1", search("type=backlinks"))).toBe("/analytics/v1/");
+    expect(routePattern(routes, "GET", "/analytics/v1", search("type=domain_rank"))).toBe("?");
+  });
 });
 
 describe("crypto", () => {
@@ -178,6 +226,34 @@ describe("connector schema", () => {
     ).toThrow(/JSONPath/);
   });
 
+  it("takes routes at the root and with query values, and prices every CSV report", () => {
+    const root = { method: "GET" as const, path: "/", query: { type: ["domain_rank"] } };
+    expect(connector({ routes: [root] }).routes[0]).toEqual(root);
+    expect(connector({ routes: [{ method: "GET", path: "/analytics/v1/" }] }).routes[0]?.path).toBe("/analytics/v1/");
+    expect(connector().routes[0]).not.toHaveProperty("query");
+    expect(() => connector({ routes: [{ method: "GET", path: "/" }] })).toThrow(/root/);
+    expect(() => connector({ routes: [{ method: "GET", path: "//" }] })).toThrow();
+    expect(() => connector({ routes: [{ ...root, query: {} }] })).toThrow();
+    expect(() => connector({ routes: [{ ...root, query: { type: [] } }] })).toThrow();
+    expect(() => connector({ routes: [{ ...root, query: { "ty pe": ["x"] } }] })).toThrow();
+
+    const pricing = (cost: unknown) => ({ cost, hold_usd: 1 }) as ConnectorInput["pricing"];
+    const lines = { from: "csv_lines", param: "type", units_per_line: { domain_rank: 10 }, units_per_request: { backlinks_overview: 40 }, usd_per_unit: 0.00005 };
+    expect(connector({ routes: [{ ...root, query: { type: ["domain_rank", "backlinks_overview"] } }], pricing: pricing(lines) }).pricing.cost).toEqual(lines);
+    // A report without a price, or a route without reports, could be forwarded and not charged.
+    expect(() => connector({ routes: [{ ...root, query: { type: ["domain_rank", "phrase_kdi"] } }], pricing: pricing(lines) })).toThrow(/units/);
+    expect(() => connector({ routes: [{ method: "GET", path: "/search" }], pricing: pricing(lines) })).toThrow(/units/);
+    expect(() => connector({ routes: [{ ...root, query: { type: ["toString"] } }], pricing: pricing(lines) })).toThrow(/units/);
+
+    const units = connector({ pricing: pricing({ from: "header", name: "x-api-units-cost-total-actual", usd_per_unit: 0.00065 }) });
+    expect(units.pricing.cost).toEqual({ from: "header", name: "x-api-units-cost-total-actual", usd_per_unit: 0.00065 });
+    expect(() => connector({ pricing: pricing({ from: "header", name: "x units", usd_per_unit: 1 }) })).toThrow();
+    expect(() => connector({ pricing: pricing({ from: "header", name: "x-units", usd_per_unit: 0 }) })).toThrow();
+    const text = connector({ pricing: { cost: { from: "fixed", usd: 0 }, hold_usd: 1, text_error: { prefix: "ERROR" } } });
+    expect(text.pricing.text_error).toEqual({ prefix: "ERROR", empty: [], account: [] });
+    expect(() => connector({ pricing: { cost: { from: "fixed", usd: 0 }, hold_usd: 1, text_error: { prefix: "ERR.*" } } })).toThrow();
+  });
+
   it("needs a route for the test request's method", () => {
     expect(() => connector({ test: { method: "GET", path: "/v1/search" } })).toThrow(/test/);
   });
@@ -201,11 +277,17 @@ describe("connector schema", () => {
       0.35,
     );
     expect(own?.price_multiplier).toBeCloseTo(1.5);
+    // The query values a route is limited to reach the programs; routes without them have none.
+    const semrush = catalogEntry({ ...seed("semrush"), status: "test" }, 0.35);
+    expect(semrush?.routes.map((route) => route.path)).toEqual(["/", "/analytics/v1/"]);
+    expect(semrush?.routes[1]?.query).toEqual({ type: ["backlinks_overview", "backlinks", "backlinks_refdomains", "backlinks_anchors", "backlinks_historical"] });
+    expect(semrush?.routes[0]?.query?.type).toContain("domain_rank");
+    expect(entry?.routes[0]).not.toHaveProperty("query");
   });
 
   it("seeds valid drafts whose routes cover what the apps call", () => {
     const seeds = SEED_CONNECTORS.map((seed) => connectorSchema.parse(seed));
-    expect(seeds.map((seed) => seed.id)).toEqual(["dataforseo", "serpapi", "serper", "yandex-search", "wordstat"]);
+    expect(seeds.map((seed) => seed.id)).toEqual(["dataforseo", "serpapi", "serper", "yandex-search", "wordstat", "ahrefs", "semrush"]);
     for (const seed of seeds) {
       expect(seed.status).toBe("draft");
       expect(seed.terms.confirmed).toBe(false);
@@ -258,6 +340,55 @@ describe("connector schema", () => {
     expect(allowed("wordstat", "POST", "/v2/web/search")).toBe(false);
     expect(byId.serpapi!.strip_query).toEqual(["api_key"]);
   });
+
+  it("seeds Ahrefs and Semrush locked: drafts, terms unconfirmed, answers never shared", () => {
+    for (const id of ["ahrefs", "semrush"]) {
+      const locked = seed(id);
+      expect(locked.status).toBe("draft");
+      expect(locked.terms.confirmed).toBe(false);
+      expect(locked.terms.note).toMatch(/written agreement/);
+      expect(locked.cache.enabled).toBe(false);
+      expect(locked.cache.rules.every((rule) => rule.hours === 0)).toBe(true);
+      expect(() => connectorSchema.parse({ ...locked, status: "active" })).toThrow(/terms/);
+    }
+    const ahrefs = seed("ahrefs");
+    expect(ahrefs.upstream).toBe("https://api.ahrefs.com");
+    expect(ahrefs.auth).toEqual({ type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" });
+    const ahrefsAllows = (method: string, path: string) => routeAllowed(ahrefs.routes, ahrefs.deny, method, path);
+    for (const path of [
+      "/v3/site-explorer/domain-rating",
+      "/v3/site-explorer/backlinks",
+      "/v3/site-explorer/organic-keywords",
+      "/v3/keywords-explorer/overview",
+      "/v3/serp-overview/serp-overview",
+      "/v3/subscription-info/limits-and-usage",
+    ]) {
+      expect(ahrefsAllows("GET", path), path).toBe(true);
+    }
+    expect(ahrefsAllows("POST", "/v3/site-explorer/domain-rating")).toBe(false);
+    expect(ahrefsAllows("GET", "/v3/site-explorer/a/b")).toBe(false);
+    expect(ahrefsAllows("GET", "/v3/management/projects")).toBe(false);
+    expect(ahrefsAllows("GET", "/v3/site-audit/projects")).toBe(false);
+
+    const semrush = seed("semrush");
+    expect(semrush.upstream).toBe("https://api.semrush.com");
+    expect(semrush.auth).toEqual({ type: "query", param: "key", secret: "api_key" });
+    expect(semrush.strip_query).toEqual(["key"]);
+    const semrushAllows = (path: string, query: string) => routeAllowed(semrush.routes, semrush.deny, "GET", path, new URLSearchParams(query));
+    for (const type of ["domain_rank", "domain_rank_history", "domain_organic", "domain_organic_organic", "domain_organic_unique", "domain_domains", "phrase_this", "phrase_these", "phrase_fullsearch", "phrase_related", "phrase_questions", "phrase_kdi", "phrase_organic"]) {
+      expect(semrushAllows("/", `type=${type}&database=tr`), type).toBe(true);
+      expect(semrushAllows("/analytics/v1", `type=${type}`), type).toBe(false);
+    }
+    for (const type of ["backlinks_overview", "backlinks", "backlinks_refdomains", "backlinks_anchors", "backlinks_historical"]) {
+      expect(semrushAllows("/analytics/v1", `type=${type}&target=example.com`), type).toBe(true);
+      expect(semrushAllows("/", `type=${type}`), type).toBe(false);
+    }
+    expect(semrushAllows("/", "database=tr")).toBe(false);
+    expect(semrushAllows("/", "type=domain_adwords")).toBe(false);
+    expect(semrushAllows("/management/v1/projects", "type=domain_rank")).toBe(false);
+    expect(semrushAllows("/analytics/ta/api/v3/summary", "type=domain_rank")).toBe(false);
+    expect(routeAllowed(semrush.routes, semrush.deny, "POST", "/", new URLSearchParams("type=domain_rank"))).toBe(false);
+  });
 });
 
 describe("pricing", () => {
@@ -296,6 +427,62 @@ describe("pricing", () => {
     expect(settle(items, 0, 200, { items: [1, 2, 3] }).chargeMicros).toBe(5000);
   });
 
+  it("reads Ahrefs units from the response header", () => {
+    const ahrefs = seed("ahrefs");
+    const spent = (value: string | null) => ({ headers: new Headers(value === null ? {} : { "x-api-units-cost-total-actual": value }) });
+    // 150 units at $0.00065: $0.0975 upstream, plus 35%.
+    expect(settle(ahrefs, 0.35, 200, { domain: { domain_rating: 91 } }, spent("150"))).toEqual({ error: false, upstreamMicros: 97_500, chargeMicros: 131_625 });
+    expect(settle(ahrefs, 0.35, 200, {}, spent(" 50 ")).upstreamMicros).toBe(32_500);
+    for (const nothing of [null, "", "0", "-3", "many"]) {
+      expect(settle(ahrefs, 0.35, 200, {}, spent(nothing)).chargeMicros, String(nothing)).toBe(0);
+    }
+    expect(settle(ahrefs, 0.35, 400, { error: "invalid target" }, spent("50"))).toMatchObject({ error: true, chargeMicros: 0 });
+    expect(holdFor(ahrefs, "GET", "/v3/site-explorer/backlinks")).toBe(2_000_000);
+  });
+
+  it("counts the data lines of CSV answers", () => {
+    expect(csvDataLines(csv(""))).toBe(0);
+    expect(csvDataLines(csv("Domain;Rank"))).toBe(0);
+    expect(csvDataLines(csv("Domain;Rank\n"))).toBe(0);
+    expect(csvDataLines(csv("Domain;Rank\nexample.com;1"))).toBe(1);
+    expect(csvDataLines(csv("Domain;Rank\r\na.com;1\r\nb.com;2\r\n\r\n  \n"))).toBe(2);
+  });
+
+  it("prices Semrush CSV answers per line by report", () => {
+    const semrush = seed("semrush");
+    const reply = (type: string, text: string) => ({ raw: csv(text), query: new URLSearchParams({ type, domain: "example.com", key: "users-own-key" }) });
+    const lines = (count: number) => ["Keyword;Position", ...Array.from({ length: count }, (_, i) => `kahve ${i};${i + 1}`)].join("\n");
+    // 4 lines at 10 units, $0.00005 a unit: $0.002 upstream, plus 35%.
+    expect(settle(semrush, 0.35, 200, null, reply("domain_organic", lines(4)))).toEqual({ error: false, upstreamMicros: 2000, chargeMicros: 2700 });
+    expect(settle(semrush, 0.35, 200, null, reply("domain_domains", lines(3))).upstreamMicros).toBe(12_000);
+    expect(settle(semrush, 0.35, 200, null, reply("phrase_kdi", lines(2))).upstreamMicros).toBe(5000);
+    expect(settle(semrush, 0.35, 200, null, reply("backlinks", lines(10))).upstreamMicros).toBe(20_000);
+    // The backlinks overview costs 40 units a request, however many lines.
+    expect(settle(semrush, 0.35, 200, null, reply("backlinks_overview", lines(1))).upstreamMicros).toBe(2000);
+    expect(settle(semrush, 0.35, 200, null, reply("backlinks_overview", lines(4))).upstreamMicros).toBe(2000);
+    expect(settle(semrush, 0.35, 200, null, reply("domain_rank", "Domain;Rank\n")).chargeMicros).toBe(0);
+    expect(settle(semrush, 0.35, 200, null, reply("not_a_report", lines(5))).chargeMicros).toBe(0);
+    expect(settle(semrush, 0.35, 500, null, reply("domain_organic", lines(3)))).toMatchObject({ error: true, chargeMicros: 0 });
+    const search = (query: string) => new URLSearchParams(query);
+    expect(holdFor(semrush, "GET", "/", search("type=domain_organic"))).toBe(1_000_000);
+    expect(holdFor(semrush, "GET", "/analytics/v1", search("type=backlinks"))).toBe(3_000_000);
+  });
+
+  it("reads Semrush's plain-text errors: nothing found is a free empty answer", () => {
+    const semrush = seed("semrush");
+    const reply = (text: string, type = "backlinks_overview") => ({ raw: csv(text), query: new URLSearchParams({ type }) });
+    expect(settle(semrush, 0.35, 200, null, reply("ERROR 50 :: NOTHING FOUND\n"))).toEqual({ error: false, upstreamMicros: 0, chargeMicros: 0 });
+    expect(settle(semrush, 0.35, 200, null, reply("ERROR 50 :: NOTHING FOUND", "domain_organic"))).toEqual({ error: false, upstreamMicros: 0, chargeMicros: 0 });
+    expect(settle(semrush, 0.35, 200, null, reply("ERROR 40 :: MANDATORY PARAMETER NOT SET (target)"))).toMatchObject({ error: true, chargeMicros: 0 });
+    expect(textError(semrush, csv("ERROR 50 :: NOTHING FOUND"))).toEqual({ code: 50, kind: "empty", message: "ERROR 50 :: NOTHING FOUND" });
+    expect(textError(semrush, csv("ERROR 132 :: API UNITS BALANCE IS ZERO\r\n"))).toEqual({ code: 132, kind: "account", message: "ERROR 132 :: API UNITS BALANCE IS ZERO" });
+    expect(textError(semrush, csv("ERROR 40 :: MANDATORY PARAMETER NOT SET"))?.kind).toBe("error");
+    expect(textError(semrush, csv("Keyword;Position\nERROR 50 :: x;1"))).toBeUndefined();
+    expect(textError(semrush, null)).toBeUndefined();
+    // Only connectors that say so read plain-text errors.
+    expect(textError(seed("serpapi"), csv("ERROR 50 :: NOTHING FOUND"))).toBeUndefined();
+  });
+
   it("charges errors only when told to", () => {
     const charging = connector({
       pricing: { cost: { from: "json", path: "$.cost" }, hold_usd: 0.1, charge_on_error: true },
@@ -332,6 +519,19 @@ describe("admin probes", () => {
     });
     expect(result.value).toBe(48.25);
     expect(dataforseo.balance?.warn_below).toBe(20);
+  });
+
+  it("prices the Semrush test request by its report", async () => {
+    const semrush = seed("semrush");
+    const result = await testConnector(semrush, { api_key: "semrush-key-123456" }, 0.35, async (request) => {
+      const url = new URL(request.url);
+      expect(url.origin + url.pathname).toBe("https://api.semrush.com/");
+      expect(url.searchParams.get("type")).toBe("domain_rank");
+      expect(url.searchParams.getAll("key")).toEqual(["semrush-key-123456"]);
+      return new Response(`Domain;Rank;Key\noctopuson.com;1;semrush-key-123456\n`, { headers: { "content-type": "text/csv" } });
+    });
+    expect(result).toMatchObject({ status: 200, error: false, upstreamMicros: 500, chargeMicros: 675 });
+    expect(result.preview).not.toContain("semrush-key-123456");
   });
 
   it("writes injected fields into test bodies", async () => {

@@ -16,6 +16,7 @@ use serde_json::Value;
 
 use crate::fetch::{Estimate, Fetched, Paid};
 use crate::router::{Context, Router};
+use crate::unit_sources::{DataSource, Part, UnitQuestion, ahrefs_query, part_of, semrush_query};
 use crate::{AppError, Workspace};
 
 /// Module id, in spending records.
@@ -76,16 +77,25 @@ struct Ask {
     /// Pay for fresh data even while the kept answer is fresh.
     #[serde(default)]
     force: bool,
+    /// The source asked: DataForSEO, Ahrefs or Semrush.
+    #[serde(default)]
+    provider: DataSource,
 }
 
 /// Fewest months of history asked for.
 const MIN_MONTHS: u32 = 6;
+
+/// Most months of history asked of Ahrefs or Semrush.
+const MAX_UNIT_MONTHS: u32 = 120;
 
 struct Question {
     report: Report,
     domain: String,
     market: Market,
     paid: Paid<'static>,
+    source: DataSource,
+    /// The question to Ahrefs or Semrush, with the price of 1,000 units.
+    unit: Option<(UnitQuestion, f64)>,
 }
 
 impl Report {
@@ -98,6 +108,7 @@ impl Report {
     }
 }
 
+#[allow(clippy::too_many_lines)] // one arm per report
 fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
     let project: ProjectRow = workspace.store()?.project(ask.project_id)?;
     let domain = ask
@@ -108,6 +119,18 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
         .unwrap_or_else(|| project.domain.clone());
     let market = super::market_of(&project, ask.market.as_deref())?;
     let rows = site::rows(ask.limit.unwrap_or(DEFAULT_ROWS));
+    if ask.provider != DataSource::Dataforseo {
+        let unit = unit_question(ask, &domain, &market, rows)?;
+        let price = workspace.units_price(ask.provider)?;
+        return Ok(Question {
+            report: ask.report,
+            paid: unit.paid(MODULE, CacheClass::Domain, Some(ask.project_id), price),
+            domain,
+            market,
+            source: ask.provider,
+            unit: Some((unit, price)),
+        });
+    }
     let (endpoint, mut task, estimate_usd) = match ask.report {
         Report::Summary => (
             labs::DOMAIN_OVERVIEW,
@@ -176,6 +199,8 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
         report: ask.report,
         domain,
         market,
+        source: DataSource::Dataforseo,
+        unit: None,
         paid: Paid {
             travels,
             module: MODULE,
@@ -189,8 +214,175 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
     })
 }
 
+/// The question of a report to Ahrefs or Semrush.
+#[allow(clippy::too_many_lines)] // one arm per report
+fn unit_question(
+    ask: &Ask,
+    domain: &str,
+    market: &Market,
+    rows: u32,
+) -> Result<UnitQuestion, AppError> {
+    use octopuson_ahrefs::site as ahrefs;
+    use octopuson_semrush::domain as semrush;
+    let source = ask.provider;
+    let months = ask
+        .months
+        .unwrap_or(site::HISTORY_MONTHS)
+        .clamp(MIN_MONTHS, MAX_UNIT_MONTHS);
+    let query = ask.query.as_ref();
+    if ask.report != Report::Keywords && query.is_some_and(|query| !query.is_empty()) {
+        return Err(AppError::Invalid(
+            "query: this report is not filtered".to_owned(),
+        ));
+    }
+    Ok(match (source, ask.report) {
+        (DataSource::Ahrefs, Report::Summary) => UnitQuestion {
+            source,
+            parts: vec![
+                Part::ahrefs(
+                    ahrefs::METRICS,
+                    ahrefs::metrics_task(domain, market)?,
+                    1,
+                    &[],
+                ),
+                Part::ahrefs(
+                    ahrefs::KEYWORDS_HISTORY,
+                    ahrefs::keywords_history_task(domain, market, 1)?,
+                    2,
+                    &[],
+                ),
+            ],
+        },
+        (DataSource::Ahrefs, Report::History) => UnitQuestion {
+            source,
+            parts: vec![
+                Part::ahrefs(
+                    ahrefs::METRICS_HISTORY,
+                    ahrefs::metrics_history_task(domain, market, months)?,
+                    months + 1,
+                    &[],
+                ),
+                Part::ahrefs(
+                    ahrefs::KEYWORDS_HISTORY,
+                    ahrefs::keywords_history_task(domain, market, months)?,
+                    months + 1,
+                    &[],
+                ),
+            ],
+        },
+        (DataSource::Ahrefs, Report::Keywords) => {
+            let mut task = ahrefs::organic_keywords_task(domain, market, rows, ask.set)?;
+            let extra = ahrefs_query(
+                &mut task,
+                query,
+                Some(octopuson_ahrefs::query::ORGANIC_KEYWORD_FIELDS),
+            )?;
+            UnitQuestion::one(
+                source,
+                Part::ahrefs(ahrefs::ORGANIC_KEYWORDS, task, rows, &extra),
+            )
+        }
+        (DataSource::Ahrefs, Report::Pages) => UnitQuestion::one(
+            source,
+            Part::ahrefs(
+                ahrefs::TOP_PAGES,
+                ahrefs::pages_task(domain, market, rows)?,
+                rows,
+                &[],
+            ),
+        ),
+        (DataSource::Ahrefs, Report::Competitors) => UnitQuestion::one(
+            source,
+            Part::ahrefs(
+                ahrefs::COMPETITORS,
+                ahrefs::competitors_task(domain, market, rows)?,
+                rows,
+                &[],
+            ),
+        ),
+        (DataSource::Semrush, Report::Summary) => UnitQuestion::one(
+            source,
+            Part::semrush(semrush::OVERVIEW, semrush::overview_task(domain, market)?),
+        ),
+        (DataSource::Semrush, Report::History) => UnitQuestion::one(
+            source,
+            Part::semrush(
+                semrush::HISTORY,
+                semrush::history_task(domain, market, months)?,
+            ),
+        ),
+        (DataSource::Semrush, Report::Keywords) => {
+            let mut task = semrush::keywords_task(domain, market, rows, ask.set)?;
+            semrush_query(
+                &mut task,
+                query,
+                Some(octopuson_semrush::query::DOMAIN_KEYWORD_FIELDS),
+            )?;
+            UnitQuestion::one(
+                source,
+                Part::semrush(semrush::keywords_report(ask.set), task),
+            )
+        }
+        (DataSource::Semrush, Report::Pages) => UnitQuestion::one(
+            source,
+            Part::semrush(semrush::PAGES, semrush::pages_task(domain, market, rows)?),
+        ),
+        (DataSource::Semrush, Report::Competitors) => UnitQuestion::one(
+            source,
+            Part::semrush(
+                semrush::COMPETITORS,
+                semrush::competitors_task(domain, market, rows)?,
+            ),
+        ),
+        _ => return Err(source.unsupported()),
+    })
+}
+
+/// A report of Ahrefs or Semrush read from a result list, as pages get it.
+fn read_unit(source: DataSource, report: Report, domain: &str, result: &[Value]) -> Value {
+    use octopuson_ahrefs::site as ahrefs;
+    use octopuson_semrush::domain as semrush;
+    let value = match (source, report) {
+        (DataSource::Ahrefs, Report::Summary) => serde_json::to_value(
+            ahrefs::overview_from_results(domain, part_of(result, 0), part_of(result, 1)),
+        ),
+        (DataSource::Ahrefs, Report::History) => serde_json::to_value(
+            ahrefs::history_from_results(part_of(result, 0), part_of(result, 1)),
+        ),
+        (DataSource::Ahrefs, Report::Keywords) => {
+            serde_json::to_value(ahrefs::ranked_keywords_from_result(result))
+        }
+        (DataSource::Ahrefs, Report::Pages) => {
+            serde_json::to_value(ahrefs::pages_from_result(result))
+        }
+        (DataSource::Ahrefs, Report::Competitors) => {
+            serde_json::to_value(ahrefs::competitors_from_result(domain, result))
+        }
+        (DataSource::Semrush, Report::Summary) => {
+            serde_json::to_value(semrush::overview_from_result(domain, result))
+        }
+        (DataSource::Semrush, Report::History) => {
+            serde_json::to_value(semrush::history_from_result(result))
+        }
+        (DataSource::Semrush, Report::Keywords) => {
+            serde_json::to_value(semrush::keywords_from_result(result))
+        }
+        (DataSource::Semrush, Report::Pages) => {
+            serde_json::to_value(semrush::pages_from_result(result))
+        }
+        (DataSource::Semrush, Report::Competitors) => {
+            serde_json::to_value(semrush::competitors_from_result(domain, result))
+        }
+        _ => Ok(Value::Null),
+    };
+    value.unwrap_or(Value::Null)
+}
+
 /// The report read from a result list, as pages get it.
-fn read(report: Report, domain: &str, result: &[Value]) -> Value {
+fn read(source: DataSource, report: Report, domain: &str, result: &[Value]) -> Value {
+    if source != DataSource::Dataforseo {
+        return read_unit(source, report, domain, result);
+    }
     let value = match report {
         Report::Summary => serde_json::to_value(DomainOverview::from_result(domain, result)),
         Report::History => serde_json::to_value(site::history_from_result(result)),
@@ -211,10 +403,10 @@ fn overview_estimate(context: &Context<'_>, ask: Ask) -> Result<Estimate, AppErr
 
 fn get_overview(context: &Context<'_>, ask: Ask) -> Result<Option<Fetched<Value>>, AppError> {
     let question = question(context.workspace, &ask)?;
-    let (report, domain) = (question.report, question.domain.clone());
-    context
-        .workspace
-        .kept(&question.paid, |result| read(report, &domain, result))
+    let (source, report, domain) = (question.source, question.report, question.domain.clone());
+    context.workspace.kept(&question.paid, |result| {
+        read(source, report, &domain, result)
+    })
 }
 
 fn fetch_overview(context: &Context<'_>, ask: Ask) -> Result<Fetched<Value>, AppError> {
@@ -223,17 +415,26 @@ fn fetch_overview(context: &Context<'_>, ask: Ask) -> Result<Fetched<Value>, App
         domain,
         market,
         paid,
+        source,
+        unit,
     } = question(context.workspace, &ask)?;
     let fetched = context.workspace.fetch(
         &paid,
         ask.force,
         |route| {
+            if let Some((unit, price)) = &unit {
+                return unit.ask(route, *price);
+            }
             let credentials = route.key(octopuson_dataforseo::SECRET)?;
             let client = Client::new(route.transport, &credentials)?;
             Ok(client.post(paid.endpoint, &paid.task)?.into())
         },
-        |result| read(report, &domain, result),
+        |result| read(source, report, &domain, result),
     )?;
+    // Ahrefs' and Semrush's numbers are not kept beyond their answers (their licences).
+    if source != DataSource::Dataforseo {
+        return Ok(fetched);
+    }
     if report == Report::Summary {
         super::history::note_domain(
             context.workspace,

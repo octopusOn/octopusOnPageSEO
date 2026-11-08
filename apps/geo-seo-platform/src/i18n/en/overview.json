@@ -179,5 +179,7 @@
   "compareType": "Add a domain to the comparison",
   "compareTypePlaceholder": "Domains to compare: other.com, another.co.uk",
   "compareAdd": "Compare",
-  "compareRemove": "Remove {domain} from the comparison"
+  "compareRemove": "Remove {domain} from the comparison",
+  "costUnits": "≈ {units} units · {usd} (with your own key)",
+  "pos13": "1–3"
 }

@@ -26,6 +26,7 @@ pub mod settings;
 pub mod snapshot;
 pub mod sources;
 pub mod sync;
+pub mod unit_sources;
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -146,6 +147,32 @@ impl From<DfsError> for AppError {
         }
     }
 }
+
+/// The error of a source priced in API units, named for people.
+macro_rules! unit_source_error {
+    ($error:ty, $name:literal) => {
+        impl From<$error> for AppError {
+            fn from(error: $error) -> Self {
+                type E = $error;
+                let text = format!(concat!($name, ": {}"), error);
+                match error {
+                    E::Config(message) => Self::Invalid(format!(concat!($name, ": {}"), message)),
+                    E::Unsupported(message) => {
+                        Self::Unsupported(format!(concat!($name, ": {}"), message))
+                    }
+                    E::Auth(_) => Self::Auth(text),
+                    E::Quota(_) => Self::Quota(text),
+                    E::RateLimited { retry_after } => Self::RateLimited { retry_after },
+                    E::Unavailable(_) | E::Transport(_) => Self::Unavailable(text),
+                    E::Rejected(_) | E::Invalid(_) => Self::Provider(text),
+                }
+            }
+        }
+    };
+}
+
+unit_source_error!(octopuson_ahrefs::AhrefsError, "Ahrefs");
+unit_source_error!(octopuson_semrush::SemrushError, "Semrush");
 
 impl From<CloudError> for AppError {
     fn from(error: CloudError) -> Self {

@@ -58,5 +58,11 @@
   "marketCountry": "Pazarın ülkesi",
   "marketLanguage": "Pazarın dili",
   "marketReset": "Projenin pazarına dön",
-  "fieldWords": "Kelime sayısı"
+  "fieldWords": "Kelime sayısı",
+  "source": "Veri kaynağı",
+  "creditAhrefs": "Ahrefs verisi · Domain Rating by Ahrefs",
+  "creditSemrush": "Semrush verisi",
+  "onlyDataforseo": "Bu rapor yalnızca DataForSEO'dan gelir.",
+  "useDataforseo": "DataForSEO'ya geç",
+  "sourceHint": "Kaynak: {source}"
 }

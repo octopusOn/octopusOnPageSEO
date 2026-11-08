@@ -103,6 +103,7 @@ import type {
   ProjectRow,
   ProjectSpec,
   ProviderInfo,
+  SourceUnits,
   RankedKeywords,
   RankMetrics,
   RankRow,
@@ -1744,6 +1745,36 @@ const providers: ProviderInfo[] = [
     signup_url: "https://www.perplexity.ai/account/api",
   },
   {
+    id: "ahrefs",
+    name: "Ahrefs",
+    modules: ["overview", "keywords", "backlinks", "gap"],
+    keys: [{ name: "api_key", state: "saved" }],
+    mode: "auto",
+    via: "own",
+    own_ready: true,
+    credit_connector: null,
+    credits_per_usd: null,
+    budget_usd: null,
+    spent_usd: 1.3,
+    signup_url: "https://app.ahrefs.com/account/api-keys",
+    unit_price: { usd_per_thousand: 0.65, default_usd_per_thousand: 0.65 },
+  },
+  {
+    id: "semrush",
+    name: "Semrush",
+    modules: ["overview", "keywords", "backlinks", "gap"],
+    keys: [{ name: "api_key", state: "unset" }],
+    mode: "auto",
+    via: null,
+    own_ready: false,
+    credit_connector: null,
+    credits_per_usd: null,
+    budget_usd: null,
+    spent_usd: 0,
+    signup_url: "https://www.semrush.com/accounts/subscription-info/api-units/",
+    unit_price: { usd_per_thousand: 0.05, default_usd_per_thousand: 0.05 },
+  },
+  {
     id: "google-api",
     name: "Google PageSpeed & CrUX",
     modules: ["audit"],
@@ -1791,8 +1822,35 @@ function domainOf(args: Record<string, unknown>): string {
   return typeof args.domain === "string" && args.domain.trim() ? args.domain.trim() : (project?.domain ?? "example.com");
 }
 
+/** Research estimates asked of Ahrefs or Semrush: priced in units at the sample price of 1,000. */
+const UNIT_ESTIMATES = ["overview_estimate", "keywords_estimate", "backlinks_estimate", "gap_estimate"];
+
+function unitEstimate(args: Record<string, unknown>): Estimate {
+  const rows = typeof args.limit === "number" ? args.limit : 100;
+  const ahrefs = args.provider === "ahrefs";
+  const units = ahrefs ? Math.max(50, rows * 41) : rows * 10;
+  const usd = (units * (ahrefs ? 0.65 : 0.05)) / 1000;
+  return { usd, credits: null, via: "own", kept: { fetched_at: NOW, fresh: true }, blocked: null, units };
+}
+
+/** Reports Ahrefs and Semrush give, by the module's commands (as the program answers). */
+const UNIT_REPORTS: Record<string, { commands: string[]; reports: string[]; first: string }> = {
+  overview: { commands: ["overview_estimate", "get_overview", "fetch_overview"], reports: ["summary", "history", "keywords", "pages", "competitors"], first: "summary" },
+  keywords: { commands: ["keywords_estimate", "get_keywords", "fetch_keywords"], reports: ["overview", "ideas", "related", "suggestions", "serp"], first: "overview" },
+  backlinks: { commands: ["backlinks_estimate", "get_backlinks", "fetch_backlinks"], reports: ["summary", "backlinks", "referring_domains", "anchors", "history"], first: "summary" },
+  gap: { commands: ["gap_estimate", "get_gap", "fetch_gap"], reports: ["keywords"], first: "missing" },
+};
+
 /** Answers a command with sample data. */
 export async function demo(command: string, args: Record<string, unknown>): Promise<unknown> {
+  if (typeof args.provider === "string" && args.provider !== "dataforseo") {
+    const module = Object.values(UNIT_REPORTS).find((entry) => entry.commands.includes(command));
+    const report = typeof args.report === "string" ? args.report : module?.first;
+    if (module && !module.reports.includes(report ?? "")) {
+      throw new CallError({ code: "unsupported", message: `${args.provider === "ahrefs" ? "Ahrefs" : "Semrush"}: this report comes from DataForSEO only` });
+    }
+    if (UNIT_ESTIMATES.includes(command)) return unitEstimate(args);
+  }
   switch (command) {
     case "app_info":
       return info;
@@ -2330,10 +2388,13 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
     case "unshare_report":
     case "send_report":
       throw new CallError({ code: "unsupported", message: "Sample data: open the program to make files, links and e-mails." });
+    case "source_units":
+      return { plan: "Lite", units_left: 148_250, units_limit: 200_000, units_used: 51_750, resets_on: "2026-11-01" } satisfies SourceUnits;
     case "set_key":
     case "remove_key":
     case "set_source_mode":
     case "set_budget":
+    case "set_unit_price":
     case "cancel_job":
     case "clear_jobs":
     case "account_logout":

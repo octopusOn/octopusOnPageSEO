@@ -5,6 +5,10 @@
 // are kept for every account, 0 hours for answers that must always be fresh. Times follow how
 // fast the data changes: result pages half a day, backlinks a day, Labs a week, monthly volumes
 // a month.
+//
+// Ahrefs and Semrush stay drafts until each gives written permission to resell: their public
+// terms allow internal use only. Their answers are never shared between accounts (cache off,
+// 0 hours), and Semrush also forbids keeping its data longer than a month.
 
 import { type ConnectorInput, connectorSchema } from "./connector.ts";
 import type { Db } from "./db/client.ts";
@@ -159,19 +163,139 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
     terms: { confirmed: false, note: "Ask Yandex whether Wordstat data may be resold." },
     status: "draft",
   },
+  {
+    id: "ahrefs",
+    name: "Ahrefs",
+    description: "Ahrefs Site Explorer, Keywords Explorer and SERP overview: backlinks, referring domains, organic keywords, traffic and keyword metrics.",
+    upstream: "https://api.ahrefs.com",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    routes: [
+      { method: "GET", path: "/v3/site-explorer/*" },
+      { method: "GET", path: "/v3/keywords-explorer/*" },
+      { method: "GET", path: "/v3/serp-overview/serp-overview" },
+      // Free: our plan's units used and left.
+      { method: "GET", path: "/v3/subscription-info/limits-and-usage" },
+    ],
+    pricing: {
+      // Ahrefs takes API units per request (at least 50, more for more rows and fields) and says
+      // how many in a header. $0.00065 is a Lite plan's price per unit: set our plan's.
+      cost: { from: "header", name: "x-api-units-cost-total-actual", usd_per_unit: 0.00065 },
+      hold_usd: 2,
+    },
+    limits: { rpm: 60, concurrency: 4, timeout_s: 60, max_body_kb: 16 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v3/**", hours: 0 }] },
+    terms: {
+      confirmed: false,
+      note: "Ahrefs Terms §12.4 and §12.7(a) allow internal use only; reselling through OctopusOn SEO credits needs a written agreement with Ahrefs.",
+    },
+    status: "draft",
+    test: { method: "GET", path: "/v3/subscription-info/limits-and-usage" },
+  },
+  {
+    id: "semrush",
+    name: "Semrush",
+    description: "Semrush domain, keyword and backlink reports: rankings and their history, organic keywords and pages, competitors, keyword difficulty and referring domains.",
+    upstream: "https://api.semrush.com",
+    auth: { type: "query", param: "key", secret: "api_key" },
+    strip_query: ["key"],
+    routes: [
+      // Domain and keyword reports, one report per `type`.
+      {
+        method: "GET",
+        path: "/",
+        query: {
+          type: [
+            "domain_rank",
+            "domain_rank_history",
+            "domain_organic",
+            "domain_organic_organic",
+            "domain_organic_unique",
+            "domain_domains",
+            "phrase_this",
+            "phrase_these",
+            "phrase_fullsearch",
+            "phrase_related",
+            "phrase_questions",
+            "phrase_kdi",
+            "phrase_organic",
+          ],
+        },
+      },
+      // Backlink reports: 40 units a line, so 1,000 lines cost $2 upstream ($2.70 with the markup).
+      {
+        method: "GET",
+        path: "/analytics/v1/",
+        query: { type: ["backlinks_overview", "backlinks", "backlinks_refdomains", "backlinks_anchors", "backlinks_historical"] },
+        hold_usd: 3,
+      },
+    ],
+    pricing: {
+      // Semrush takes API units per line of its CSV answer, a set number per report.
+      cost: {
+        from: "csv_lines",
+        param: "type",
+        units_per_line: {
+          domain_rank: 10,
+          domain_rank_history: 10,
+          domain_organic: 10,
+          domain_organic_organic: 40,
+          domain_organic_unique: 10,
+          domain_domains: 80,
+          phrase_this: 10,
+          phrase_these: 10,
+          phrase_fullsearch: 20,
+          phrase_related: 40,
+          phrase_questions: 40,
+          phrase_kdi: 50,
+          phrase_organic: 10,
+          backlinks: 40,
+          backlinks_refdomains: 40,
+          backlinks_anchors: 40,
+          backlinks_historical: 40,
+        },
+        units_per_request: { backlinks_overview: 40 },
+        usd_per_unit: 0.00005,
+      },
+      hold_usd: 1,
+      // `ERROR 50 :: NOTHING FOUND` is an empty answer; 120 to 135 are about our key, units and plan
+      // (132: no units left). Check the codes against Semrush's error table before activating.
+      text_error: { prefix: "ERROR", empty: [50], account: [120, 122, 130, 131, 132, 133, 134, 135] },
+    },
+    limits: { rpm: 120, concurrency: 4, timeout_s: 60, max_body_kb: 16 },
+    cache: {
+      enabled: false,
+      normalize: [],
+      rules: [
+        { path: "/", hours: 0 },
+        { path: "/analytics/v1/", hours: 0 },
+      ],
+    },
+    terms: {
+      confirmed: false,
+      note: "Semrush Terms of Service restriction (a) bans reselling its data, and data may not be cached for more than 1 month; reselling through OctopusOn SEO credits needs a written agreement with Semrush.",
+    },
+    status: "draft",
+    test: {
+      method: "GET",
+      path: "/",
+      query: { type: "domain_rank", domain: "octopuson.com", database: "tr", export_columns: "Dn,Rk,Or,Ot,Oc" },
+    },
+  },
 ];
 
 /**
  * Gives connectors already in the database the seeds' cache rules (`cache-rules` in the CLI):
  * each one with a seed gets a new version whose `cache` is the seed's, keeping whether the
- * cache was switched off. Returns the connectors changed.
+ * cache was switched off. A seed whose cache is off (a provider's terms) switches it off.
+ * Returns the connectors changed.
  */
 export async function applySeedCacheRules(db: Db, actorId = "system"): Promise<string[]> {
   const changed: string[] = [];
   for (const seed of SEED_CONNECTORS) {
     const current = await getConnector(db, seed.id);
     if (!current || !seed.cache) continue;
-    const cache = { ...seed.cache, enabled: current.cache.rules.length === 0 ? true : current.cache.enabled };
+    const enabled = seed.cache.enabled === false ? false : current.cache.rules.length === 0 ? true : current.cache.enabled;
+    const cache = { ...seed.cache, enabled };
     if (JSON.stringify(current.cache) === JSON.stringify(connectorSchema.parse({ ...current, cache }).cache)) continue;
     await saveConnector(db, { ...current, cache }, actorId);
     changed.push(seed.id);
@@ -179,22 +303,31 @@ export async function applySeedCacheRules(db: Db, actorId = "system"): Promise<s
   return changed;
 }
 
+/** A route as `GET /path`, with its query values sorted: `GET / type=domain_rank,phrase_this`. */
+function routeKey(route: { method: string; path: string; query?: Record<string, string[]> }): string {
+  const query = Object.entries(route.query ?? {})
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, values]) => `${name}=${[...values].sort().join(",")}`);
+  return [`${route.method} ${route.path}`, ...query].join(" ");
+}
+
 /**
  * Gives connectors already in the database the seeds' routes they lack (`routes` in the CLI): a
  * new version with the missing routes added after their own. Routes are never removed or changed,
- * so one switched off by hand (deleted) comes back only through this command. Returns the
- * connectors changed with the routes added.
+ * so one switched off by hand (deleted) comes back only through this command, and a seed route
+ * whose query values changed is added beside the old one. Returns the connectors changed with
+ * the routes added.
  */
 export async function applySeedRoutes(db: Db, actorId = "system"): Promise<{ id: string; added: string[] }[]> {
   const changed: { id: string; added: string[] }[] = [];
   for (const seed of SEED_CONNECTORS) {
     const current = await getConnector(db, seed.id);
     if (!current) continue;
-    const known = new Set(current.routes.map((route) => `${route.method} ${route.path}`));
-    const missing = seed.routes.filter((route) => !known.has(`${route.method} ${route.path}`));
+    const known = new Set(current.routes.map(routeKey));
+    const missing = seed.routes.filter((route) => !known.has(routeKey(route)));
     if (missing.length === 0) continue;
     await saveConnector(db, { ...current, routes: [...current.routes, ...missing] }, actorId);
-    changed.push({ id: seed.id, added: missing.map((route) => `${route.method} ${route.path}`) });
+    changed.push({ id: seed.id, added: missing.map(routeKey) });
   }
   return changed;
 }

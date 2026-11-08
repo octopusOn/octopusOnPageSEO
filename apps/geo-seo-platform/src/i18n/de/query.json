@@ -58,5 +58,11 @@
   "marketCountry": "Land des Markts",
   "marketLanguage": "Sprache des Markts",
   "marketReset": "Zurück zum Markt des Projekts",
-  "fieldWords": "Wortanzahl"
+  "fieldWords": "Wortanzahl",
+  "source": "Datenquelle",
+  "creditAhrefs": "Ahrefs-Daten · Domain Rating by Ahrefs",
+  "creditSemrush": "Semrush-Daten",
+  "onlyDataforseo": "Dieser Bericht kommt nur von DataForSEO.",
+  "useDataforseo": "DataForSEO verwenden",
+  "sourceHint": "Quelle: {source}"
 }

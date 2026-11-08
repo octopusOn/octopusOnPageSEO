@@ -27,12 +27,22 @@ pub struct Settings {
     /// keeps for every account (ADR 0079).
     #[serde(default)]
     pub fresh_only: bool,
+    /// US dollars per 1,000 API units per source id, for sources priced in units (Ahrefs,
+    /// Semrush); the source's default when missing.
+    #[serde(default)]
+    pub unit_prices: BTreeMap<String, f64>,
 }
 
 impl Settings {
     /// The mode of a source.
     pub fn mode(&self, source: &str) -> SourceMode {
         self.modes.get(source).copied().unwrap_or_default()
+    }
+
+    /// US dollars per 1,000 API units of a source priced in units; `None` for other sources.
+    pub fn unit_price(&self, source: &str) -> Option<f64> {
+        let default = crate::sources::default_unit_price(source)?;
+        Some(self.unit_prices.get(source).copied().unwrap_or(default))
     }
 
     /// The settings cleaned for `host`.
@@ -48,6 +58,15 @@ impl Settings {
         {
             return Err(AppError::Invalid(
                 "budgets: a budget is a positive amount of US dollars".to_owned(),
+            ));
+        }
+        if self
+            .unit_prices
+            .values()
+            .any(|price| !price.is_finite() || *price < 0.0)
+        {
+            return Err(AppError::Invalid(
+                "unit_prices: a price is a positive amount of US dollars".to_owned(),
             ));
         }
         self.proxy = self

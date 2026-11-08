@@ -40,6 +40,8 @@ const SECRETS: Record<string, Record<string, string>> = {
   serper: { api_key: "serper-secret-key-123" },
   "yandex-search": { api_key: "yc-secret-api-key", folder_id: "b1gfolder123" },
   wordstat: { api_key: "yc-secret-api-key", folder_id: "b1gfolder123" },
+  ahrefs: { api_key: "ahrefs-secret-key-123" },
+  semrush: { api_key: "semrush-secret-key-123" },
 };
 
 type Handler = (request: Request) => Promise<Response> | Response;
@@ -629,5 +631,151 @@ describe("shared cache", () => {
     expect(await sent[0]!.text()).toContain("b1gfolder123");
     const [row] = await db.select().from(schema.answerCache).where(eq(schema.answerCache.connectorId, "yandex-search"));
     expect(row?.body.toString("latin1")).not.toContain("b1gfolder123");
+  });
+});
+
+describe("Ahrefs and Semrush", () => {
+  const csv = (text: string, status = 200) => new Response(text, { status, headers: { "content-type": "text/csv; charset=utf-8" } });
+  const lines = (count: number, extra = "") => ["Keyword;Position;Url", ...Array.from({ length: count }, (_, i) => `kahve ${i};${i + 1};https://example.com/${i}${extra}`)].join("\r\n");
+  const SEMRUSH = "/v1/p/semrush/?type=domain_organic&domain=kahve-dukkani.com.tr&database=tr";
+
+  beforeAll(async () => {
+    // As seeded: drafts, the providers' written permission not yet recorded.
+    for (const id of ["ahrefs", "semrush"]) {
+      await saveConnector(db, SEED_CONNECTORS.find((connector) => connector.id === id)!, admin);
+      for (const [name, value] of Object.entries(SECRETS[id]!)) await setConnectorSecret(db, KEY, id, name, value, admin);
+    }
+  });
+
+  it("cannot be used while drafts, not even by admins", async () => {
+    const before = await wallet(db, userId);
+    for (const path of [SEMRUSH, "/v1/p/ahrefs/v3/site-explorer/domain-rating?target=example.com"]) {
+      const response = await call(path);
+      expect(response.status, path).toBe(503);
+      expect(((await response.json()) as { error: string }).error).toBe("connector_unavailable");
+    }
+    const { value } = await createToken(db, admin, "admin");
+    expect((await call(SEMRUSH, {}, value)).status).toBe(503);
+    const catalog = (await (await call("/v1/catalog", {}, value)).json()) as { connectors: { id: string }[] };
+    expect(catalog.connectors.map((entry) => entry.id)).not.toContain("semrush");
+    expect(catalog.connectors.map((entry) => entry.id)).not.toContain("ahrefs");
+    expect(sent).toHaveLength(0);
+    expect(await wallet(db, userId)).toEqual(before);
+  });
+
+  describe("once allowed in writing", () => {
+    beforeAll(async () => {
+      await activate("ahrefs");
+      await activate("semrush");
+    });
+
+    it("lists Semrush's routes with their report types", async () => {
+      const body = (await (await call("/v1/catalog", {}, null)).json()) as {
+        connectors: { id: string; routes: { method: string; path: string; query?: Record<string, string[]> }[] }[];
+      };
+      const semrush = body.connectors.find((entry) => entry.id === "semrush")!;
+      expect(semrush.routes.map((route) => `${route.method} ${route.path}`)).toEqual(["GET /", "GET /analytics/v1/"]);
+      expect(semrush.routes[0]?.query?.type).toContain("phrase_kdi");
+      expect(semrush.routes[1]?.query).toEqual({ type: ["backlinks_overview", "backlinks", "backlinks_refdomains", "backlinks_anchors", "backlinks_historical"] });
+      expect(body.connectors.find((entry) => entry.id === "ahrefs")?.routes[0]).toEqual({ method: "GET", path: "/v3/site-explorer/*" });
+    });
+
+    it("replaces the app's own Semrush key with ours, hides it in the reply and prices the CSV per line", async () => {
+      handler = () => csv(lines(4, `?key=${SECRETS.semrush!.api_key}`));
+      const response = await call(`${SEMRUSH}&key=users-own-key&display_limit=4`);
+      expect(response.status).toBe(200);
+      const upstream = new URL(sent[0]!.url);
+      expect(upstream.origin + upstream.pathname).toBe("https://api.semrush.com/");
+      expect(upstream.searchParams.getAll("key")).toEqual([SECRETS.semrush!.api_key]);
+      expect(upstream.searchParams.get("type")).toBe("domain_organic");
+      expect(upstream.searchParams.get("display_limit")).toBe("4");
+      const text = await response.text();
+      expect(text).not.toContain(SECRETS.semrush!.api_key!);
+      expect(text).toContain("?key=***");
+      expect(response.headers.get("content-type")).toContain("text/csv");
+      // 4 lines at 10 units, $0.00005 a unit: $0.002, plus 35%.
+      expect(response.headers.get(CHARGE_HEADER)).toBe("0.002700");
+      const [row] = await db.select().from(schema.usageEvents).where(eq(schema.usageEvents.connectorId, "semrush"));
+      expect(row).toMatchObject({ route: "/", upstreamCostMicros: 2000, chargedMicros: 2700 });
+      expect(JSON.stringify(row)).not.toContain("kahve-dukkani");
+    });
+
+    it("prices backlink reports per line, the overview per request", async () => {
+      handler = () => csv(lines(10));
+      const backlinks = await call("/v1/p/semrush/analytics/v1/?type=backlinks&target=example.com&target_type=root_domain");
+      expect(backlinks.status).toBe(200);
+      expect(new URL(sent[0]!.url).pathname).toBe("/analytics/v1/");
+      // 10 lines at 40 units: $0.02, plus 35%.
+      expect(backlinks.headers.get(CHARGE_HEADER)).toBe("0.027000");
+      const overview = await call("/v1/p/semrush/analytics/v1/?type=backlinks_overview&target=example.com&target_type=root_domain");
+      expect(overview.headers.get(CHARGE_HEADER)).toBe("0.002700");
+    });
+
+    it("forwards only the listed reports", async () => {
+      for (const path of [
+        "/v1/p/semrush/?domain=example.com",
+        "/v1/p/semrush/?type=domain_adwords&domain=example.com",
+        "/v1/p/semrush/?type=backlinks&target=example.com",
+        "/v1/p/semrush/?type=domain_rank&type=domain_domains",
+        "/v1/p/semrush/?type=domain_rank&Type=domain_domains",
+        "/v1/p/semrush/analytics/v1/?type=domain_rank",
+        "/v1/p/semrush/management/v1/projects?type=domain_rank",
+        "/v1/p/ahrefs/v3/management/projects",
+        "/v1/p/ahrefs/v3/site-audit/projects",
+      ]) {
+        expect((await call(path)).status, path).toBe(403);
+      }
+      expect((await call("/v1/p/ahrefs/v3/site-explorer/domain-rating", { method: "POST", body: "{}" })).status).toBe(403);
+      expect(sent).toHaveLength(0);
+    });
+
+    it("does not charge Semrush's nothing found, and passes it on", async () => {
+      handler = () => csv("ERROR 50 :: NOTHING FOUND\n");
+      const before = await wallet(db, userId);
+      const response = await call("/v1/p/semrush/analytics/v1/?type=backlinks_overview&target=nothing.example");
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe("ERROR 50 :: NOTHING FOUND\n");
+      expect(response.headers.get(CHARGE_HEADER)).toBe("0.000000");
+      expect(await wallet(db, userId)).toEqual(before);
+    });
+
+    it("does not charge other Semrush errors, and turns our account's into 503", async () => {
+      handler = () => csv("ERROR 40 :: MANDATORY PARAMETER NOT SET (database)");
+      const own = await call("/v1/p/semrush/?type=domain_rank&domain=example.com");
+      expect(own.status).toBe(200);
+      expect(own.headers.get(CHARGE_HEADER)).toBe("0.000000");
+
+      handler = () => csv("ERROR 132 :: API UNITS BALANCE IS ZERO");
+      const ours = await call(SEMRUSH);
+      expect(ours.status).toBe(503);
+      expect(((await ours.json()) as { error: string }).error).toBe("upstream_unavailable");
+      expect(logs.some((event) => event.event === "upstream_account" && event.upstream_message === "ERROR 132 :: API UNITS BALANCE IS ZERO")).toBe(true);
+      const problems = (await supportEntries(db)).filter((entry) => entry.action === PROVIDER_PROBLEM_ACTION && entry.targetId === "semrush");
+      expect(problems[0]?.data).toMatchObject({ status: 200, message: "ERROR 132 :: API UNITS BALANCE IS ZERO" });
+    });
+
+    it("sends Ahrefs our key and charges the units it reports", async () => {
+      handler = () => json({ domain: { domain_rating: 91, ahrefs_rank: 120 } }, 200, { "x-api-units-cost-total-actual": "150" });
+      const response = await call("/v1/p/ahrefs/v3/site-explorer/domain-rating?target=example.com&date=2026-10-24", {
+        headers: { "x-api-key": "users-own-key", accept: "application/json" },
+      });
+      expect(response.status).toBe(200);
+      const upstream = sent[0]!;
+      expect(upstream.url).toBe("https://api.ahrefs.com/v3/site-explorer/domain-rating?target=example.com&date=2026-10-24");
+      expect(upstream.headers.get("authorization")).toBe(`Bearer ${SECRETS.ahrefs!.api_key}`);
+      expect(upstream.headers.get("x-api-key")).toBeNull();
+      // 150 units at $0.00065: $0.0975, plus 35%.
+      expect(response.headers.get(CHARGE_HEADER)).toBe("0.131625");
+      const [row] = await db.select().from(schema.usageEvents).where(eq(schema.usageEvents.connectorId, "ahrefs"));
+      expect(row).toMatchObject({ route: "/v3/site-explorer/*", upstreamCostMicros: 97_500, chargedMicros: 131_625 });
+
+      handler = () => json({ limits_and_usage: { units_usage_workspace: 1200 } });
+      const free = await call("/v1/p/ahrefs/v3/subscription-info/limits-and-usage");
+      expect(free.headers.get(CHARGE_HEADER)).toBe("0.000000");
+      handler = () => json({ error: "Invalid target" }, 400, { "x-api-units-cost-total-actual": "50" });
+      const refused = await call("/v1/p/ahrefs/v3/site-explorer/domain-rating?target=");
+      expect(refused.status).toBe(400);
+      expect(refused.headers.get(CHARGE_HEADER)).toBe("0.000000");
+    });
   });
 });

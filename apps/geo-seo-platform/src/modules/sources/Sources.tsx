@@ -4,7 +4,7 @@ import { Check, CheckCircle2, ChevronDown, CircleAlert, Coins, ExternalLink, Key
 import { Button, ErrorState, Field, Loading, Segmented } from "@octopusseo/ui";
 import { api } from "../../api/client";
 import { openExternal } from "../../api/transport";
-import type { Job, ProviderInfo, SourceMode } from "../../api/types";
+import type { Job, ProviderInfo, SourceMode, SourceUnits } from "../../api/types";
 import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { explain } from "../../lib/errors";
@@ -116,6 +116,68 @@ function keyState(state: string, t: (key: string) => string): string {
     default:
       return t("sources.keyUnset");
   }
+}
+
+/** What 1,000 API units cost (Ahrefs, Semrush), and the units left on the own key, asked for free. */
+function UnitPrice({ provider }: { provider: ProviderInfo }) {
+  const { t, locale } = useI18n();
+  const { notify, fail } = useShell();
+  const queryClient = useQueryClient();
+  const price = provider.unit_price;
+  const [value, setValue] = useState(price ? String(price.usd_per_thousand) : "");
+  const [units, setUnits] = useState<SourceUnits | null>(null);
+  const save = useMutation({
+    mutationFn: (usd: number | null) => api.setUnitPrice(provider.id, usd),
+    onSuccess: (_, usd) => {
+      if (usd === null && price) setValue(String(price.default_usd_per_thousand));
+      notify(t("sources.unitPriceSaved"));
+      void queryClient.invalidateQueries({ queryKey: ["providers"] });
+      void queryClient.invalidateQueries({ queryKey: ["overview-estimate"] });
+    },
+    onError: (thrown) => fail(thrown),
+  });
+  const check = useMutation({ mutationFn: () => api.sourceUnits(provider.id), onSuccess: setUnits, onError: (thrown) => fail(thrown) });
+  if (!price) return null;
+  const ownKey = provider.keys.some((key) => key.state === "saved" || key.state === "environment");
+  return (
+    <div className="unit-price">
+      <p className="faint small">{provider.id === "ahrefs" ? t("sources.ahrefsNote") : t("sources.semrushNote")}</p>
+      <form
+        className="budget-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const usd = Number(value.replace(",", "."));
+          if (value.trim() !== "" && Number.isFinite(usd)) save.mutate(usd);
+        }}
+      >
+        <Field label={t("sources.unitPrice")} hint={t("sources.unitPriceHint", { usd: formatUsd(price.default_usd_per_thousand, locale) })}>
+          <input className="oc-input" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} />
+        </Field>
+        <Button type="submit" small busy={save.isPending}>
+          {t("common.save")}
+        </Button>
+        {price.usd_per_thousand !== price.default_usd_per_thousand && (
+          <Button small className="ghost" onClick={() => save.mutate(null)}>
+            {t("sources.unitPriceReset")}
+          </Button>
+        )}
+      </form>
+      {ownKey && (
+        <div className="unit-balance">
+          <Button small busy={check.isPending} onClick={() => check.mutate()}>
+            {t("sources.unitsCheck")}
+          </Button>
+          {units && (
+            <span className="faint small">
+              {units.units_left !== null ? t("sources.unitsLeft", { n: formatNumber(units.units_left, locale) }) : t("sources.unitsUnlimited")}
+              {units.plan && ` · ${t("sources.unitsPlan", { plan: units.plan })}`}
+              {units.resets_on && ` · ${t("sources.unitsReset", { date: units.resets_on })}`}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function ProviderCard({ provider, connected }: { provider: ProviderInfo; connected: boolean }) {
@@ -240,6 +302,7 @@ function ProviderCard({ provider, connected }: { provider: ProviderInfo; connect
           )}
           </>
         )}
+        <UnitPrice provider={provider} />
         <form
           className="budget-form"
           onSubmit={(event) => {

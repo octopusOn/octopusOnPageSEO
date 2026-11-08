@@ -50,6 +50,8 @@ Version 0.2.0 brings the research to Semrush and Ahrefs depth and adds the work 
   - AI visibility by brand run by run, with the most cited pages;
   - MCP tools for all of it, paid actions included.
 
+Ahrefs and Semrush can also be the source of the research pages, on the user's own key ([Ahrefs and Semrush](#ahrefs-and-semrush), [ADR 0085](adr/0085-platform-ahrefs-and-semrush-sources.md)).
+
 The other modules show "soon" in the sidebar until their milestone lands.
 
 ## Layout
@@ -629,6 +631,28 @@ On credits, the gateway also keeps answers for every account ([ADR 0079](adr/007
   - A fetch reports what the discount saved (`saved_usd`).
   - Refreshing an answer that is still fresh here passes the gateway's cache by (`Cache-Control: no-cache`).
 - **Option.** Sources → "Use discounted answers from the cache" (`fresh_only` in `settings.json`) turns it off on this device.
+
+### Ahrefs and Semrush
+
+The research commands (`overview_*`, `keywords_*`, `backlinks_*`, `gap_*`) take `provider`: `dataforseo` (the default), `ahrefs` or `semrush` ([ADR 0085](adr/0085-platform-ahrefs-and-semrush-sources.md)). Clients: `crates/octopuson-ahrefs` (API v3, JSON) and `crates/octopuson-semrush` (API v3, CSV). Both read into the DataForSEO crate's types; `unit_sources.rs` asks and prices them.
+
+- **Keys.** The sources `ahrefs` and `semrush` each take an `api_key` (Ahrefs Lite or higher; Semrush Business plus API units). The Semrush key is bound to `api.semrush.com` and `www.semrush.com` (its free balance).
+- **Reports.**
+  - Site Explorer: `summary`, `history`, `keywords` (organic and lost; paid on Semrush only), `pages`, `competitors`.
+  - Keyword Explorer: `overview`, `ideas`, `related`, `suggestions`, `serp`.
+  - Backlinks: `summary`, `backlinks`, `referring_domains`, `anchors`, `history`.
+  - Gap: `keywords` (Semrush: the site and up to four competitors in one `domain_domains` request).
+  - Any other report answers `unsupported`.
+- **Units.**
+  - `set_unit_price { provider, usd_per_thousand }` (null resets): the price of 1,000 units; defaults Ahrefs $0.65, Semrush $0.05.
+  - Estimates carry `units`. Spending is recorded in dollars at that price: Ahrefs' units from `x-api-units-cost-total-actual`, Semrush's as lines × the report's units.
+  - Ahrefs' free test targets (ahrefs.com, keyword `ahrefs`) are estimated at 0.
+  - `source_units { provider }` reads the units left with the own key, for free (Ahrefs `subscription-info/limits-and-usage`, Semrush `countapiunits`).
+- **Filters.** `query` becomes Ahrefs' `where` and `order_by` (no offset) or Semrush's `display_filter`, `display_sort` (one rule) and `display_offset`. A filter the source cannot take is `invalid`.
+- **Data rules.**
+  - Answers never sync and never take the gateway's shared cache. They do not feed metric history, ads, snapshots, reports, briefs or AI writing.
+  - MCP takes `provider: "ahrefs"` and refuses Semrush (its terms forbid giving its output to an AI).
+- **Credits.** The gateway's `ahrefs` and `semrush` connectors are drafts until a written resale agreement exists ([Cloud](cloud.md)). Until then credits are not offered for them.
 
 ## Sync
 

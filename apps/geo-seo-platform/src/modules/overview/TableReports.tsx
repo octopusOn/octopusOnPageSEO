@@ -14,6 +14,7 @@ import { useGlossary } from "../../lib/glossary";
 import { shortUrl, tableLabels } from "../../lib/tables";
 import { subfolders, type FolderRow } from "./organic";
 import { ReportFrame } from "./ReportFrame";
+import { useDataSource } from "../../lib/source";
 
 function top10(row: { organic: { pos_1: number; pos_2_3: number; pos_4_10: number } }): number {
   return row.organic.pos_1 + row.organic.pos_2_3 + row.organic.pos_4_10;
@@ -21,6 +22,7 @@ function top10(row: { organic: { pos_1: number; pos_2_3: number; pos_4_10: numbe
 
 export function PagesReport({ projectId, domain, shownDomain }: { projectId: number; domain: string | undefined; shownDomain: string }) {
   const { t, locale } = useI18n();
+  const { source } = useDataSource();
   const gloss = useGlossary();
   const { params, go } = useShell();
   const [limit, setLimit] = useState(100);
@@ -47,6 +49,9 @@ export function PagesReport({ projectId, domain, shownDomain }: { projectId: num
       ),
     },
   ];
+  // Ahrefs and Semrush give no position bands of a page; Semrush no traffic value either.
+  const unknown = source === "dataforseo" ? [] : source === "ahrefs" ? ["top3", "top10"] : ["top3", "top10", "value"];
+  const shownColumns = columns.filter((column) => !unknown.includes(column.key));
   return (
     <ReportFrame report="pages" projectId={projectId} domain={domain} title={t("overview.pagesTitle")} hint={t("overview.pagesHint")} limit={limit} onLimit={setLimit}>
       {(pages) => {
@@ -77,7 +82,7 @@ export function PagesReport({ projectId, domain, shownDomain }: { projectId: num
                 {t("overview.export")}
               </Button>
             </div>
-            <DataTable rows={rows} columns={columns} rowKey={(row) => row.url} initialSort={{ key: "traffic", direction: "desc" }} empty={t("overview.emptyRows")} labels={tableLabels(t, locale)} />
+            <DataTable rows={rows} columns={shownColumns} rowKey={(row) => row.url} initialSort={{ key: "traffic", direction: "desc" }} empty={t("overview.emptyRows")} labels={tableLabels(t, locale)} />
           </div>
         );
       }}

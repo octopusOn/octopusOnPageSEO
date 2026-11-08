@@ -89,6 +89,24 @@ pub const PROVIDERS: &[ProviderDef] = &[
         signup_url: "https://console.cloud.google.com/apis/credentials",
     },
     ProviderDef {
+        id: octopuson_ahrefs::ID,
+        secrets_of: octopuson_ahrefs::ID,
+        name: "Ahrefs",
+        origins: &[octopuson_ahrefs::ORIGIN],
+        secrets: &[octopuson_ahrefs::SECRET],
+        modules: &["overview", "keywords", "backlinks", "gap"],
+        signup_url: "https://app.ahrefs.com/account/api-keys",
+    },
+    ProviderDef {
+        id: octopuson_semrush::ID,
+        secrets_of: octopuson_semrush::ID,
+        name: "Semrush",
+        origins: &[octopuson_semrush::ORIGIN, octopuson_semrush::UNITS_ORIGIN],
+        secrets: &[octopuson_semrush::SECRET],
+        modules: &["overview", "keywords", "backlinks", "gap"],
+        signup_url: "https://www.semrush.com/accounts/subscription-info/api-units/",
+    },
+    ProviderDef {
         id: Wordstat::ID,
         secrets_of: Wordstat::SECRETS,
         name: "Yandex Wordstat",
@@ -98,6 +116,19 @@ pub const PROVIDERS: &[ProviderDef] = &[
         signup_url: "https://console.yandex.cloud/",
     },
 ];
+
+/// Sources priced in API units, with the US dollars 1,000 units cost unless the user sets
+/// another price: Ahrefs Lite's month of units for its price, and Semrush's unit packages.
+pub const UNIT_PRICES: &[(&str, f64)] =
+    &[(octopuson_ahrefs::ID, 0.65), (octopuson_semrush::ID, 0.05)];
+
+/// The default price of 1,000 units of a source priced in units.
+pub fn default_unit_price(id: &str) -> Option<f64> {
+    UNIT_PRICES
+        .iter()
+        .find(|(source, _)| *source == id)
+        .map(|(_, price)| *price)
+}
 
 /// A source by id.
 ///
@@ -146,6 +177,33 @@ pub struct ProviderInfo {
     pub spent_usd: f64,
     /// Where an account and a key are made.
     pub signup_url: String,
+    /// For sources priced in API units: what 1,000 units cost.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit_price: Option<UnitPrice>,
+}
+
+/// What 1,000 API units of a source cost.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct UnitPrice {
+    /// US dollars per 1,000 units, as set.
+    pub usd_per_thousand: f64,
+    /// The default.
+    pub default_usd_per_thousand: f64,
+}
+
+/// The API units of an own key, asked for free.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SourceUnits {
+    /// The plan (Ahrefs).
+    pub plan: Option<String>,
+    /// Units left this month.
+    pub units_left: Option<u64>,
+    /// Units the month allows (Ahrefs).
+    pub units_limit: Option<u64>,
+    /// Units used this month (Ahrefs).
+    pub units_used: Option<u64>,
+    /// When the units start again, `yyyy-mm-dd` (Ahrefs).
+    pub resets_on: Option<String>,
 }
 
 impl Workspace {
@@ -188,6 +246,10 @@ impl Workspace {
                 budget_usd: settings.budgets.get(definition.id).copied(),
                 spent_usd: store.spent_in(definition.id, &month)?,
                 signup_url: definition.signup_url.to_owned(),
+                unit_price: default_unit_price(definition.id).map(|default| UnitPrice {
+                    usd_per_thousand: settings.unit_price(definition.id).unwrap_or(default),
+                    default_usd_per_thousand: default,
+                }),
             });
         }
         Ok(providers)
@@ -217,6 +279,12 @@ impl Workspace {
             return Err(AppError::Invalid(
                 "DataForSEO: enter login:password (API login and API password)".to_owned(),
             ));
+        }
+        if default_unit_price(provider_id).is_some() && value.chars().any(char::is_whitespace) {
+            return Err(AppError::Invalid(format!(
+                "{}: the API key has no spaces",
+                definition.name
+            )));
         }
         self.secrets
             .set(definition.secrets_of, name, value, definition.origins)?;
@@ -266,5 +334,74 @@ impl Workspace {
             }
         })?;
         Ok(())
+    }
+
+    /// Sets (or with `None` resets to the default) what 1,000 API units of a source cost.
+    ///
+    /// # Errors
+    /// [`AppError::NotFound`] for an unknown source, [`AppError::Invalid`] for a source not
+    /// priced in units or a negative price.
+    pub fn set_unit_price(&self, provider_id: &str, usd: Option<f64>) -> Result<(), AppError> {
+        let definition = provider(provider_id)?;
+        if default_unit_price(provider_id).is_none() {
+            return Err(AppError::Invalid(format!(
+                "{} is not priced in units",
+                definition.name
+            )));
+        }
+        if usd.is_some_and(|usd| !usd.is_finite() || usd < 0.0) {
+            return Err(AppError::Invalid(
+                "a price is a positive amount of US dollars".to_owned(),
+            ));
+        }
+        self.update_settings(|settings| match usd {
+            Some(usd) => {
+                settings.unit_prices.insert(provider_id.to_owned(), usd);
+            }
+            None => {
+                settings.unit_prices.remove(provider_id);
+            }
+        })?;
+        Ok(())
+    }
+
+    /// The units left on a source's own key, asked directly and for free (Ahrefs' plan and
+    /// month, Semrush's balance); never on credits.
+    ///
+    /// # Errors
+    /// [`AppError::NotFound`] for an unknown source, [`AppError::Invalid`] for a source not
+    /// priced in units, [`AppError::NoSource`] without an own key, or what the source answers.
+    pub fn source_units(&self, provider_id: &str) -> Result<SourceUnits, AppError> {
+        let definition = provider(provider_id)?;
+        if default_unit_price(provider_id).is_none() {
+            return Err(AppError::Invalid(format!(
+                "{} is not priced in units",
+                definition.name
+            )));
+        }
+        let key = definition
+            .secrets
+            .first()
+            .and_then(|name| self.own_secret(provider_id, name))
+            .ok_or_else(|| {
+                AppError::NoSource(format!("{}: enter your own API key", definition.name))
+            })?;
+        let transport = self.plain_transport(&self.settings()?)?;
+        if provider_id == octopuson_ahrefs::ID {
+            let client = octopuson_ahrefs::Client::new(&transport, &key)?;
+            let usage = octopuson_ahrefs::usage::usage(&client)?;
+            return Ok(SourceUnits {
+                units_left: usage.units_left(),
+                plan: usage.subscription,
+                units_limit: usage.units_limit,
+                units_used: Some(usage.units_used),
+                resets_on: usage.resets_on,
+            });
+        }
+        let client = octopuson_semrush::Client::new(&transport, &key)?;
+        Ok(SourceUnits {
+            units_left: Some(client.units_left()?),
+            ..SourceUnits::default()
+        })
     }
 }

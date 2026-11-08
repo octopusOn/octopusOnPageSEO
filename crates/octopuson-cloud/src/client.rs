@@ -1,5 +1,7 @@
 //! The gateway's account API: device sign-in, the account and the connector catalog.
 
+use std::collections::BTreeMap;
+
 use octopuson_core::http::{HttpRequest, HttpResponse, HttpTransport};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -67,12 +69,29 @@ impl Account {
 }
 
 /// An allowed request of a connector.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Route {
     /// GET or POST.
     pub method: String,
     /// Path pattern: `*` one segment, `**` any number.
     pub path: String,
+    /// Query parameters the request must carry, each with one of the values (Semrush names its
+    /// reports in `type`); empty when any query passes.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub query: BTreeMap<String, Vec<String>>,
+}
+
+impl Route {
+    /// Whether this route forwards a request: its method, its path and its query (without `?`).
+    pub fn allows(&self, method: &str, path: &str, query: &str) -> bool {
+        self.method.eq_ignore_ascii_case(method)
+            && crate::matches_pattern(path, &self.path)
+            && self.query.iter().all(|(name, values)| {
+                url::form_urlencoded::parse(query.as_bytes()).any(|(key, value)| {
+                    key == name.as_str() && values.iter().any(|wanted| *wanted == value)
+                })
+            })
+    }
 }
 
 /// A source the gateway offers on credits.

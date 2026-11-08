@@ -44,6 +44,8 @@ pub fn connector_for(source: &str) -> Option<&'static str> {
         "serper" => "serper",
         "wordstat" => "wordstat",
         "yandex-cloud" | "yandex-search" => "yandex-search",
+        "ahrefs" => "ahrefs",
+        "semrush" => "semrush",
         _ => return None,
     })
 }

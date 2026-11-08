@@ -9,6 +9,7 @@ import { useShell } from "./context";
 import { explain } from "./errors";
 import { formatCredits, formatNumber, formatUsd, relativeTime } from "./format";
 import { askedQuery, isEmptyQuery, pageRange, type ListQuery } from "./query";
+import { SOURCE_MODULES, SOURCE_NAMES, SourceCredit, useDataSource } from "./source";
 
 export const ROW_CHOICES = [100, 500, 1000] as const;
 
@@ -30,6 +31,10 @@ export function CostLabel({ estimate }: { estimate: Estimate }) {
   }
   if (estimate.via === "credit" && estimate.credits !== null) {
     return <span className="cost-label">{t("overview.costCredits", { credits: formatCredits(estimate.credits, locale) })}</span>;
+  }
+  // Ahrefs and Semrush are priced in API units; the dollars are at the user's price of 1,000 units.
+  if (estimate.units !== undefined && estimate.units !== null) {
+    return <span className="cost-label">{t("overview.costUnits", { units: formatNumber(estimate.units, locale), usd: formatUsd(estimate.usd, locale) })}</span>;
   }
   return <span className="cost-label">{t("overview.costOwn", { usd: formatUsd(estimate.usd, locale) })}</span>;
 }
@@ -69,6 +74,23 @@ export function ProblemBanner({ error, retry }: { error: unknown; retry?: () => 
       )}
     </div>
   );
+}
+
+/** A report the chosen source does not give: it comes from DataForSEO. */
+function OnlyDataforseo({ onSwitch }: { onSwitch: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="oc-banner warning" role="status">
+      <span>{t("query.onlyDataforseo")}</span>
+      <Button small onClick={onSwitch}>
+        {t("query.useDataforseo")}
+      </Button>
+    </div>
+  );
+}
+
+function isUnsupported(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "unsupported";
 }
 
 /** Pages of a list DataForSEO holds more rows of than one question returns. */
@@ -128,7 +150,10 @@ export function PaidFrame<T>({
   const { t, locale } = useI18n();
   const { notify, go, fail } = useShell();
   const queryClient = useQueryClient();
-  const question = { ...ask, ...(limit ? { limit } : {}), ...askedQuery(query) };
+  const { source, choose } = useDataSource();
+  // The research pages ask the chosen source; other modules always ask theirs.
+  const asked = SOURCE_MODULES.includes(module) ? source : "dataforseo";
+  const question = { ...ask, ...(limit ? { limit } : {}), ...askedQuery(query), ...(asked === "dataforseo" ? {} : { provider: asked }) };
   const key = [module, JSON.stringify(question)];
   const kept = useQuery({ queryKey: key, queryFn: () => paid.kept<T>(module, question) });
   const estimate = useQuery({ queryKey: [`${module}-estimate`, ...key.slice(1)], queryFn: () => paid.estimate(module, question) });
@@ -155,12 +180,15 @@ export function PaidFrame<T>({
   });
   const fetched = kept.data ?? null;
   const blocked = blockedText(estimate.data, t);
+  const unsupported = isUnsupported(estimate.error) || isUnsupported(kept.error);
+  // A hint naming DataForSEO tells the source: another source asked names itself.
+  const shownHint = asked !== "dataforseo" && hint?.includes("DataForSEO") ? t("query.sourceHint", { source: SOURCE_NAMES[asked] }) : hint;
   return (
     <section className="oc-panel report">
       <header className="report-head">
         <div className="report-title">
           <h3 className="oc-panel-title">{title}</h3>
-          {hint && <span className="faint">{hint}</span>}
+          {shownHint && <span className="faint">{shownHint}</span>}
         </div>
         <div className="report-actions">
           {fetched && (
@@ -193,15 +221,17 @@ export function PaidFrame<T>({
         </div>
       )}
       {toolbar}
-      {estimate.error && <ProblemBanner error={estimate.error} />}
+      {unsupported && <OnlyDataforseo onSwitch={() => choose("dataforseo")} />}
+      {estimate.error && !unsupported && <ProblemBanner error={estimate.error} />}
       {kept.isLoading && <Loading label={t("common.loading")} />}
-      {kept.error && !estimate.error && <ProblemBanner error={kept.error} retry={() => void kept.refetch()} />}
+      {kept.error && !estimate.error && !unsupported && <ProblemBanner error={kept.error} retry={() => void kept.refetch()} />}
       {kept.isSuccess && !fetched && (
         <Empty title={isEmptyQuery(query) ? t("overview.reportNothing") : t("query.nothing")}>
           <p>{isEmptyQuery(query) ? t("overview.reportNothingText") : t("query.nothingText")}</p>
         </Empty>
       )}
       {fetched && children(fetched.data, fetched)}
+      {fetched && <SourceCredit source={asked} />}
       {fetched && onOffset && limit && fetched.total !== undefined && (
         <ServerPager offset={query?.offset ?? 0} rows={limit} total={fetched.total} onOffset={onOffset} />
       )}

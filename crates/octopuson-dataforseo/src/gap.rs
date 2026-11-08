@@ -389,6 +389,21 @@ pub fn matrix(
     answers: &[Vec<Value>],
     rows_per_domain: u32,
 ) -> GapMatrix {
+    let ranked: Vec<crate::site::RankedKeywords> = answers
+        .iter()
+        .map(|result| crate::site::ranked_keywords_from_result(result))
+        .collect();
+    matrix_from_ranked(own, competitors, ranked, rows_per_domain)
+}
+
+/// The gap of `own` and `competitors` from each domain's keywords as read (from any source),
+/// the site's first.
+pub fn matrix_from_ranked(
+    own: &str,
+    competitors: &[String],
+    ranked: Vec<crate::site::RankedKeywords>,
+    rows_per_domain: u32,
+) -> GapMatrix {
     let domains: Vec<String> = std::iter::once(target_domain(own))
         .chain(
             competitors
@@ -398,11 +413,9 @@ pub fn matrix(
         .collect();
     let mut merged: BTreeMap<String, MatrixKeyword> = BTreeMap::new();
     let mut keywords_per_domain = Vec::with_capacity(domains.len());
+    let mut lists = ranked.into_iter();
     for (index, domain) in domains.iter().enumerate() {
-        let ranked = answers
-            .get(index)
-            .map(|result| crate::site::ranked_keywords_from_result(result))
-            .unwrap_or_default();
+        let ranked = lists.next().unwrap_or_default();
         keywords_per_domain.push(ranked.keywords.len());
         for row in ranked.keywords {
             let entry = merged

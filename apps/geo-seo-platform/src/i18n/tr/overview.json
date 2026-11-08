@@ -179,5 +179,7 @@
   "compareType": "Karşılaştırmaya alan adı ekle",
   "compareTypePlaceholder": "Karşılaştırılacak alan adları: baska.com, diger.com.tr",
   "compareAdd": "Karşılaştır",
-  "compareRemove": "{domain} karşılaştırmadan çıksın"
+  "compareRemove": "{domain} karşılaştırmadan çıksın",
+  "costUnits": "≈ {units} birim · {usd} (kendi anahtarınızla)",
+  "pos13": "1–3"
 }

@@ -7,6 +7,7 @@ import { useGlossary } from "../../lib/glossary";
 import { axisStyle, EChart, useChartTokens, type ChartOption } from "../../lib/EChart";
 import { formatCompact, formatNumber, formatUsd } from "../../lib/format";
 import { PaidFrame } from "../../lib/PaidFrame";
+import { authorityKey, useDataSource } from "../../lib/source";
 import { featureName, tableLabels } from "../../lib/tables";
 import { Authority, followShare } from "../backlinks/Backlinks";
 import { LinkHistory } from "../backlinks/LinkHistory";
@@ -20,11 +21,17 @@ type Range = keyof typeof RANGES;
 /** Keywords read for the mix: the first thousand by traffic. */
 const MIX_ROWS = 1000;
 
-function Positions({ metrics }: { metrics: RankMetrics }) {
+/** Keywords by position; `merged` counts the top 3 together (Ahrefs does not tell position 1 apart). */
+function Positions({ metrics, merged = false }: { metrics: RankMetrics; merged?: boolean }) {
   const { t, locale } = useI18n();
+  const top: [string, number][] = merged
+    ? [["overview.pos13", metrics.pos_1 + metrics.pos_2_3]]
+    : [
+        ["overview.pos1", metrics.pos_1],
+        ["overview.pos23", metrics.pos_2_3],
+      ];
   const rows: [string, number][] = [
-    ["overview.pos1", metrics.pos_1],
-    ["overview.pos23", metrics.pos_2_3],
+    ...top,
     ["overview.pos410", metrics.pos_4_10],
     ["overview.pos1120", metrics.pos_11_20],
     ["overview.pos21100", metrics.pos_21_100],
@@ -75,6 +82,7 @@ function Movement({ metrics }: { metrics: RankMetrics }) {
 function SummaryView({ data }: { data: DomainOverview }) {
   const { t, locale } = useI18n();
   const gloss = useGlossary();
+  const { source } = useDataSource();
   const { organic, paid } = data;
   if (organic.keywords === 0 && paid.keywords === 0) {
     return (
@@ -91,10 +99,14 @@ function SummaryView({ data }: { data: DomainOverview }) {
         <Stat label={t("overview.trafficValue")} help={gloss("traffic_value")} value={formatUsd(organic.traffic_value_usd, locale)} hint={t("overview.perMonth")} />
         <Stat label={t("overview.paidKeywords")} help={gloss("paid_traffic")} value={formatCompact(paid.keywords, locale)} hint={`${t("overview.paidTraffic")}: ${formatCompact(paid.traffic, locale)}`} />
       </div>
-      <div className="two-columns">
-        <Positions metrics={organic} />
-        <Movement metrics={organic} />
-      </div>
+      {/* Ahrefs gives position bands but no movement; Semrush neither. */}
+      {source === "dataforseo" && (
+        <div className="two-columns">
+          <Positions metrics={organic} />
+          <Movement metrics={organic} />
+        </div>
+      )}
+      {source === "ahrefs" && <Positions metrics={organic} merged />}
     </div>
   );
 }
@@ -168,11 +180,12 @@ function HistoryReport({ projectId, domain }: { projectId: number; domain: strin
 function LinkProfile({ projectId, domain }: { projectId: number; domain: string | undefined }) {
   const { t, locale } = useI18n();
   const gloss = useGlossary();
+  const authority = authorityKey(useDataSource().source);
   return (
     <PaidFrame<BacklinkSummary> module="backlinks" ask={{ project_id: projectId, report: "summary", ...(domain ? { target: domain } : {}) }} title={t("backlinks.profileTitle")} hint={t("overview.linkProfileHint")}>
       {(summary) => (
         <div className="oc-stats">
-          <Stat label={t("backlinks.authority")} help={gloss("oa")} value={<Authority rank={summary.rank} />} hint={t("backlinks.authorityHint")} />
+          <Stat label={t(`backlinks.${authority}`)} help={gloss("oa")} value={<Authority rank={summary.rank} />} hint={t(`backlinks.${authority}Hint`)} />
           <Stat label={t("backlinks.referringDomains")} help={gloss("referring_domains")} value={formatCompact(summary.referring_domains, locale)} hint={t("backlinks.followShare", { share: followShare(summary) ?? "—" })} />
           <Stat label={t("backlinks.backlinks")} help={gloss("backlinks")} value={formatCompact(summary.backlinks, locale)} hint={formatNumber(summary.backlinks, locale)} />
           <Stat label={t("overview.spamScore")} help={gloss("spam_score")} value={summary.spam_score ?? "—"} hint={t("overview.spamScoreHint")} tone={(summary.spam_score ?? 0) >= 50 ? "bad" : undefined} />

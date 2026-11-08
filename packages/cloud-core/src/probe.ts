@@ -57,7 +57,11 @@ export async function probe(
   );
   const reply = new Uint8Array(await response.arrayBuffer());
   const json = parseJson(reply, response.headers.get("content-type"));
-  const outcome = settle(connector, defaultMarkup, response.status, json);
+  const outcome = settle(connector, defaultMarkup, response.status, json, {
+    headers: response.headers,
+    raw: reply,
+    query: new URLSearchParams(request.query ?? {}),
+  });
   const masked = Buffer.from(maskSecrets(reply, secretForms(connector, secrets))).toString("utf8");
   return {
     status: response.status,

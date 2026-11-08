@@ -99,7 +99,7 @@ describe("connector store", () => {
 describe("seeds", () => {
   it("adds missing connectors as drafts and keeps edited ones", async () => {
     const added = await seedConnectors(db);
-    expect(added).toEqual(["dataforseo", "yandex-search"]);
+    expect(added).toEqual(["dataforseo", "yandex-search", "ahrefs", "semrush"]);
     expect(await seedConnectors(db)).toEqual([]);
     expect((await getConnector(db, "serper"))?.name).toBe("Serper.dev");
     expect((await getConnector(db, "dataforseo"))?.status).toBe("draft");

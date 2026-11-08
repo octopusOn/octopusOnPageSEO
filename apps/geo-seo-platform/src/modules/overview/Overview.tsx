@@ -6,6 +6,7 @@ import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { domainOf } from "../../lib/Entity";
 import { MarketPicker } from "../../lib/MarketPicker";
+import { SourcePicker } from "../../lib/source";
 import { KeywordsReport } from "./KeywordsReport";
 import { ChangesReport, PaidReport } from "./ChangeReports";
 import { Summary } from "./Summary";
@@ -94,6 +95,7 @@ export function Overview({ project }: { project: ProjectRow }) {
           </Button>
         )}
         <MarketPicker project={project} />
+        <SourcePicker />
       </form>
       <div className="oc-tabs" role="tablist" aria-label={t("overview.domainLabel")}>
         {TABS.map((entry) => (

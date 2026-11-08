@@ -21,6 +21,7 @@ fn connector(id: &str, upstream: &str, routes: &[(&str, &str)]) -> Connector {
             .map(|(method, path)| Route {
                 method: (*method).to_owned(),
                 path: (*path).to_owned(),
+                ..Route::default()
             })
             .collect(),
         status: "active".to_owned(),
@@ -47,6 +48,39 @@ fn chooses_the_own_key_first_in_auto() {
     assert_eq!(connector_for("dataforseo-ads"), Some("dataforseo"));
     assert_eq!(connector_for("yandex-cloud"), Some("yandex-search"));
     assert_eq!(connector_for("google-suggest"), None);
+    assert_eq!(connector_for("ahrefs"), Some("ahrefs"));
+    assert_eq!(connector_for("semrush"), Some("semrush"));
+}
+
+#[test]
+fn a_route_may_require_query_values() {
+    let route = Route {
+        method: "GET".to_owned(),
+        path: "/".to_owned(),
+        query: [(
+            "type".to_owned(),
+            vec!["domain_rank".to_owned(), "domain_organic".to_owned()],
+        )]
+        .into_iter()
+        .collect(),
+    };
+    assert!(route.allows("get", "/", "key=k&type=domain_organic&display_limit=10"));
+    assert!(!route.allows("GET", "/", "key=k&type=domain_domains"));
+    assert!(!route.allows("GET", "/", "key=k"));
+    assert!(!route.allows("POST", "/", "type=domain_rank"));
+    let open = Route {
+        method: "GET".to_owned(),
+        path: "/v3/site-explorer/*".to_owned(),
+        ..Route::default()
+    };
+    assert!(open.allows("GET", "/v3/site-explorer/metrics", "target=a.com"));
+    let parsed: Route = serde_json::from_str(r#"{"method":"GET","path":"/"}"#).unwrap();
+    assert!(parsed.query.is_empty());
+    // A trailing slash does not count, as on the gateway; the root stays the root.
+    assert!(matches_pattern("/analytics/v1/", "/analytics/v1"));
+    assert!(matches_pattern("/analytics/v1", "/analytics/v1/"));
+    assert!(matches_pattern("/", "/"));
+    assert!(!matches_pattern("/analytics/v1/", "/"));
 }
 
 #[test]

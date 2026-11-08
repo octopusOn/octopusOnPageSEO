@@ -136,6 +136,18 @@ pub struct Estimate {
     /// On credits, when the gateway keeps an answer: its discounted price.
     #[serde(default)]
     pub shared: Option<SharedPrice>,
+    /// For sources priced in API units (Ahrefs, Semrush): the units it would spend.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub units: Option<u64>,
+}
+
+/// The API units `usd` of list price stand for on a source priced in units.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn units_of(settings: &crate::settings::Settings, provider_id: &str, usd: f64) -> Option<u64> {
+    settings
+        .unit_price(provider_id)
+        .filter(|price| *price > 0.0)
+        .map(|price| (usd.max(0.0) / price * 1_000.0).round() as u64)
 }
 
 /// Data with where it came from.
@@ -296,6 +308,7 @@ impl Workspace {
             kept: None,
             blocked,
             shared: None,
+            units: units_of(&settings, provider_id, usd),
         })
     }
 
@@ -332,8 +345,11 @@ impl Workspace {
             return Err(AppError::Budget(reason));
         }
         // Asked again while the answer here is still fresh: the person wants it anew, so the
-        // gateway's kept answers are passed by too.
-        let transport = self.transport_with(&settings, settings.fresh_only || kept_fresh)?;
+        // gateway's kept answers are passed by too. Sources priced in units (Ahrefs, Semrush)
+        // never take the gateway's kept answers: their licences forbid sharing them.
+        let unit_priced = crate::sources::default_unit_price(paid.provider).is_some();
+        let transport =
+            self.transport_with(&settings, settings.fresh_only || kept_fresh || unit_priced)?;
         let credential = |name: &str| self.credential(via, paid.provider, name);
         let route = Route {
             transport: transport.as_ref(),
@@ -398,6 +414,7 @@ impl Workspace {
             parts.iter().map(|part| part.estimate_usd).sum()
         };
         estimate.usd = usd;
+        estimate.units = units_of(&self.settings()?, first.provider, usd);
         estimate.credits = match estimate.via {
             Some(Via::Credit) => self.credits_per_usd(first.provider).map(|rate| usd * rate),
             _ => None,

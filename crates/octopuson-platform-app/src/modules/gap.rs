@@ -16,6 +16,7 @@ use serde_json::Value;
 
 use crate::fetch::{Estimate, Fetched, Paid};
 use crate::router::{Context, Router};
+use crate::unit_sources::{DataSource, Part, UnitQuestion};
 use crate::{AppError, Workspace};
 
 /// Module id, in spending records.
@@ -83,6 +84,9 @@ struct Ask {
     categories: Vec<u32>,
     #[serde(default)]
     force: bool,
+    /// The source asked: DataForSEO, Ahrefs or Semrush (the keyword gap only).
+    #[serde(default)]
+    provider: DataSource,
 }
 
 /// Months of traffic history unless asked otherwise.
@@ -103,6 +107,11 @@ struct Question {
     own: String,
     names: Vec<String>,
     parts: Vec<Paid<'static>>,
+    source: DataSource,
+    /// The questions to Ahrefs or Semrush, one per part, with the price of 1,000 units.
+    units: Option<(Vec<UnitQuestion>, f64)>,
+    /// Rows asked per domain.
+    rows: u32,
 }
 
 fn paid(
@@ -135,6 +144,60 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
     } else {
         ask.competitors.clone()
     };
+    if ask.provider != DataSource::Dataforseo {
+        if ask.report != Report::Keywords {
+            return Err(ask.provider.unsupported());
+        }
+        let competitors = gap::competitors(&own, &chosen)?;
+        let price = workspace.units_price(ask.provider)?;
+        let (names, units) = if ask.provider == DataSource::Ahrefs {
+            let mut names = vec![own.clone()];
+            names.extend(competitors);
+            // Each domain's own keywords: the same questions as the Site Explorer's lists.
+            let units = names
+                .iter()
+                .map(|domain| {
+                    let task = octopuson_ahrefs::site::organic_keywords_task(
+                        domain,
+                        &market,
+                        rows,
+                        KeywordSet::Organic,
+                    )?;
+                    Ok(UnitQuestion::one(
+                        ask.provider,
+                        Part::ahrefs(octopuson_ahrefs::site::ORGANIC_KEYWORDS, task, rows, &[]),
+                    ))
+                })
+                .collect::<Result<Vec<_>, AppError>>()?;
+            (names, units)
+        } else {
+            // Semrush compares the site with up to four competitors in one request.
+            let competitors: Vec<String> = competitors
+                .into_iter()
+                .take(octopuson_semrush::gap::MAX_DOMAINS - 1)
+                .collect();
+            let names = octopuson_semrush::gap::matrix_domains(&own, &competitors)?;
+            let task = octopuson_semrush::gap::matrix_task(&own, &competitors, &market, rows)?;
+            let unit = UnitQuestion::one(
+                ask.provider,
+                Part::semrush(octopuson_semrush::gap::DOMAINS, task),
+            );
+            (names, vec![unit])
+        };
+        let parts = units
+            .iter()
+            .map(|unit| unit.paid(MODULE, CacheClass::Domain, Some(project.id), price))
+            .collect();
+        return Ok(Question {
+            report: ask.report,
+            own,
+            names,
+            parts,
+            source: ask.provider,
+            units: Some((units, price)),
+            rows,
+        });
+    }
     let (names, parts) = match ask.report {
         Report::Missing | Report::Shared => {
             let competitors = gap::competitors(&own, &chosen)?;
@@ -314,6 +377,9 @@ fn question(workspace: &Workspace, ask: &Ask) -> Result<Question, AppError> {
         own,
         names,
         parts,
+        source: DataSource::Dataforseo,
+        units: None,
+        rows,
     })
 }
 
@@ -321,8 +387,31 @@ fn first(results: &[Vec<Value>]) -> &[Value] {
     results.first().map_or(&[][..], Vec::as_slice)
 }
 
+/// The keyword gap of Ahrefs (each domain's keywords) or Semrush (one comparison).
+fn read_unit(question: &Question, results: &[Vec<Value>]) -> Value {
+    let competitors = question.names.get(1..).unwrap_or_default();
+    let matrix = if question.source == DataSource::Ahrefs {
+        let ranked = results
+            .iter()
+            .map(|result| octopuson_ahrefs::site::ranked_keywords_from_result(result))
+            .collect();
+        gap::matrix_from_ranked(&question.own, competitors, ranked, question.rows)
+    } else {
+        octopuson_semrush::gap::matrix_from_result(
+            &question.own,
+            competitors,
+            first(results),
+            question.rows,
+        )
+    };
+    serde_json::to_value(matrix).unwrap_or(Value::Null)
+}
+
 /// The report read from the parts' result lists, as pages get it.
 fn read(question: &Question, results: &[Vec<Value>]) -> Value {
+    if question.source != DataSource::Dataforseo {
+        return read_unit(question, results);
+    }
     let answers: Vec<(String, Vec<Value>)> = question
         .names
         .iter()
@@ -412,6 +501,14 @@ fn fetch_gap(context: &Context<'_>, ask: Ask) -> Result<Fetched<Value>, AppError
     let fetched = context
         .workspace
         .fetch_many(&question.parts, ask.force, |route, part| {
+            if let Some((units, price)) = &question.units {
+                let index = question
+                    .parts
+                    .iter()
+                    .position(|asked| std::ptr::eq(asked, part))
+                    .ok_or_else(|| AppError::Internal("an unknown part of the gap".to_owned()))?;
+                return units[index].ask(route, *price);
+            }
             let credentials = route.key(octopuson_dataforseo::SECRET)?;
             let client = Client::new(route.transport, &credentials)?;
             Ok(client.post(part.endpoint, &part.task)?.into())

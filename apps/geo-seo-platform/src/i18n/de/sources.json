@@ -65,5 +65,16 @@
   "useOwnKey": "Für diese Quelle meinen eigenen Schlüssel verwenden",
   "sharedCache": "Rabattierte Antworten aus dem Cache nutzen",
   "sharedCacheHint": "Hat kurz zuvor jemand dasselbe gefragt, kommt die Antwort mit Rabatt aus dem OctopusOn-Cache (Backlinks einen Tag, Labs-Daten eine Woche, Rankings einen halben Tag). Ausgeschaltet kaufen Credits immer frische Daten beim Anbieter.",
-  "sharedCacheSaved": "Cache-Einstellung gespeichert"
+  "sharedCacheSaved": "Cache-Einstellung gespeichert",
+  "ahrefsNote": "Erfordert einen Ahrefs-Tarif mit API-Zugang (Lite oder höher). Anfragen verbrauchen Ihre Ahrefs-API-Einheiten; ahrefs.com und das Keyword „ahrefs“ sind zum Testen kostenlos.",
+  "semrushNote": "Erfordert den Semrush-Business-Tarif und API-Einheiten. Anfragen verbrauchen Ihre Einheiten: je nach Bericht 10–80 pro Zeile.",
+  "unitPrice": "Preis für 1.000 Einheiten (USD)",
+  "unitPriceHint": "Zeigt Kosten in Dollar. Standard {usd}.",
+  "unitPriceSaved": "Einheitenpreis gespeichert",
+  "unitPriceReset": "Standard verwenden",
+  "unitsCheck": "Verbleibende Einheiten prüfen",
+  "unitsLeft": "{n} Einheiten übrig",
+  "unitsUnlimited": "Kein Einheitenlimit gemeldet",
+  "unitsPlan": "Tarif: {plan}",
+  "unitsReset": "erneuert am {date}"
 }

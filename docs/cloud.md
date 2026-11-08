@@ -47,6 +47,26 @@ Both apps share the database and `OCTOPUS_MASTER_KEY`, which seals our provider 
 - **Settings.** `cacheEnabled`, `cacheDiscountPct`, `cacheMaxEntryKb`, `cacheMaxTotalMb` in Admin → Settings, and a switch per connector. Admin → Reports shows hits and the provider cost avoided; the usage page labels discounted answers.
 - **Existing connectors.** `account-cli.sh cache-rules` gives connectors already in the database the seeds' rules.
 
+**Ahrefs and Semrush (locked).** The GEO-SEO Platform reads Ahrefs API v3 and Semrush API v3 with the user's own keys. The seeds also carry credit connectors for both, but they stay drafts. A connector can only become `active` once `terms.confirmed` is true, and neither provider allows resale today:
+- Ahrefs Terms §12.4 and §12.7(a) allow internal use only.
+- Semrush's Terms of Service, restriction (a), forbid reselling its data.
+- Semrush also forbids caching its data for more than a month.
+
+So both stay locked until the provider's written agreement is recorded in the admin panel (`terms.date`, `terms.note`). Their cache is off with 0-hour rules: answers are never shared between accounts, and `cache-rules` keeps the cache of a seed that has it off switched off.
+- **`ahrefs`.** Upstream `https://api.ahrefs.com`, `Authorization: Bearer {secret}`. Allows `GET /v3/site-explorer/*`, `/v3/keywords-explorer/*`, `/v3/serp-overview/serp-overview` and the free `/v3/subscription-info/limits-and-usage` (also the test request). Price: the cost kind `"from": "header"` reads the units Ahrefs reports in `x-api-units-cost-total-actual` × `usd_per_unit` (0.00065, a Lite plan's price per unit; set our plan's). Hold $2.
+- **`semrush`.** Upstream `https://api.semrush.com`. Our key goes in the `key` query parameter and the app's own `key` is stripped. Allows `GET /` and `GET /analytics/v1/`, each only for its listed reports:
+  - A route's `"query": { "type": [...] }` must match a parameter given exactly once. A second spelling such as `Type=` or `type[]=` is refused.
+  - The catalog passes `query` on to the programs.
+  - A `csv_lines` connector must list priced reports on every route, so nothing unpriced is forwarded.
+- **Semrush prices.** The cost kind `"from": "csv_lines"` counts the CSV answer's data lines (header excluded) × `units_per_line[type]`, plus `units_per_request[type]`, × `usd_per_unit` (0.00005).
+  - Domain and keyword reports cost 10 units a line, except `phrase_fullsearch` (keyword ideas) at 20, `domain_organic_organic`, `phrase_related` and `phrase_questions` at 40, `phrase_kdi` at 50 and `domain_domains` at 80.
+  - Backlink lists and `backlinks_historical` (links week by week) cost 40 units a line; `backlinks_overview` costs 40 units a request.
+  - Holds: $1, or $3 for `/analytics/v1/`.
+- **Semrush errors.** Semrush answers errors as plain text (`pricing.text_error`, `ERROR <n> :: …`).
+  - `ERROR 50 :: NOTHING FOUND` is an empty answer: passed on and free.
+  - Codes about our key, units and plan (120, 122, 130–135; 132 is "API units balance is zero") are answered as 503 like a refused key, and noted on the admin's support page. Check them against Semrush's error table before activating.
+  - Other errors are passed on and not charged.
+
 Queued `task_post` requests and the LLM Scraper stay closed. `seed` adds only missing connectors. `account-cli.sh routes` gives connectors already in the database the seeds' routes they lack: a new version with them added after their own, never removing or changing one. GEO-SEO Platform 0.2.0 needs Google Maps result pages (`/v3/serp/google/maps/live/advanced`), the business profile and listings (`/v3/business_data/google/my_business_info/live`, `/v3/business_data/business_listings/search/live`) and Labs' category names (`GET /v3/dataforseo_labs/categories`). Assistants asked with the user's own OpenAI, Anthropic, Gemini or Perplexity key never pass through the gateway.
 
 ## Running locally

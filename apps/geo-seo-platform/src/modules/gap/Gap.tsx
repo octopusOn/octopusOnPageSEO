@@ -9,6 +9,7 @@ import { useGlossary } from "../../lib/glossary";
 import { useShell } from "../../lib/context";
 import { formatNumber } from "../../lib/format";
 import { MarketPicker } from "../../lib/MarketPicker";
+import { SourcePicker } from "../../lib/source";
 import { PaidFrame } from "../../lib/PaidFrame";
 import { download, toCsv } from "../../lib/report";
 import { tableLabels } from "../../lib/tables";
@@ -108,6 +109,7 @@ export function Gap({ project }: { project: ProjectRow }) {
           ))}
         </div>
         {tab !== "links" && <MarketPicker project={project} />}
+        {tab === "keywords" && <SourcePicker />}
       </div>
       {tab !== "pages" && (
         <div className="oc-card competitor-picker">

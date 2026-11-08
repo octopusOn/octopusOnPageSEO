@@ -179,5 +179,7 @@
   "compareType": "Domain zum Vergleich hinzufügen",
   "compareTypePlaceholder": "Zu vergleichende Domains: andere.de, weitere.com",
   "compareAdd": "Vergleichen",
-  "compareRemove": "{domain} aus dem Vergleich entfernen"
+  "compareRemove": "{domain} aus dem Vergleich entfernen",
+  "costUnits": "≈ {units} Einheiten · {usd} (mit eigenem Schlüssel)",
+  "pos13": "1–3"
 }

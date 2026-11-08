@@ -114,6 +114,17 @@ export interface ProviderInfo {
   budget_usd: number | null;
   spent_usd: number;
   signup_url: string;
+  /** For sources priced in API units (Ahrefs, Semrush): what 1,000 units cost. */
+  unit_price?: { usd_per_thousand: number; default_usd_per_thousand: number } | null;
+}
+
+/** The API units of an own key (Ahrefs: its plan and month; Semrush: its balance). */
+export interface SourceUnits {
+  plan: string | null;
+  units_left: number | null;
+  units_limit: number | null;
+  units_used: number | null;
+  resets_on: string | null;
 }
 
 export interface UsageRow {
@@ -188,6 +199,8 @@ export interface Estimate {
   blocked: Blocked | null;
   /** On credits, when the gateway keeps an answer for every account: its discounted price. */
   shared?: { credits: number; full_credits: number } | null;
+  /** For sources priced in API units (Ahrefs, Semrush): the units it would spend. */
+  units?: number | null;
 }
 
 export interface Fetched<T> {

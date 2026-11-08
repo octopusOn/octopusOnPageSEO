@@ -5090,3 +5090,335 @@ fn the_program_shows_the_release_version_of_the_desktop_program() {
         config["version"]
     );
 }
+
+// ------------------------------------------------------------------- Ahrefs and Semrush
+
+const AHREFS_KEY: &str = "ahrefs-test-key-0123";
+const SEMRUSH_KEY: &str = "semrush-test-key-0123";
+
+fn units_header(units: &str) -> Vec<(&str, &str)> {
+    vec![("x-api-units-cost-total-actual", units)]
+}
+
+#[test]
+fn ahrefs_and_semrush_are_sources_priced_in_units() {
+    let dir = tempfile::tempdir().unwrap();
+    let platform = platform(dir.path(), &Arc::new(FakeTransport::new()));
+    let providers = call(&platform, "list_providers", Value::Null);
+    let find = |providers: &Value, id: &str| {
+        providers
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|provider| provider["id"] == id)
+            .cloned()
+            .unwrap()
+    };
+    let ahrefs = find(&providers, "ahrefs");
+    assert_eq!(ahrefs["name"], "Ahrefs");
+    assert_eq!(ahrefs["keys"][0]["name"], "api_key");
+    assert_eq!(ahrefs["unit_price"]["usd_per_thousand"], 0.65);
+    assert_eq!(ahrefs["credit_connector"], Value::Null);
+    assert_eq!(
+        find(&providers, "semrush")["unit_price"]["default_usd_per_thousand"],
+        0.05
+    );
+    assert_eq!(find(&providers, "dataforseo").get("unit_price"), None);
+
+    call(
+        &platform,
+        "set_unit_price",
+        json!({ "provider": "semrush", "usd_per_thousand": 0.08 }),
+    );
+    let providers = call(&platform, "list_providers", Value::Null);
+    assert_eq!(
+        find(&providers, "semrush")["unit_price"]["usd_per_thousand"],
+        0.08
+    );
+    call(
+        &platform,
+        "set_unit_price",
+        json!({ "provider": "semrush", "usd_per_thousand": null }),
+    );
+    let providers = call(&platform, "list_providers", Value::Null);
+    assert_eq!(
+        find(&providers, "semrush")["unit_price"]["usd_per_thousand"],
+        0.05
+    );
+    for (provider, price) in [("dataforseo", json!(1)), ("ahrefs", json!(-1))] {
+        assert_eq!(
+            error(
+                &platform,
+                "set_unit_price",
+                json!({ "provider": provider, "usd_per_thousand": price })
+            ),
+            ErrorCode::Invalid
+        );
+    }
+    assert_eq!(
+        error(
+            &platform,
+            "set_key",
+            json!({ "provider": "ahrefs", "name": "api_key", "value": "two words" })
+        ),
+        ErrorCode::Invalid
+    );
+    assert_eq!(
+        error(&platform, "source_units", json!({ "provider": "ahrefs" })),
+        ErrorCode::NoSource
+    );
+}
+
+#[test]
+fn the_site_explorer_asks_ahrefs_on_the_own_key_and_pays_its_units() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(
+        FakeTransport::new()
+            .reply_with_headers(
+                200,
+                units_header("50"),
+                json!({ "metrics": { "org_keywords": 3_052, "org_keywords_1_3": 240, "org_traffic": 4_256, "org_cost": 2_131_090, "paid_keywords": 4, "paid_traffic": 30, "paid_cost": 1_250 } }).to_string(),
+            )
+            .reply_with_headers(
+                200,
+                units_header("50"),
+                json!({ "keywords": [ { "date": "2026-10-01", "top3": 240, "top4_10": 410, "top11_20": 520, "top21_50": 880, "top51_plus": 1_002 } ] }).to_string(),
+            ),
+    );
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    let ask = json!({ "project_id": id, "provider": "ahrefs" });
+    assert_eq!(
+        error(&platform, "fetch_overview", ask.clone()),
+        ErrorCode::NoSource
+    );
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "ahrefs", "name": "api_key", "value": AHREFS_KEY }),
+    );
+    let estimate = call(&platform, "overview_estimate", ask.clone());
+    assert_eq!(estimate["units"], 100);
+    assert!((estimate["usd"].as_f64().unwrap() - 0.065).abs() < 1e-9);
+    assert_eq!(estimate["shared"], Value::Null);
+
+    let fetched = call(&platform, "fetch_overview", ask.clone());
+    assert_eq!(fetched["data"]["organic"]["keywords"], 3_052);
+    assert_eq!(fetched["data"]["organic"]["pos_2_3"], 240);
+    assert_eq!(fetched["data"]["organic"]["pos_21_100"], 1_882);
+    assert!((fetched["spent_usd"].as_f64().unwrap() - 0.065).abs() < 1e-9);
+    let requests = transport.requests();
+    assert_eq!(requests.len(), 2);
+    assert!(
+        requests[0]
+            .url
+            .starts_with("https://api.ahrefs.com/v3/site-explorer/metrics?")
+    );
+    assert!(requests[0].url.contains("target=example.com"));
+    assert!(
+        requests[1]
+            .url
+            .starts_with("https://api.ahrefs.com/v3/site-explorer/keywords-history?")
+    );
+    for request in &requests {
+        assert!(request.headers.iter().any(
+            |(name, value)| name == "Authorization" && value == &format!("Bearer {AHREFS_KEY}")
+        ));
+        assert!(!request.url.contains(AHREFS_KEY));
+    }
+
+    // Kept on this copy; nothing is asked again.
+    let kept = call(&platform, "get_overview", ask);
+    assert_eq!(kept["data"]["organic"]["keywords"], 3_052);
+    assert_eq!(transport.requests().len(), 2);
+    let usage = call(&platform, "usage", Value::Null);
+    assert_eq!(usage[0]["provider"], "ahrefs");
+    assert_eq!(usage[0]["requests"], 1);
+    // Ahrefs' numbers do not become the domain's metric history.
+    let points = call(
+        &platform,
+        "metric_history",
+        json!({ "project_id": id, "kind": "domain" }),
+    );
+    assert_eq!(points.as_array().map_or(0, Vec::len), 0);
+
+    for report in ["countries", "subdomains", "compare"] {
+        assert_eq!(
+            error(
+                &platform,
+                "overview_estimate",
+                json!({ "project_id": id, "provider": "ahrefs", "report": report })
+            ),
+            ErrorCode::Unsupported
+        );
+    }
+    assert_eq!(
+        error(
+            &platform,
+            "overview_estimate",
+            json!({ "project_id": id, "provider": "ahrefs", "report": "keywords", "query": { "offset": 100 } })
+        ),
+        ErrorCode::Invalid
+    );
+}
+
+#[test]
+fn ahrefs_free_test_targets_cost_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let platform = platform(dir.path(), &Arc::new(FakeTransport::new()));
+    let id = project(&platform);
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "ahrefs", "name": "api_key", "value": AHREFS_KEY }),
+    );
+    let estimate = call(
+        &platform,
+        "overview_estimate",
+        json!({ "project_id": id, "provider": "ahrefs", "domain": "ahrefs.com", "report": "keywords" }),
+    );
+    assert_eq!(estimate["units"], 0);
+    assert_eq!(estimate["usd"], 0.0);
+}
+
+#[test]
+fn keywords_backlinks_and_the_gap_ask_semrush_and_read_its_lines() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(
+        FakeTransport::new()
+            .reply(
+                200,
+                "Keyword;Search Volume;CPC;Competition;Number of Results;Keyword Difficulty Index;Intent\nkahve;90500;0.35;0.4;1000;55;1\nkahve makinesi;49500;0.9;1;2000;48;3, 0\n",
+            )
+            .reply(
+                200,
+                "ascore;total;domains_num;urls_num;ips_num;ipclassc_num;follows_num;nofollows_num;sponsored_num;ugc_num;texts_num;images_num;forms_num;frames_num\n41;1200;80;300;70;60;1000;200;0;0;1100;100;0;0\n",
+            )
+            .reply(
+                200,
+                "Keyword;example.com;rival.com;Search Volume;CPC;Keyword Difficulty Index\nkahve;3;0;90500;0.35;55\nkahve fiyat;0;5;8100;0.5;30\n",
+            )
+            .reply(200, "48250"),
+    );
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "semrush", "name": "api_key", "value": SEMRUSH_KEY }),
+    );
+
+    let keywords = call(
+        &platform,
+        "fetch_keywords",
+        json!({ "project_id": id, "provider": "semrush", "keywords": ["Kahve", "kahve makinesi"] }),
+    );
+    assert_eq!(keywords["data"]["keywords"][1]["intent"], "transactional");
+    assert_eq!(keywords["data"]["keywords"][0]["volume"], 90_500);
+    // Two lines at 10 units each, at $0.05 for 1,000.
+    assert!((keywords["spent_usd"].as_f64().unwrap() - 0.001).abs() < 1e-12);
+
+    let summary = call(
+        &platform,
+        "fetch_backlinks",
+        json!({ "project_id": id, "provider": "semrush" }),
+    );
+    assert_eq!(summary["data"]["rank"], 41);
+    assert_eq!(summary["data"]["referring_domains"], 80);
+    assert!((summary["spent_usd"].as_f64().unwrap() - 0.002).abs() < 1e-12);
+
+    let gap = call(
+        &platform,
+        "fetch_gap",
+        json!({ "project_id": id, "provider": "semrush", "report": "keywords", "limit": 50 }),
+    );
+    assert_eq!(gap["data"]["competitors"], json!(["rival.com"]));
+    assert_eq!(gap["data"]["keywords"].as_array().unwrap().len(), 2);
+    assert_eq!(gap["data"]["counts"]["missing"], 1);
+    assert_eq!(gap["data"]["counts"]["unique"], 1);
+
+    let units = call(&platform, "source_units", json!({ "provider": "semrush" }));
+    assert_eq!(units["units_left"], 48_250);
+
+    let requests = transport.requests();
+    assert!(requests[0].url.starts_with("https://api.semrush.com/?key="));
+    assert!(requests[0].url.contains("type=phrase_these"));
+    assert!(requests[0].url.contains("phrase=kahve%3Bkahve%20makinesi"));
+    assert!(
+        requests[1]
+            .url
+            .starts_with("https://api.semrush.com/analytics/v1/?key=")
+    );
+    assert!(requests[2].url.contains("type=domain_domains"));
+    assert!(requests[2].url.contains("display_limit=50"));
+    assert!(
+        requests[3]
+            .url
+            .starts_with("https://www.semrush.com/users/countapiunits.html?key=")
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "gap_estimate",
+            json!({ "project_id": id, "provider": "semrush", "report": "links" })
+        ),
+        ErrorCode::Unsupported
+    );
+}
+
+#[test]
+fn mcp_tools_take_ahrefs_but_never_give_semrush_data_to_assistants() {
+    let dir = tempfile::tempdir().unwrap();
+    let platform = Arc::new(platform(dir.path(), &Arc::new(FakeTransport::new())));
+    let id = project(&platform);
+    let server = crate::mcp::McpServer::new(Arc::clone(&platform), "octopuson-platform");
+    let tools = mcp(&server, "tools/list", json!({}));
+    let overview = tools["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["name"] == "domain_overview")
+        .cloned()
+        .unwrap();
+    assert_eq!(
+        overview["inputSchema"]["properties"]["provider"]["enum"],
+        json!(["dataforseo", "ahrefs"])
+    );
+    for name in [
+        "domain_overview",
+        "keyword_research",
+        "backlinks",
+        "keyword_gap",
+    ] {
+        let refused = tool(
+            &server,
+            name,
+            json!({ "project_id": id, "provider": "semrush" }),
+        );
+        assert_eq!(refused["isError"], true, "{name}");
+        assert!(
+            refused["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("Semrush")
+        );
+    }
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "ahrefs", "name": "api_key", "value": AHREFS_KEY }),
+    );
+    let priced = tool(
+        &server,
+        "domain_overview",
+        json!({ "project_id": id, "provider": "ahrefs", "report": "keywords" }),
+    );
+    assert_eq!(priced["structuredContent"]["status"], "needs_approval");
+    assert_eq!(priced["structuredContent"]["price"]["units"], 4_100);
+    let estimate = tool(
+        &server,
+        "estimate_cost",
+        json!({ "tool": "backlinks", "arguments": { "project_id": id, "provider": "ahrefs" } }),
+    );
+    assert_eq!(estimate["structuredContent"]["units"], 100);
+}

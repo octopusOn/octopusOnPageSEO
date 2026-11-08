@@ -33,6 +33,7 @@ import { OutboundTab } from "./Outbound";
 import { ProspectButton, ProspectsTab } from "./Prospects";
 import { download, fold, toCsv } from "../../lib/report";
 import { shortUrl, tableLabels } from "../../lib/tables";
+import { authorityKey, authorityLabel, SourcePicker, useDataSource } from "../../lib/source";
 
 const TABS = ["summary", "backlinks", "referring_domains", "anchors", "pages", "audit", "prospects", "outbound", "bulk"] as const;
 type Tab = (typeof TABS)[number];
@@ -110,13 +111,15 @@ function SummaryTab({ projectId, target }: { projectId: number; target: string |
     }
   };
   const ask = { project_id: projectId, ...(target ? { target } : {}) };
+  // Ahrefs' Domain Rating and Semrush's Authority Score keep their own names.
+  const authority = authorityKey(useDataSource().source);
   return (
     <div className="page-stack">
       <PaidFrame<BacklinkSummary> module="backlinks" ask={{ ...ask, report: "summary" }} title={t("backlinks.profileTitle")} hint={t("backlinks.profileHint")}>
         {(summary) => (
           <div className="page-stack">
             <div className="oc-stats">
-              <Stat label={t("backlinks.authority")} help={gloss("oa")} value={<Authority rank={summary.rank} />} hint={t("backlinks.authorityHint")} />
+              <Stat label={t(`backlinks.${authority}`)} help={gloss("oa")} value={<Authority rank={summary.rank} />} hint={t(`backlinks.${authority}Hint`)} />
               <Stat label={t("backlinks.backlinks")} help={gloss("backlinks")} value={formatCompact(summary.backlinks, locale)} hint={formatNumber(summary.backlinks, locale)} />
               <Stat label={t("backlinks.referringDomains")} help={gloss("referring_domains")} value={formatCompact(summary.referring_domains, locale)} hint={t("backlinks.followShare", { share: followShare(summary) ?? "—" })} />
               <Stat label={t("backlinks.broken")} value={formatNumber(summary.broken_backlinks, locale)} hint={t("backlinks.brokenPages", { n: formatNumber(summary.broken_pages, locale) })} tone={summary.broken_backlinks > 0 ? "bad" : undefined} />
@@ -179,6 +182,9 @@ function BacklinksTab({ projectId, target, fileName }: { projectId: number; targ
   const [status, setStatus] = useState<LinkStatus>("live");
   const [dofollow, setDofollow] = useState(false);
   const [onePerDomain, setOnePerDomain] = useState(true);
+  const { source: dataSource } = useDataSource();
+  // Semrush lists every link; it has no "best link of each site".
+  const perDomain = onePerDomain && dataSource !== "semrush";
   const [limit, setLimit] = useState(100);
   const [query, setQuery] = useState("");
   const list = useListQuery(JSON.stringify([projectId, target, status, dofollow, onePerDomain, limit, source]));
@@ -200,8 +206,8 @@ function BacklinksTab({ projectId, target, fileName }: { projectId: number; targ
       ),
       sort: (row) => row.domain_from,
     },
-    { key: "page_rank", label: t("backlinks.colPageRank"), help: gloss("oa"), render: (row) => <Authority rank={row.page_rank} />, sort: (row) => row.page_rank, numeric: true },
-    { key: "domain_rank", label: t("backlinks.colDomainRank"), help: gloss("oa"), render: (row) => <Authority rank={row.domain_rank} />, sort: (row) => row.domain_rank, numeric: true },
+    { key: "page_rank", label: dataSource === "dataforseo" ? t("backlinks.colPageRank") : dataSource === "ahrefs" ? "UR" : "AS", help: gloss("oa"), render: (row) => <Authority rank={row.page_rank} />, sort: (row) => row.page_rank, numeric: true },
+    { key: "domain_rank", label: dataSource === "dataforseo" ? t("backlinks.colDomainRank") : authorityLabel(dataSource), help: gloss("oa"), render: (row) => <Authority rank={row.domain_rank} />, sort: (row) => row.domain_rank, numeric: true },
     {
       key: "anchor",
       label: t("backlinks.colAnchor"),
@@ -236,7 +242,7 @@ function BacklinksTab({ projectId, target, fileName }: { projectId: number; targ
   return (
     <PaidFrame<BacklinkRow[]>
       module="backlinks"
-      ask={{ project_id: projectId, report: "backlinks", status, dofollow_only: dofollow, one_per_domain: onePerDomain, ...(target ? { target } : {}) }}
+      ask={{ project_id: projectId, report: "backlinks", status, dofollow_only: dofollow, one_per_domain: perDomain, ...(target ? { target } : {}) }}
       title={t("backlinks.listTitle")}
       hint={t("backlinks.listHint")}
       limit={limit}
@@ -283,10 +289,12 @@ function BacklinksTab({ projectId, target, fileName }: { projectId: number; targ
                   <input type="checkbox" checked={dofollow} onChange={(event) => setDofollow(event.target.checked)} />
                   <span>{t("backlinks.dofollowOnly")}</span>
                 </label>
-                <label className="oc-check">
-                  <input type="checkbox" checked={onePerDomain} onChange={(event) => setOnePerDomain(event.target.checked)} />
-                  <span>{t("backlinks.onePerDomain")}</span>
-                </label>
+                {dataSource !== "semrush" && (
+                  <label className="oc-check">
+                    <input type="checkbox" checked={onePerDomain} onChange={(event) => setOnePerDomain(event.target.checked)} />
+                    <span>{t("backlinks.onePerDomain")}</span>
+                  </label>
+                )}
                 <Button
                   small
                   disabled={shown.length === 0}
@@ -324,6 +332,7 @@ function BacklinksTab({ projectId, target, fileName }: { projectId: number; targ
 function DomainsTab({ projectId, target, fileName }: { projectId: number; target: string | undefined; fileName: string }) {
   const { t, locale } = useI18n();
   const gloss = useGlossary();
+  const authority = authorityLabel(useDataSource().source);
   const { params, go } = useShell();
   const [limit, setLimit] = useState(100);
   const list = useListQuery(JSON.stringify([projectId, target, limit]));
@@ -334,7 +343,7 @@ function DomainsTab({ projectId, target, fileName }: { projectId: number; target
           <strong className="cell-main">{row.domain}</strong>
         </Entity>
       ), sort: (row) => row.domain },
-    { key: "rank", label: "OA", help: gloss("oa"), render: (row) => <Authority rank={row.rank} />, sort: (row) => row.rank, numeric: true },
+    { key: "rank", label: authority, help: gloss("oa"), render: (row) => <Authority rank={row.rank} />, sort: (row) => row.rank, numeric: true },
     { key: "backlinks", label: t("backlinks.backlinks"), help: gloss("backlinks"), render: (row) => formatNumber(row.backlinks, locale), sort: (row) => row.backlinks, numeric: true },
     { key: "follow", label: t("backlinks.colFollow"), help: gloss("dofollow"), render: (row) => (row.nofollow_only ? "nofollow" : "dofollow"), sort: (row) => (row.nofollow_only ? 0 : 1) },
     { key: "spam", label: t("backlinks.colSpam"), help: gloss("spam_score"), render: (row) => row.spam_score ?? "—", sort: (row) => row.spam_score, numeric: true },
@@ -367,7 +376,7 @@ function DomainsTab({ projectId, target, fileName }: { projectId: number; target
           <ListSeen seen={list.seen} rows={rows.length} total={fetched.total}>
             <div className="page-stack">
               <div className="filters">
-                <Button small disabled={shown.length === 0} onClick={() => download(`${fileName}-referring-domains.csv`, toCsv([t("overview.colDomain"), "OA", t("backlinks.backlinks"), t("backlinks.colFollow"), t("backlinks.colSpam"), t("backlinks.colFirstSeen")], shown.map((row) => [row.domain, row.rank, row.backlinks, row.nofollow_only ? "nofollow" : "dofollow", row.spam_score, row.first_seen])))}>
+                <Button small disabled={shown.length === 0} onClick={() => download(`${fileName}-referring-domains.csv`, toCsv([t("overview.colDomain"), authority, t("backlinks.backlinks"), t("backlinks.colFollow"), t("backlinks.colSpam"), t("backlinks.colFirstSeen")], shown.map((row) => [row.domain, row.rank, row.backlinks, row.nofollow_only ? "nofollow" : "dofollow", row.spam_score, row.first_seen])))}>
                   <Download size={14} />
                   {t("overview.export")}
                 </Button>
@@ -587,6 +596,7 @@ export function Backlinks({ project }: { project: ProjectRow }) {
               {t("overview.backToProject")}
             </Button>
           )}
+          <SourcePicker />
         </form>
       )}
       <div className="oc-tabs" role="tablist" aria-label={t("backlinks.targetLabel")}>

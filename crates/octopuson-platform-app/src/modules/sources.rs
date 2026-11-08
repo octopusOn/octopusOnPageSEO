@@ -6,7 +6,7 @@ use serde::Deserialize;
 
 use crate::AppError;
 use crate::router::{Context, NoArgs, Router};
-use crate::sources::ProviderInfo;
+use crate::sources::{ProviderInfo, SourceUnits};
 
 fn list_providers(context: &Context<'_>, _: NoArgs) -> Result<Vec<ProviderInfo>, AppError> {
     context.workspace.providers()
@@ -61,6 +61,27 @@ fn set_budget(context: &Context<'_>, arguments: SetBudget) -> Result<(), AppErro
         .set_budget(&arguments.provider, arguments.usd)
 }
 
+#[derive(Debug, Deserialize)]
+struct SetUnitPrice {
+    provider: String,
+    usd_per_thousand: Option<f64>,
+}
+
+fn set_unit_price(context: &Context<'_>, arguments: SetUnitPrice) -> Result<(), AppError> {
+    context
+        .workspace
+        .set_unit_price(&arguments.provider, arguments.usd_per_thousand)
+}
+
+#[derive(Debug, Deserialize)]
+struct ProviderArg {
+    provider: String,
+}
+
+fn source_units(context: &Context<'_>, arguments: ProviderArg) -> Result<SourceUnits, AppError> {
+    context.workspace.source_units(&arguments.provider)
+}
+
 fn usage(context: &Context<'_>, _: NoArgs) -> Result<Vec<UsageRow>, AppError> {
     Ok(context.workspace.store()?.usage()?)
 }
@@ -72,5 +93,7 @@ pub fn register(router: &mut Router) {
     router.add("remove_key", remove_key);
     router.add("set_source_mode", set_source_mode);
     router.add("set_budget", set_budget);
+    router.add("set_unit_price", set_unit_price);
+    router.add("source_units", source_units);
     router.add("usage", usage);
 }

@@ -42,10 +42,12 @@ export interface RouteParams {
   source?: string;
   /** A content brief shown (Content). */
   brief?: string;
+  /** The data source of a research page: `ahrefs` or `semrush` (DataForSEO when missing). */
+  provider?: string;
 }
 
 /** Address fields kept, in the order they are written. */
-const PARAMS: (keyof RouteParams)[] = ["domain", "keyword", "url", "tab", "market", "source", "brief"];
+const PARAMS: (keyof RouteParams)[] = ["domain", "keyword", "url", "tab", "market", "source", "brief", "provider"];
 
 /** Longest value kept from the address. */
 const MAX_PARAM = 500;

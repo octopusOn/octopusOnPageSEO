@@ -167,5 +167,9 @@
   "goToAudit": "Go to the site audit",
   "colOutbound": "External address",
   "colHttp": "HTTP",
-  "colLinkingPages": "Linking pages"
+  "colLinkingPages": "Linking pages",
+  "authorityAhrefs": "Domain Rating (DR)",
+  "authorityAhrefsHint": "Domain Rating by Ahrefs, 0–100: the strength of a site's backlink profile.",
+  "authoritySemrush": "Authority Score (AS)",
+  "authoritySemrushHint": "Semrush Authority Score, 0–100: the strength of a site's links and traffic."
 }
