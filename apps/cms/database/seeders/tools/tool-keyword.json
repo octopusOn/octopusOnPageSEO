@@ -1,0 +1,451 @@
+{
+  "key": "tool-keyword",
+  "parent": "free-tools",
+  "position": 1,
+  "type": "page",
+  "icon": "search",
+  "in_header": false,
+  "footer_column": null,
+  "translations": {
+    "en": {
+      "slug": "keyword-checker",
+      "title": "Free Keyword Checker",
+      "nav_title": "Keyword checker",
+      "excerpt": "Check a keyword's monthly search volume, CPC, difficulty and search intent, with ten related keywords.",
+      "seo_title": "Free Keyword Checker: Search Volume, CPC and Difficulty",
+      "seo_description": "Check any keyword's monthly search volume, CPC, keyword difficulty, search intent and 12-month trend for free in 17 countries, with ten related keywords.",
+      "blocks": [
+        {
+          "id": "tkeyenheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Type a keyword, choose a country and see how often people search for it, what a click costs and how hard it is to rank. No sign-up.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tkeyentool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "keyword",
+            "eyebrow": "Keyword research",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "See every related keyword",
+            "cta_text": "The free checker shows ten related keywords. GEO-SEO Platform shows all of them, with questions, SERP features, keyword lists and rank tracking.",
+            "cta_label": "Open GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "tkeyensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "What the numbers mean",
+                "text": "Search volume is the average number of monthly Google searches over the last 12 months. CPC is what advertisers pay for a click in Google Ads. Difficulty (0–100) estimates how hard it is to reach the top 10, from the strength of the pages ranking now.",
+                "bullets": [
+                  "Search intent: informational, navigational, commercial or transactional",
+                  "A 12-month trend that shows seasonal keywords",
+                  "SERP features such as People also ask or shopping results"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "How to use it",
+                "text": "Start with a broad keyword, then look at the related keywords for longer, easier ones. A keyword with steady volume and low difficulty is a good first target for a new page.",
+                "bullets": [
+                  "Compare countries: volumes differ by market",
+                  "Choose one main keyword for each page",
+                  "Track the ones you choose in GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Where the data comes from",
+                "text": "The figures come from the keyword database GEO-SEO Platform uses (DataForSEO), updated monthly.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeyenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Keyword checker questions",
+            "items": [
+              {
+                "question": "How accurate is the search volume?",
+                "answer": "Search volumes are estimates from Google Ads and clickstream data, averaged over 12 months. Use them to compare keywords rather than as exact counts."
+              },
+              {
+                "question": "What is keyword difficulty?",
+                "answer": "A score from 0 to 100 that estimates how hard it is to reach Google's top 10 for a keyword, from the link profiles of the pages ranking now. Under 30 is usually within reach for a newer site."
+              },
+              {
+                "question": "Which countries can I check?",
+                "answer": "Türkiye, the United States, the United Kingdom, Germany, Austria, Switzerland, Spain, Mexico, Argentina, France, Italy, the Netherlands, Brazil, Portugal, Canada, Australia and India."
+              },
+              {
+                "question": "Is it free?",
+                "answer": "Yes. Every visitor gets a few free searches a day, without signing up. For more searches and the full data, use GEO-SEO Platform with an OctopusOn account."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeyencta",
+          "type": "cta",
+          "data": {
+            "title": "Do your whole keyword research in one place",
+            "text": "GEO-SEO Platform finds keyword ideas, groups them by topic, tracks your rankings and shows what your competitors rank for.",
+            "button_label": "Try GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "tr": {
+      "slug": "anahtar-kelime-sorgulama",
+      "title": "Ücretsiz Anahtar Kelime Sorgulama",
+      "nav_title": "Anahtar kelime sorgulama",
+      "excerpt": "Bir kelimenin aylık arama hacmini, TBM'sini, zorluğunu ve arama niyetini, on ilgili kelimeyle birlikte görün.",
+      "seo_title": "Ücretsiz Anahtar Kelime Sorgulama: Arama Hacmi, TBM ve Zorluk",
+      "seo_description": "Her kelimenin aylık arama hacmini, TBM'sini, anahtar kelime zorluğunu, arama niyetini ve 12 aylık eğilimini 17 ülkede ücretsiz sorgulayın; on ilgili kelimeyle.",
+      "blocks": [
+        {
+          "id": "tkeytrheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Bir kelime yazın, ülkeyi seçin; ne kadar arandığını, bir tıklamanın ne kadar tuttuğunu ve sıralanmanın ne kadar zor olduğunu görün. Üyelik gerekmez.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tkeytrtool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "keyword",
+            "eyebrow": "Anahtar kelime araştırması",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Bütün ilgili kelimeleri görün",
+            "cta_text": "Ücretsiz araç on ilgili kelime gösterir. GEO-SEO Platform hepsini; sorular, SERP öğeleri, kelime listeleri ve sıralama takibiyle birlikte gösterir.",
+            "cta_label": "GEO-SEO Platform'u aç",
+            "link": ""
+          }
+        },
+        {
+          "id": "tkeytrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Rakamlar ne anlatıyor",
+                "text": "Arama hacmi, son 12 ayda Google'da ayda ortalama kaç kez arandığıdır. TBM, reklamverenlerin Google Ads'te bir tıklamaya ödediği tutardır. Zorluk (0–100), bugün sıralanan sayfaların gücüne bakarak ilk 10'a girmenin ne kadar zor olduğunu tahmin eder.",
+                "bullets": [
+                  "Arama niyeti: bilgi, gezinme, ticari ya da işlem",
+                  "Mevsimsel kelimeleri gösteren 12 aylık eğilim",
+                  "Kullanıcılar şunları da sordu, alışveriş sonuçları gibi SERP öğeleri"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Nasıl kullanılır",
+                "text": "Geniş bir kelimeyle başlayın, sonra ilgili kelimelerde daha uzun ve kolay olanlara bakın. Hacmi düzenli, zorluğu düşük bir kelime yeni bir sayfa için iyi bir ilk hedeftir.",
+                "bullets": [
+                  "Ülkeleri karşılaştırın: hacimler pazara göre değişir",
+                  "Her sayfaya bir ana kelime seçin",
+                  "Seçtiklerinizi GEO-SEO Platform'da takip edin"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Veri nereden geliyor",
+                "text": "Rakamlar GEO-SEO Platform'un kullandığı kelime veritabanından (DataForSEO) gelir ve her ay güncellenir.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeytrfaq",
+          "type": "faq",
+          "data": {
+            "title": "Anahtar kelime sorgulama hakkında sorular",
+            "items": [
+              {
+                "question": "Arama hacmi ne kadar doğru?",
+                "answer": "Arama hacimleri Google Ads ve tıklama akışı verisinden yapılan, 12 aylık ortalama tahminlerdir. Kesin sayı olarak değil, kelimeleri karşılaştırmak için kullanın."
+              },
+              {
+                "question": "Anahtar kelime zorluğu nedir?",
+                "answer": "Bir kelimede Google'ın ilk 10'una girmenin ne kadar zor olduğunu, bugün sıralanan sayfaların link profillerinden tahmin eden 0–100 arası bir puandır. 30'un altı yeni bir site için çoğu zaman ulaşılabilirdir."
+              },
+              {
+                "question": "Hangi ülkeleri sorgulayabilirim?",
+                "answer": "Türkiye, ABD, Birleşik Krallık, Almanya, Avusturya, İsviçre, İspanya, Meksika, Arjantin, Fransa, İtalya, Hollanda, Brezilya, Portekiz, Kanada, Avustralya ve Hindistan."
+              },
+              {
+                "question": "Ücretsiz mi?",
+                "answer": "Evet. Her ziyaretçi üye olmadan günde birkaç ücretsiz sorgu yapabilir. Daha fazla sorgu ve verinin tamamı için OctopusOn hesabınızla GEO-SEO Platform'u kullanın."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeytrcta",
+          "type": "cta",
+          "data": {
+            "title": "Bütün kelime araştırmanızı tek yerde yapın",
+            "text": "GEO-SEO Platform kelime fikirleri bulur, onları konulara göre gruplar, sıralamalarınızı takip eder ve rakiplerinizin hangi kelimelerde sıralandığını gösterir.",
+            "button_label": "GEO-SEO Platform'u deneyin",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "keyword-checker",
+      "title": "Kostenloser Keyword-Checker",
+      "nav_title": "Keyword-Checker",
+      "excerpt": "Prüfen Sie Suchvolumen, CPC, Schwierigkeit und Suchintention eines Keywords, mit zehn verwandten Keywords.",
+      "seo_title": "Kostenloser Keyword-Checker: Suchvolumen, CPC und Schwierigkeit",
+      "seo_description": "Prüfen Sie Suchvolumen, CPC, Keyword-Schwierigkeit, Suchintention und 12-Monats-Trend jedes Keywords kostenlos in 17 Ländern, mit zehn verwandten Keywords.",
+      "blocks": [
+        {
+          "id": "tkeydeheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Geben Sie ein Keyword ein, wählen Sie ein Land und sehen Sie, wie oft danach gesucht wird, was ein Klick kostet und wie schwer ein Ranking ist. Ohne Anmeldung.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tkeydetool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "keyword",
+            "eyebrow": "Keyword-Recherche",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Alle verwandten Keywords sehen",
+            "cta_text": "Der kostenlose Checker zeigt zehn verwandte Keywords. Die GEO-SEO Platform zeigt alle, mit Fragen, SERP-Elementen, Keyword-Listen und Ranking-Tracking.",
+            "cta_label": "GEO-SEO Platform öffnen",
+            "link": ""
+          }
+        },
+        {
+          "id": "tkeydesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Was die Zahlen bedeuten",
+                "text": "Das Suchvolumen ist die durchschnittliche Zahl der monatlichen Google-Suchen in den letzten 12 Monaten. Der CPC ist der Preis, den Werbetreibende in Google Ads für einen Klick zahlen. Die Schwierigkeit (0–100) schätzt aus der Stärke der heute rankenden Seiten, wie schwer die Top 10 zu erreichen sind.",
+                "bullets": [
+                  "Suchintention: informational, navigational, kommerziell oder transaktional",
+                  "Ein 12-Monats-Trend, der saisonale Keywords zeigt",
+                  "SERP-Elemente wie „Ähnliche Fragen“ oder Shopping-Ergebnisse"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "So nutzen Sie ihn",
+                "text": "Beginnen Sie mit einem allgemeinen Keyword und suchen Sie unter den verwandten Keywords längere, leichtere. Ein Keyword mit stetigem Volumen und geringer Schwierigkeit ist ein gutes erstes Ziel für eine neue Seite.",
+                "bullets": [
+                  "Vergleichen Sie Länder: Volumen unterscheiden sich je Markt",
+                  "Wählen Sie ein Haupt-Keyword pro Seite",
+                  "Verfolgen Sie Ihre Auswahl in der GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Woher die Daten kommen",
+                "text": "Die Zahlen stammen aus der Keyword-Datenbank, die auch die GEO-SEO Platform nutzt (DataForSEO), und werden monatlich aktualisiert.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeydefaq",
+          "type": "faq",
+          "data": {
+            "title": "Fragen zum Keyword-Checker",
+            "items": [
+              {
+                "question": "Wie genau ist das Suchvolumen?",
+                "answer": "Suchvolumen sind Schätzungen aus Google-Ads- und Clickstream-Daten, gemittelt über 12 Monate. Nutzen Sie sie zum Vergleichen von Keywords, nicht als exakte Zahlen."
+              },
+              {
+                "question": "Was ist die Keyword-Schwierigkeit?",
+                "answer": "Ein Wert von 0 bis 100, der aus den Linkprofilen der heute rankenden Seiten schätzt, wie schwer die Google-Top-10 für ein Keyword zu erreichen sind. Unter 30 ist für eine neuere Website meist erreichbar."
+              },
+              {
+                "question": "Welche Länder kann ich prüfen?",
+                "answer": "Die Türkei, die USA, das Vereinigte Königreich, Deutschland, Österreich, die Schweiz, Spanien, Mexiko, Argentinien, Frankreich, Italien, die Niederlande, Brasilien, Portugal, Kanada, Australien und Indien."
+              },
+              {
+                "question": "Ist das kostenlos?",
+                "answer": "Ja. Jeder Besucher hat ohne Anmeldung einige kostenlose Suchen pro Tag. Für mehr Suchen und alle Daten nutzen Sie die GEO-SEO Platform mit einem OctopusOn-Konto."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeydecta",
+          "type": "cta",
+          "data": {
+            "title": "Ihre ganze Keyword-Recherche an einem Ort",
+            "text": "Die GEO-SEO Platform findet Keyword-Ideen, gruppiert sie nach Themen, verfolgt Ihre Rankings und zeigt, wofür Ihre Wettbewerber ranken.",
+            "button_label": "GEO-SEO Platform testen",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "buscador-de-palabras-clave",
+      "title": "Buscador de palabras clave gratis",
+      "nav_title": "Buscador de palabras clave",
+      "excerpt": "Consulta el volumen de búsqueda mensual, el CPC, la dificultad y la intención de una palabra clave, con diez palabras relacionadas.",
+      "seo_title": "Buscador de palabras clave gratis: volumen, CPC y dificultad",
+      "seo_description": "Consulta gratis el volumen de búsqueda mensual, el CPC, la dificultad, la intención de búsqueda y la tendencia de 12 meses de cualquier palabra clave en 17 países.",
+      "blocks": [
+        {
+          "id": "tkeyesheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Escribe una palabra clave, elige un país y mira cuántas veces se busca, cuánto cuesta un clic y lo difícil que es posicionarse. Sin registro.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tkeyestool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "keyword",
+            "eyebrow": "Investigación de palabras clave",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Ver todas las palabras relacionadas",
+            "cta_text": "El buscador gratuito muestra diez palabras relacionadas. GEO-SEO Platform las muestra todas, con preguntas, elementos de la SERP, listas y seguimiento de posiciones.",
+            "cta_label": "Abrir GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "tkeyessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Qué significan los datos",
+                "text": "El volumen de búsqueda es la media de búsquedas mensuales en Google de los últimos 12 meses. El CPC es lo que pagan los anunciantes por un clic en Google Ads. La dificultad (0–100) estima lo difícil que es llegar al top 10, según la fuerza de las páginas que se posicionan hoy.",
+                "bullets": [
+                  "Intención de búsqueda: informativa, de navegación, comercial o transaccional",
+                  "Una tendencia de 12 meses que muestra las palabras estacionales",
+                  "Elementos de la SERP como «Otras preguntas de los usuarios» o resultados de shopping"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Cómo usarlo",
+                "text": "Empieza con una palabra clave amplia y busca entre las relacionadas otras más largas y fáciles. Una palabra con volumen estable y poca dificultad es un buen primer objetivo para una página nueva.",
+                "bullets": [
+                  "Compara países: los volúmenes cambian según el mercado",
+                  "Elige una palabra clave principal por página",
+                  "Sigue las que elijas en GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "De dónde salen los datos",
+                "text": "Las cifras vienen de la base de datos de palabras clave que usa GEO-SEO Platform (DataForSEO) y se actualizan cada mes.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeyesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas sobre el buscador de palabras clave",
+            "items": [
+              {
+                "question": "¿Qué tan exacto es el volumen de búsqueda?",
+                "answer": "Los volúmenes son estimaciones a partir de datos de Google Ads y de clickstream, con la media de 12 meses. Úsalos para comparar palabras clave, no como cifras exactas."
+              },
+              {
+                "question": "¿Qué es la dificultad de una palabra clave?",
+                "answer": "Una puntuación de 0 a 100 que estima lo difícil que es entrar en el top 10 de Google, según los perfiles de enlaces de las páginas que se posicionan hoy. Por debajo de 30 suele estar al alcance de un sitio nuevo."
+              },
+              {
+                "question": "¿Qué países puedo consultar?",
+                "answer": "Turquía, Estados Unidos, Reino Unido, Alemania, Austria, Suiza, España, México, Argentina, Francia, Italia, Países Bajos, Brasil, Portugal, Canadá, Australia e India."
+              },
+              {
+                "question": "¿Es gratis?",
+                "answer": "Sí. Cada visitante tiene algunas búsquedas gratis al día, sin registrarse. Para más búsquedas y todos los datos, usa GEO-SEO Platform con una cuenta de OctopusOn."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tkeyescta",
+          "type": "cta",
+          "data": {
+            "title": "Haz toda tu investigación de palabras clave en un solo lugar",
+            "text": "GEO-SEO Platform encuentra ideas de palabras clave, las agrupa por temas, sigue tus posiciones y muestra por qué palabras se posiciona tu competencia.",
+            "button_label": "Prueba GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    }
+  }
+}

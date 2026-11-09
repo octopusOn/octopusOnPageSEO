@@ -17,6 +17,7 @@ import {
   type Db,
   discounted,
   DuplicateRequest,
+  FREE_TOOLS_USER,
   hasCachedAnswer,
   hold,
   holdFor,
@@ -37,6 +38,7 @@ import {
   secretNames,
   settle,
   settleHold,
+  startOfUtcDay,
   textError,
   type TokenOwner,
   upstreamHeaders,
@@ -166,9 +168,86 @@ async function reserve(
   }
 }
 
-function startOfUtcDay(now: number): Date {
-  const date = new Date(now);
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+/**
+ * Waits for the same question on its way to the provider for someone else, then becomes the one
+ * others wait for (no await between the check and the claim): the release, or null when nothing
+ * was claimed.
+ */
+async function claim(key: string | null, refresh: boolean): Promise<(() => void) | null> {
+  if (!key) return null;
+  const pending = refresh ? undefined : inflight.get(key);
+  if (pending) await pending;
+  if (inflight.has(key)) return null;
+  let done: () => void = () => undefined;
+  inflight.set(key, new Promise<void>((resolve) => (done = resolve)));
+  return () => {
+    inflight.delete(key);
+    done();
+  };
+}
+
+/** The provider's answer, or why there is none. */
+type Sent =
+  | { kind: "answer"; upstream: Response; reply: Uint8Array }
+  | { kind: "too_large"; upstream: Response }
+  | { kind: "timeout" }
+  | { kind: "failed" };
+
+/** Asks the provider with our credentials. */
+async function send(
+  deps: ProxyDeps,
+  loaded: { connector: Connector; secrets: Record<string, string> },
+  method: string,
+  raw: string,
+  query: URLSearchParams,
+  headers: Headers,
+  body: Uint8Array | null,
+): Promise<Sent> {
+  const { connector, secrets } = loaded;
+  try {
+    const upstream = await deps.fetch(
+      new Request(upstreamUrl(connector, raw, query, secrets), {
+        method,
+        headers: upstreamHeaders(connector, headers, secrets),
+        body: method === "POST" ? body : null,
+        redirect: "manual",
+        signal: AbortSignal.timeout(connector.limits.timeout_s * 1000),
+      }),
+    );
+    const reply = await readLimited(upstream.body, MAX_RESPONSE_BYTES);
+    return reply === TOO_LARGE ? { kind: "too_large", upstream } : { kind: "answer", upstream, reply };
+  } catch (error) {
+    const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return { kind: timeout ? "timeout" : "failed" };
+  }
+}
+
+/** Keeps an answer for everyone who asks the same within the rule's time; our credentials masked. */
+async function keep(
+  deps: ProxyDeps,
+  connector: Connector,
+  maxEntryKb: number,
+  entry: { key: string; route: string; contentType: string | null; body: Uint8Array; upstreamMicros: number; seconds: number },
+): Promise<boolean> {
+  const now = deps.now ?? Date.now;
+  return keepAnswer(deps.db, {
+    ...entry,
+    connectorId: connector.id,
+    status: 200,
+    now: new Date(now()),
+    maxBytes: maxEntryKb * 1024,
+  }).catch((error: unknown) => {
+    deps.log({ level: "warn", event: "cache_write_failed", connector: connector.id, message: error instanceof Error ? error.message : String(error) });
+    return false;
+  });
+}
+
+/** The provider refused our account (a spent balance, a closed API), not the user's request. */
+function refusedUs(connector: Connector, upstream: Response, reply: Uint8Array): { ours: boolean; reason: string | undefined; answer: unknown } {
+  const answer = parseJson(reply, upstream.headers.get("content-type"));
+  const failure = textError(connector, reply);
+  const ours = upstream.status === 401 || upstream.status === 402 || upstream.status === 403 || failure?.kind === "account";
+  return { ours, reason: failure?.message ?? accountProblem(answer), answer };
 }
 
 /** Forwards `request` (whose path is `/v1/p/<connectorId>/…`) for a signed-in user. */
@@ -220,8 +299,7 @@ export async function forward(
   const release = deps.concurrency.acquire(`${owner.userId}:${connector.id}`, connector.limits.concurrency);
   if (!release) return problem(429, "too_many_parallel", "Too many requests at once; try again shortly.", { "retry-after": "1" });
 
-  let done: (() => void) | undefined;
-  let waitingFor: string | null = null;
+  let unclaim: (() => void) | null = null;
   try {
     const settings = await deps.registry.settings();
     const route = routePattern(connector.routes, method, path, url.searchParams);
@@ -246,16 +324,8 @@ export async function forward(
         },
       );
     }
-    if (key) {
-      // The same question on its way to the provider for someone else: wait for its answer,
-      // then become the one others wait for (no await between the check and the claim).
-      const pending = refresh ? undefined : inflight.get(key);
-      if (pending) await pending;
-      if (!inflight.has(key)) {
-        waitingFor = key;
-        inflight.set(key, new Promise<void>((resolve) => (done = resolve)));
-      }
-    }
+    // The same question on its way to the provider for someone else waits for its answer.
+    unclaim = await claim(key, refresh);
     const holdMicros = holdFor(connector, method, path, url.searchParams);
     if (owner.monthlyCapMicros !== null && (await monthSpend(deps.db, owner.tokenId)) + holdMicros > owner.monthlyCapMicros) {
       return problem(402, "token_limit", "This device reached its monthly spending limit.");
@@ -317,41 +387,25 @@ export async function forward(
     const reserved = await reserve(deps, owner, connector.id, holdMicros, idempotency);
     if (reserved instanceof Response) return reserved;
     const holdId = reserved;
-    const target = upstreamUrl(connector, raw, url.searchParams, secrets);
-    let upstream: Response;
-    let reply: Uint8Array | typeof TOO_LARGE;
-    try {
-      upstream = await deps.fetch(
-        new Request(target, {
-          method,
-          headers: upstreamHeaders(connector, request.headers, secrets),
-          body: method === "POST" ? body : null,
-          redirect: "manual",
-          signal: AbortSignal.timeout(connector.limits.timeout_s * 1000),
-        }),
-      );
-      reply = await readLimited(upstream.body, MAX_RESPONSE_BYTES);
-    } catch (error) {
+    const sent = await send(deps, loaded, method, raw, url.searchParams, request.headers, body);
+    if (sent.kind === "timeout" || sent.kind === "failed") {
       await settleHold(deps.db, holdId, 0);
-      const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-      const status = timeout ? 504 : 502;
+      const status = sent.kind === "timeout" ? 504 : 502;
       await recordUsage(deps.db, { ...usage, status, durationMs: now() - started });
       deps.log({ level: "warn", event: "upstream_failed", connector: connector.id, route, status });
-      return problem(status, timeout ? "upstream_timeout" : "upstream_failed", "The source did not answer; nothing was charged.");
+      return problem(status, sent.kind === "timeout" ? "upstream_timeout" : "upstream_failed", "The source did not answer; nothing was charged.");
     }
-    if (reply === TOO_LARGE) {
+    if (sent.kind === "too_large") {
       await settleHold(deps.db, holdId, 0);
-      await recordUsage(deps.db, { ...usage, status: 502, upstreamStatus: upstream.status, durationMs: now() - started });
+      await recordUsage(deps.db, { ...usage, status: 502, upstreamStatus: sent.upstream.status, durationMs: now() - started });
       return problem(502, "upstream_too_large", "The source's answer was too large; nothing was charged.");
     }
 
-    const answer = parseJson(reply, upstream.headers.get("content-type"));
+    const { upstream, reply } = sent;
+    // Our account's problems are not the user's: make the apps fall back instead of signing out.
+    const { ours, reason, answer } = refusedUs(connector, upstream, reply);
     const outcome = settle(connector, settings.markup, upstream.status, answer, { headers: upstream.headers, raw: reply, query: url.searchParams });
     const wallet = await settleHold(deps.db, holdId, outcome.chargeMicros);
-    // Our account's problems are not the user's: make the apps fall back instead of signing out.
-    const failure = textError(connector, reply);
-    const ours = upstream.status === 401 || upstream.status === 402 || upstream.status === 403 || failure?.kind === "account";
-    const reason = failure?.message ?? accountProblem(answer);
     const redirected = upstream.status >= 300 && upstream.status < 400;
     const status = ours ? 503 : redirected ? 502 : upstream.status;
     await recordUsage(deps.db, {
@@ -388,28 +442,116 @@ export async function forward(
     if (upstream.status === 429 || upstream.status === 503) headers.set("retry-after", retryAfter ?? "30");
     const masked = maskSecrets(reply, secretForms(connector, secrets));
     if (key && upstream.status === 200 && !outcome.error) {
-      // Kept for everyone who asks the same within the rule's time; our credentials masked.
-      const kept = await keepAnswer(deps.db, {
-        key,
-        connectorId: connector.id,
-        route,
-        status: 200,
-        contentType,
-        body: masked,
-        upstreamMicros: outcome.upstreamMicros,
-        seconds,
-        now: new Date(now()),
-        maxBytes: settings.cacheMaxEntryKb * 1024,
-      }).catch((error: unknown) => {
-        deps.log({ level: "warn", event: "cache_write_failed", connector: connector.id, message: error instanceof Error ? error.message : String(error) });
-        return false;
-      });
+      const kept = await keep(deps, connector, settings.cacheMaxEntryKb, { key, route, contentType, body: masked, upstreamMicros: outcome.upstreamMicros, seconds });
       if (kept) headers.set(CACHE_HEADER, "miss");
     }
     return new Response(masked, { status, headers });
   } finally {
-    if (waitingFor) inflight.delete(waitingFor);
-    done?.();
+    unclaim?.();
     release();
+  }
+}
+
+/** A question of the website's free tools (ADR 0088), built by the gateway itself. */
+export interface FreeQuestion {
+  connectorId: string;
+  /** The provider path, e.g. `/v3/serp/google/organic/live/advanced`. */
+  path: string;
+  /** The JSON body. */
+  body: unknown;
+  /** `free-tools/<tool>`, kept on the usage row. */
+  app: string;
+}
+
+/** The provider's answer to a free tool's question, or why there is none. */
+export type FreeAnswer =
+  | { ok: true; answer: unknown; cached: boolean; upstreamMicros: number }
+  | { ok: false; error: "unavailable" | "upstream_failed" | "upstream_timeout" | "upstream_error"; status: number };
+
+/**
+ * Asks a connector for the website's free tools on our own account: an answer kept for anyone
+ * first, else the provider. Nothing is charged; what the provider cost is recorded under
+ * {@link FREE_TOOLS_USER} so the daily budget and the admin reports can see it.
+ */
+export async function askFree(deps: ProxyDeps, question: FreeQuestion): Promise<FreeAnswer> {
+  const now = deps.now ?? Date.now;
+  const started = now();
+  const unavailable: FreeAnswer = { ok: false, error: "unavailable", status: 503 };
+  const loaded = await deps.registry.connector(question.connectorId);
+  // Only an open connector answers the public: one in `test` is for admins.
+  if (!loaded || loaded.connector.status !== "active") return unavailable;
+  const { connector, secrets } = loaded;
+  const method = "POST";
+  const query = new URLSearchParams();
+  const path = normalizePath(question.path);
+  if (!path || !routeAllowed(connector.routes, connector.deny, method, path, query) || secretNames(connector).some((name) => !secrets[name])) {
+    deps.log({ level: "error", event: "free_tool_closed", connector: connector.id, path: question.path });
+    return unavailable;
+  }
+  const asked = Buffer.from(JSON.stringify(question.body), "utf8");
+  let body: Uint8Array = asked;
+  if (connector.inject.length > 0) {
+    const injected = injectFields(connector, body, secrets);
+    if (!injected) return unavailable;
+    body = injected;
+  }
+  const settings = await deps.registry.settings();
+  const route = routePattern(connector.routes, method, path, query);
+  const seconds = settings.cacheEnabled ? cacheSeconds(connector, method, path) : 0;
+  const key = seconds > 0 ? cacheKey(connector, method, path, query, asked) : null;
+  const usage = { userId: FREE_TOOLS_USER, tokenId: null, connectorId: connector.id, method, route, app: question.app, chargedMicros: 0 };
+  const unclaim = await claim(key, false);
+  try {
+    const kept = key ? await cachedAnswer(deps.db, key, new Date(now())) : null;
+    if (key && kept) {
+      await noteCacheHit(deps.db, key, new Date(now()));
+      await recordUsage(deps.db, { ...usage, status: kept.status, cached: true, savedMicros: kept.upstreamMicros, durationMs: now() - started });
+      deps.log({ level: "info", event: "free_tool_cache_hit", connector: connector.id, route, app: question.app, ms: now() - started });
+      return { ok: true, answer: parseJson(Buffer.from(kept.body), kept.contentType), cached: true, upstreamMicros: 0 };
+    }
+
+    const sent = await send(deps, loaded, method, path, query, new Headers({ "content-type": "application/json" }), body);
+    if (sent.kind !== "answer") {
+      const status = sent.kind === "timeout" ? 504 : 502;
+      await recordUsage(deps.db, { ...usage, status, upstreamStatus: sent.kind === "too_large" ? sent.upstream.status : undefined, durationMs: now() - started });
+      deps.log({ level: "warn", event: "free_tool_upstream_failed", connector: connector.id, route, status });
+      return { ok: false, error: sent.kind === "timeout" ? "upstream_timeout" : "upstream_failed", status };
+    }
+    const { upstream, reply } = sent;
+    const { ours, reason, answer } = refusedUs(connector, upstream, reply);
+    const outcome = settle(connector, settings.markup, upstream.status, answer, { headers: upstream.headers, raw: reply, query });
+    const status = ours ? 503 : upstream.status;
+    await recordUsage(deps.db, {
+      ...usage,
+      status,
+      upstreamStatus: upstream.status,
+      upstreamCostMicros: outcome.upstreamMicros,
+      durationMs: now() - started,
+    });
+    deps.log({
+      level: ours ? "error" : "info",
+      event: ours ? "upstream_account" : "free_tool_asked",
+      connector: connector.id,
+      route,
+      app: question.app,
+      status,
+      upstream_status: upstream.status,
+      ...(ours ? { upstream_message: reason } : {}),
+      upstream_micros: outcome.upstreamMicros,
+      ms: now() - started,
+    });
+    if (ours) {
+      await noteProviderProblem(deps.db, connector.id, { route, status: upstream.status, message: reason }).catch(() => false);
+      return unavailable;
+    }
+    if (upstream.status !== 200) return { ok: false, error: "upstream_error", status: upstream.status >= 500 ? 502 : upstream.status };
+    const masked = maskSecrets(reply, secretForms(connector, secrets));
+    if (key && !outcome.error) {
+      await keep(deps, connector, settings.cacheMaxEntryKb, { key, route, contentType: upstream.headers.get("content-type"), body: masked, upstreamMicros: outcome.upstreamMicros, seconds });
+    }
+    // A task's own error (a 40102 "no results") is read by the tool.
+    return { ok: true, answer: parseJson(masked, upstream.headers.get("content-type")), cached: false, upstreamMicros: outcome.upstreamMicros };
+  } finally {
+    unclaim?.();
   }
 }

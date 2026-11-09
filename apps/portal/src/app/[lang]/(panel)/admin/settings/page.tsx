@@ -37,6 +37,9 @@ export default async function Settings() {
     cacheDiscountPct: n(settings.cacheDiscountPct),
     cacheMaxEntryKb: n(settings.cacheMaxEntryKb),
     cacheMaxTotalMb: n(settings.cacheMaxTotalMb),
+    // The website's free tools (ADR 0088): their budget is our provider cost, in dollars.
+    freeToolsPerVisitor: n(settings.freeToolsPerVisitor),
+    freeToolsDailyBudgetMicros: n(settings.freeToolsDailyBudgetMicros / 1_000_000),
   };
   return (
     <>
@@ -52,6 +55,13 @@ export default async function Settings() {
           <label className="oc-field">
             <span className="type-label">{t.admin.settingsFields.cacheEnabled}</span>
             <select className="oc-input" name="cacheEnabled" defaultValue={settings.cacheEnabled ? "on" : "off"}>
+              <option value="on">{t.admin.settingsOn}</option>
+              <option value="off">{t.admin.settingsOff}</option>
+            </select>
+          </label>
+          <label className="oc-field">
+            <span className="type-label">{t.admin.settingsFields.freeToolsEnabled}</span>
+            <select className="oc-input" name="freeToolsEnabled" defaultValue={settings.freeToolsEnabled ? "on" : "off"}>
               <option value="on">{t.admin.settingsOn}</option>
               <option value="off">{t.admin.settingsOff}</option>
             </select>

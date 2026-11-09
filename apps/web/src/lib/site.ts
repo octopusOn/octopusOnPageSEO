@@ -13,6 +13,16 @@ export const site = {
   email: process.env.OCTOPUSSEO_CONTACT_EMAIL?.trim() || null,
 } as const;
 
+/**
+ * The website's free SEO tools (ADR 0088): the gateway browsers ask, Cloudflare Turnstile's
+ * site key (the tools stay closed without it) and the platform their results lead to.
+ */
+export const freeTools = {
+  apiUrl: (process.env.OCTOPUSON_API_URL?.trim() || "https://api.octopuson.com").replace(/\/+$/, ""),
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY?.trim() || null,
+  platformUrl: (process.env.OCTOPUSON_PLATFORM_URL?.trim() || "https://app.octopuson.com").replace(/\/+$/, ""),
+} as const;
+
 export const githubUrl = (path = "") => (site.repo ? `https://github.com/${site.repo}${path}` : null);
 
 /** A program's own GitHub project (its releases, stars and issues). */

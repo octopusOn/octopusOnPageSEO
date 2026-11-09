@@ -386,7 +386,10 @@
       "cacheEnabled": "Caché compartida (ADR 0079)",
       "cacheDiscountPct": "Descuento en respuestas de la caché (%)",
       "cacheMaxEntryKb": "Respuesta más grande guardada (KB)",
-      "cacheMaxTotalMb": "Espacio para la caché (MB)"
+      "cacheMaxTotalMb": "Espacio para la caché (MB)",
+      "freeToolsEnabled": "Herramientas SEO gratuitas en el sitio web (ADR 0088)",
+      "freeToolsPerVisitor": "Búsquedas gratuitas por visitante al día",
+      "freeToolsDailyBudgetMicros": "Presupuesto diario de las herramientas gratuitas (USD, coste del proveedor)"
     },
     "reportsLead": "Ingresos, coste del proveedor y margen por conector y día (últimos 30 días).",
     "day": "Día",
@@ -424,6 +427,11 @@
     "providerProblem": "Último problema de proveedor: {connector}, {time}: {reason}. Revise su saldo y el acceso a la API.",
     "openConnector": "Abrir el conector",
     "providerRefused": "Nuestra cuenta fue rechazada (HTTP {status}): {reason}",
+    "freeTools": "Herramientas gratuitas hoy",
+    "freeToolsHint": "de {budget} · {calls} llamadas, {cached} de la caché",
+    "freeToolsOff": "Desactivadas",
+    "freeToolsFrom": "Herramientas gratuitas",
+    "freeToolsBudget": "Las herramientas gratuitas agotaron el presupuesto de hoy ({spent} de {budget}); vuelven a responder después de la medianoche UTC.",
     "settingsOn": "Activada",
     "settingsOff": "Desactivada",
     "cacheEnabled": "Guardar respuestas en la caché",

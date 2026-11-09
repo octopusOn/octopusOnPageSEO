@@ -1,0 +1,89 @@
+{
+  "key": "free-tools",
+  "type": "category",
+  "icon": "sparkles",
+  "in_header": false,
+  "footer_column": "resources",
+  "translations": {
+    "en": {
+      "slug": "free-seo-tools",
+      "title": "Free SEO tools",
+      "nav_title": "Free SEO tools",
+      "excerpt": "Free keyword, backlink, website traffic and SERP checkers from OctopusOn SEO.",
+      "seo_title": "Free SEO Tools: Keyword, Backlink, Traffic and SERP Checkers",
+      "seo_description": "Free online SEO tools from OctopusOn SEO: check keyword volume, backlinks, website traffic and Google's top 10 results without signing up.",
+      "blocks": [
+        {
+          "id": "tcatenheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Quick answers to everyday SEO questions, free and without signing up. For the whole picture, use GEO-SEO Platform.",
+            "anchors": false,
+            "download": false
+          }
+        }
+      ]
+    },
+    "tr": {
+      "slug": "ucretsiz-seo-araclari",
+      "title": "Ücretsiz SEO araçları",
+      "nav_title": "Ücretsiz SEO araçları",
+      "excerpt": "OctopusOn SEO'dan ücretsiz anahtar kelime, backlink, site trafiği ve SERP sorgulama araçları.",
+      "seo_title": "Ücretsiz SEO Araçları: Anahtar Kelime, Backlink, Trafik ve SERP",
+      "seo_description": "OctopusOn SEO'nun ücretsiz online SEO araçları: anahtar kelime hacmini, backlink'leri, site trafiğini ve Google'ın ilk 10 sonucunu üye olmadan sorgulayın.",
+      "blocks": [
+        {
+          "id": "tcattrheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Günlük SEO sorularına hızlı cevaplar; ücretsiz ve üye olmadan. Resmin tamamı için GEO-SEO Platform'u kullanın.",
+            "anchors": false,
+            "download": false
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "kostenlose-seo-tools",
+      "title": "Kostenlose SEO-Tools",
+      "nav_title": "Kostenlose SEO-Tools",
+      "excerpt": "Kostenlose Keyword-, Backlink-, Traffic- und SERP-Checker von OctopusOn SEO.",
+      "seo_title": "Kostenlose SEO-Tools: Keywords, Backlinks, Traffic, SERP",
+      "seo_description": "Kostenlose Online-SEO-Tools von OctopusOn SEO: Suchvolumen, Backlinks, Website-Traffic und Googles Top 10 ohne Anmeldung prüfen.",
+      "blocks": [
+        {
+          "id": "tcatdeheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Schnelle Antworten auf alltägliche SEO-Fragen, kostenlos und ohne Anmeldung. Für das ganze Bild nutzen Sie die GEO-SEO Platform.",
+            "anchors": false,
+            "download": false
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "herramientas-seo-gratis",
+      "title": "Herramientas SEO gratis",
+      "nav_title": "Herramientas SEO gratis",
+      "excerpt": "Comprobadores gratuitos de palabras clave, backlinks, tráfico web y SERP de OctopusOn SEO.",
+      "seo_title": "Herramientas SEO gratis: palabras clave, enlaces, tráfico, SERP",
+      "seo_description": "Herramientas SEO online gratis de OctopusOn SEO: consulta el volumen de búsqueda, los backlinks, el tráfico web y el top 10 de Google sin registrarte.",
+      "blocks": [
+        {
+          "id": "tcatesheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Respuestas rápidas a las preguntas SEO de cada día, gratis y sin registro. Para verlo todo, usa GEO-SEO Platform.",
+            "anchors": false,
+            "download": false
+          }
+        }
+      ]
+    }
+  }
+}

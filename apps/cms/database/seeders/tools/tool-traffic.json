@@ -1,0 +1,435 @@
+{
+  "key": "tool-traffic",
+  "parent": "free-tools",
+  "position": 3,
+  "type": "page",
+  "icon": "chart-line",
+  "in_header": false,
+  "footer_column": null,
+  "translations": {
+    "en": {
+      "slug": "website-traffic-checker",
+      "title": "Free Website Traffic Checker",
+      "nav_title": "Website traffic checker",
+      "excerpt": "Estimate any website's monthly organic Google traffic, the keywords it ranks for and the ten that bring the most visits.",
+      "seo_title": "Free Website Traffic Checker: Organic Traffic Estimate",
+      "seo_description": "Estimate any website's monthly organic Google traffic for free: ranking keywords, traffic value and the ten keywords that bring it the most visits.",
+      "blocks": [
+        {
+          "id": "ttraenheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Type a domain and choose a country to see roughly how many visits the site gets from Google each month and which keywords bring them. No sign-up.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "ttraentool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "traffic",
+            "eyebrow": "Competitor research",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "See all the keywords",
+            "cta_text": "The free checker shows the ten keywords that bring the most traffic. GEO-SEO Platform shows every keyword, top pages, competitors and traffic history.",
+            "cta_label": "Open GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "ttraensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "What the numbers mean",
+                "text": "Organic traffic estimates monthly visits from Google's organic results, from each keyword's search volume and the site's position. Traffic value is what those visits would cost as Google Ads clicks.",
+                "bullets": [
+                  "Keywords the site ranks for in the top 100",
+                  "Positions: top 3, top 10, 11–20 and beyond",
+                  "The ten keywords that bring the most visits"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "How to use it",
+                "text": "Check a competitor to see which topics bring them visitors, then compare with your own site. Keywords where they rank and you do not are content ideas.",
+                "bullets": [
+                  "Compare both sites in the same country",
+                  "Keywords in positions 4–20 are the easiest to improve",
+                  "Find keyword gaps in GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Where the data comes from",
+                "text": "Estimates come from a database of Google results for millions of keywords (DataForSEO), updated monthly. For your own site's real figures, use Google Analytics or Search Console.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttraenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Website traffic checker questions",
+            "items": [
+              {
+                "question": "How accurate is the traffic estimate?",
+                "answer": "It is a model built from rankings and search volumes, so it is best for comparing sites and spotting trends. Real visits can differ, especially for brand searches."
+              },
+              {
+                "question": "Does it count all traffic?",
+                "answer": "No. It estimates visits from Google's organic results in the chosen country only, not ads, social media, direct visits or other search engines."
+              },
+              {
+                "question": "Is it free?",
+                "answer": "Yes. Every visitor gets a few free searches a day, without signing up. For more searches and the full data, use GEO-SEO Platform with an OctopusOn account."
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttraencta",
+          "type": "cta",
+          "data": {
+            "title": "Know where your competitors' traffic comes from",
+            "text": "GEO-SEO Platform compares up to five competitors, finds keyword gaps and tracks your share of the market.",
+            "button_label": "Try GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "tr": {
+      "slug": "site-trafigi-sorgulama",
+      "title": "Ücretsiz Site Trafiği Sorgulama",
+      "nav_title": "Site trafiği sorgulama",
+      "excerpt": "Her sitenin aylık organik Google trafiğini, sıralandığı kelimeleri ve en çok ziyaret getiren on kelimeyi tahmin edin.",
+      "seo_title": "Ücretsiz Site Trafiği Sorgulama: Organik Trafik Tahmini",
+      "seo_description": "Her sitenin aylık organik Google trafiğini ücretsiz tahmin edin: sıralandığı kelimeler, trafik değeri ve en çok ziyaret getiren on kelime.",
+      "blocks": [
+        {
+          "id": "ttratrheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Bir alan adı yazın ve ülkeyi seçin; sitenin her ay Google'dan aşağı yukarı kaç ziyaret aldığını ve bunları hangi kelimelerin getirdiğini görün. Üyelik gerekmez.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "ttratrtool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "traffic",
+            "eyebrow": "Rakip araştırması",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Bütün kelimeleri görün",
+            "cta_text": "Ücretsiz araç en çok trafik getiren on kelimeyi gösterir. GEO-SEO Platform her kelimeyi, en iyi sayfaları, rakipleri ve trafik geçmişini gösterir.",
+            "cta_label": "GEO-SEO Platform'u aç",
+            "link": ""
+          }
+        },
+        {
+          "id": "ttratrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Rakamlar ne anlatıyor",
+                "text": "Organik trafik, her kelimenin arama hacminden ve sitenin sırasından Google'ın organik sonuçlarından gelen aylık ziyareti tahmin eder. Trafik değeri, bu ziyaretlerin Google Ads tıklaması olarak ne kadar tutacağıdır.",
+                "bullets": [
+                  "Sitenin ilk 100'de sıralandığı kelimeler",
+                  "Sıralar: ilk 3, ilk 10, 11–20 ve sonrası",
+                  "En çok ziyaret getiren on kelime"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Nasıl kullanılır",
+                "text": "Bir rakibinize bakıp hangi konuların ona ziyaretçi getirdiğini görün, sonra kendi sitenizle karşılaştırın. Onun sıralanıp sizin sıralanmadığınız kelimeler içerik fikirleridir.",
+                "bullets": [
+                  "İki siteyi aynı ülkede karşılaştırın",
+                  "4–20. sıralardaki kelimeler en kolay iyileştirilenlerdir",
+                  "Kelime boşluklarını GEO-SEO Platform'da bulun"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Veri nereden geliyor",
+                "text": "Tahminler milyonlarca kelimenin Google sonuçlarını tutan bir veritabanından (DataForSEO) gelir ve her ay güncellenir. Kendi sitenizin gerçek rakamları için Google Analytics ya da Search Console'u kullanın.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttratrfaq",
+          "type": "faq",
+          "data": {
+            "title": "Site trafiği sorgulama hakkında sorular",
+            "items": [
+              {
+                "question": "Trafik tahmini ne kadar doğru?",
+                "answer": "Sıralamalardan ve arama hacimlerinden kurulan bir modeldir; siteleri karşılaştırmak ve eğilimleri görmek için en iyisidir. Gerçek ziyaretler, özellikle marka aramalarında farklı olabilir."
+              },
+              {
+                "question": "Bütün trafiği sayıyor mu?",
+                "answer": "Hayır. Yalnız seçilen ülkede Google'ın organik sonuçlarından gelen ziyaretleri tahmin eder; reklamları, sosyal medyayı, doğrudan ziyaretleri ya da başka arama motorlarını saymaz."
+              },
+              {
+                "question": "Ücretsiz mi?",
+                "answer": "Evet. Her ziyaretçi üye olmadan günde birkaç ücretsiz sorgu yapabilir. Daha fazla sorgu ve verinin tamamı için OctopusOn hesabınızla GEO-SEO Platform'u kullanın."
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttratrcta",
+          "type": "cta",
+          "data": {
+            "title": "Rakiplerinizin trafiği nereden geliyor, bilin",
+            "text": "GEO-SEO Platform beş rakibe kadar karşılaştırma yapar, kelime boşluklarını bulur ve pazardaki payınızı takip eder.",
+            "button_label": "GEO-SEO Platform'u deneyin",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "website-traffic-checker",
+      "title": "Kostenloser Website-Traffic-Checker",
+      "nav_title": "Website-Traffic-Checker",
+      "excerpt": "Schätzen Sie den monatlichen organischen Google-Traffic jeder Website, ihre Keywords und die zehn mit den meisten Besuchen.",
+      "seo_title": "Kostenloser Website-Traffic-Checker: organischer Traffic",
+      "seo_description": "Schätzen Sie den monatlichen organischen Google-Traffic jeder Website kostenlos: rankende Keywords, Traffic-Wert und die zehn Keywords mit den meisten Besuchen.",
+      "blocks": [
+        {
+          "id": "ttradeheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Geben Sie eine Domain ein und wählen Sie ein Land, um zu sehen, wie viele Besuche die Website ungefähr jeden Monat von Google bekommt und über welche Keywords. Ohne Anmeldung.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "ttradetool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "traffic",
+            "eyebrow": "Wettbewerbsanalyse",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Alle Keywords sehen",
+            "cta_text": "Der kostenlose Checker zeigt die zehn Keywords mit dem meisten Traffic. Die GEO-SEO Platform zeigt jedes Keyword, Top-Seiten, Wettbewerber und den Traffic-Verlauf.",
+            "cta_label": "GEO-SEO Platform öffnen",
+            "link": ""
+          }
+        },
+        {
+          "id": "ttradesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Was die Zahlen bedeuten",
+                "text": "Der organische Traffic schätzt die monatlichen Besuche aus Googles organischen Ergebnissen, aus dem Suchvolumen jedes Keywords und der Position der Website. Der Traffic-Wert ist, was diese Besuche als Google-Ads-Klicks kosten würden.",
+                "bullets": [
+                  "Keywords, für die die Website in den Top 100 rankt",
+                  "Positionen: Top 3, Top 10, 11–20 und weiter",
+                  "Die zehn Keywords mit den meisten Besuchen"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "So nutzen Sie ihn",
+                "text": "Prüfen Sie einen Wettbewerber, um zu sehen, welche Themen ihm Besucher bringen, und vergleichen Sie mit Ihrer Website. Keywords, für die er rankt und Sie nicht, sind Content-Ideen.",
+                "bullets": [
+                  "Vergleichen Sie beide Websites im selben Land",
+                  "Keywords auf Position 4–20 lassen sich am leichtesten verbessern",
+                  "Finden Sie Keyword-Lücken in der GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Woher die Daten kommen",
+                "text": "Die Schätzungen stammen aus einer Datenbank mit Google-Ergebnissen für Millionen Keywords (DataForSEO) und werden monatlich aktualisiert. Die echten Zahlen Ihrer eigenen Website finden Sie in Google Analytics oder der Search Console.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttradefaq",
+          "type": "faq",
+          "data": {
+            "title": "Fragen zum Website-Traffic-Checker",
+            "items": [
+              {
+                "question": "Wie genau ist die Traffic-Schätzung?",
+                "answer": "Sie ist ein Modell aus Rankings und Suchvolumen und eignet sich am besten, um Websites zu vergleichen und Trends zu erkennen. Echte Besuche können abweichen, vor allem bei Markensuchen."
+              },
+              {
+                "question": "Zählt sie den ganzen Traffic?",
+                "answer": "Nein. Sie schätzt nur Besuche aus Googles organischen Ergebnissen im gewählten Land, keine Anzeigen, sozialen Medien, Direktaufrufe oder anderen Suchmaschinen."
+              },
+              {
+                "question": "Ist das kostenlos?",
+                "answer": "Ja. Jeder Besucher hat ohne Anmeldung einige kostenlose Suchen pro Tag. Für mehr Suchen und alle Daten nutzen Sie die GEO-SEO Platform mit einem OctopusOn-Konto."
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttradecta",
+          "type": "cta",
+          "data": {
+            "title": "Wissen, woher der Traffic Ihrer Wettbewerber kommt",
+            "text": "Die GEO-SEO Platform vergleicht bis zu fünf Wettbewerber, findet Keyword-Lücken und verfolgt Ihren Marktanteil.",
+            "button_label": "GEO-SEO Platform testen",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "comprobador-de-trafico-web",
+      "title": "Comprobador de tráfico web gratis",
+      "nav_title": "Comprobador de tráfico web",
+      "excerpt": "Estima el tráfico orgánico mensual de Google de cualquier web, sus palabras clave y las diez que más visitas le traen.",
+      "seo_title": "Comprobador de tráfico web gratis: tráfico orgánico estimado",
+      "seo_description": "Estima gratis el tráfico orgánico mensual de Google de cualquier web: palabras clave posicionadas, valor del tráfico y las diez que más visitas le traen.",
+      "blocks": [
+        {
+          "id": "ttraesheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Escribe un dominio y elige un país para ver cuántas visitas recibe el sitio de Google cada mes, más o menos, y qué palabras clave se las traen. Sin registro.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "ttraestool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "traffic",
+            "eyebrow": "Análisis de la competencia",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Ver todas las palabras clave",
+            "cta_text": "El comprobador gratuito muestra las diez palabras clave que más tráfico traen. GEO-SEO Platform muestra cada palabra clave, las mejores páginas, la competencia y el historial de tráfico.",
+            "cta_label": "Abrir GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "ttraessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Qué significan los datos",
+                "text": "El tráfico orgánico estima las visitas mensuales desde los resultados orgánicos de Google, a partir del volumen de cada palabra clave y la posición del sitio. El valor del tráfico es lo que costarían esas visitas como clics de Google Ads.",
+                "bullets": [
+                  "Palabras clave en las que el sitio está en el top 100",
+                  "Posiciones: top 3, top 10, 11–20 y más",
+                  "Las diez palabras clave que más visitas traen"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Cómo usarlo",
+                "text": "Consulta a un competidor para ver qué temas le traen visitas y compáralo con tu sitio. Las palabras clave en las que él se posiciona y tú no son ideas de contenido.",
+                "bullets": [
+                  "Compara los dos sitios en el mismo país",
+                  "Las palabras en las posiciones 4–20 son las más fáciles de mejorar",
+                  "Encuentra brechas de palabras clave en GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "De dónde salen los datos",
+                "text": "Las estimaciones vienen de una base de datos de resultados de Google para millones de palabras clave (DataForSEO) y se actualizan cada mes. Para las cifras reales de tu sitio, usa Google Analytics o Search Console.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttraesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas sobre el comprobador de tráfico web",
+            "items": [
+              {
+                "question": "¿Qué tan exacta es la estimación de tráfico?",
+                "answer": "Es un modelo hecho con posiciones y volúmenes de búsqueda, así que sirve sobre todo para comparar sitios y ver tendencias. Las visitas reales pueden ser distintas, sobre todo en las búsquedas de marca."
+              },
+              {
+                "question": "¿Cuenta todo el tráfico?",
+                "answer": "No. Solo estima las visitas desde los resultados orgánicos de Google en el país elegido, no los anuncios, las redes sociales, las visitas directas ni otros buscadores."
+              },
+              {
+                "question": "¿Es gratis?",
+                "answer": "Sí. Cada visitante tiene algunas búsquedas gratis al día, sin registrarse. Para más búsquedas y todos los datos, usa GEO-SEO Platform con una cuenta de OctopusOn."
+              }
+            ]
+          }
+        },
+        {
+          "id": "ttraescta",
+          "type": "cta",
+          "data": {
+            "title": "Descubre de dónde viene el tráfico de tu competencia",
+            "text": "GEO-SEO Platform compara hasta cinco competidores, encuentra brechas de palabras clave y sigue tu cuota de mercado.",
+            "button_label": "Prueba GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    }
+  }
+}

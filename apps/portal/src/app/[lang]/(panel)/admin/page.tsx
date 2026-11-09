@@ -1,18 +1,19 @@
-import { getSettings, listConnectors, overview } from "@octopusseo/cloud-core";
+import { freeToolsSpentSince, getSettings, listConnectors, overview, startOfUtcDay } from "@octopusseo/cloud-core";
 import Link from "next/link";
 
 import { PageHead } from "@/components/Shell";
-import { getDictionary } from "@/i18n";
+import { fill, getDictionary } from "@/i18n";
 import { db } from "@/lib/db";
 import { formatCredits, formatNumber, formatTry, formatUsd } from "@/lib/format";
 import { STATUS_TONE } from "@/lib/tones";
 
 export default async function AdminOverview() {
   const { t, locale, url } = await getDictionary();
-  const [figures, settings, connectors] = await Promise.all([
+  const [figures, settings, connectors, freeTools] = await Promise.all([
     overview(db(), new Date(Date.now() - 30 * 86_400_000)),
     getSettings(db()),
     listConnectors(db()),
+    freeToolsSpentSince(db(), startOfUtcDay(Date.now())),
   ]);
   const unit = settings.creditUnitMicros;
   const stats: [string, string, string?][] = [
@@ -25,6 +26,16 @@ export default async function AdminOverview() {
     [t.admin.upstream, formatUsd(figures.upstreamMicros, locale)],
     [t.admin.margin, formatUsd(figures.chargedMicros - figures.upstreamMicros, locale)],
     [t.admin.openHolds, formatNumber(figures.openHolds, locale), formatCredits(figures.heldMicros, unit, locale)],
+    // The website's free tools today (ADR 0088): what they cost us, against their budget.
+    [
+      t.admin.freeTools,
+      settings.freeToolsEnabled || freeTools.calls > 0 ? formatUsd(freeTools.upstreamMicros, locale) : t.admin.freeToolsOff,
+      fill(t.admin.freeToolsHint, {
+        budget: formatUsd(settings.freeToolsDailyBudgetMicros, locale),
+        calls: formatNumber(freeTools.calls, locale),
+        cached: formatNumber(freeTools.cached, locale),
+      }),
+    ],
   ];
   return (
     <>

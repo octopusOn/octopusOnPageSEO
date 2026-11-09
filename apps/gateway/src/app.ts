@@ -24,18 +24,21 @@ import {
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 
 import { forward, problem, type ProxyDeps } from "./proxy.ts";
+import { CLOSED_TOOLS, freeTools, type ToolsConfig } from "./tools/routes.ts";
 
 export interface AppDeps extends ProxyDeps {
   db: Db;
   key: Buffer;
   portalUrl: string;
   trustProxy: boolean;
+  /** The website's free tools (ADR 0088); closed when left out. */
+  tools?: ToolsConfig;
 }
 
 type Env = { Bindings: Partial<HttpBindings>; Variables: { owner: TokenOwner } };
 
 /** The client address: the proxy's X-Forwarded-For when trusted, else the socket. */
-function clientIp(c: Context<Env>, trustProxy: boolean): string {
+function clientIp(c: Context, trustProxy: boolean): string {
   if (trustProxy) {
     const forwarded = c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim();
     if (forwarded) return forwarded;
@@ -66,6 +69,9 @@ export function createApp(deps: AppDeps): Hono<Env> {
   const { db } = deps;
 
   app.get("/health", (c) => c.json({ ok: true }));
+
+  // The website's free tools, for visitors without an account.
+  app.route("/v1/tools", freeTools({ ...deps, tools: deps.tools ?? CLOSED_TOOLS, address: (c) => clientIp(c, deps.trustProxy) }));
 
   app.get("/v1/catalog", async (c) => {
     const caller = c.req.header("authorization") ? await owner(c, db) : null;

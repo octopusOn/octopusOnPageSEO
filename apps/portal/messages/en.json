@@ -386,7 +386,10 @@
       "cacheEnabled": "Shared cache (ADR 0079)",
       "cacheDiscountPct": "Discount on answers from the cache (%)",
       "cacheMaxEntryKb": "Largest answer kept (KB)",
-      "cacheMaxTotalMb": "Space for the cache (MB)"
+      "cacheMaxTotalMb": "Space for the cache (MB)",
+      "freeToolsEnabled": "Free SEO tools on the website (ADR 0088)",
+      "freeToolsPerVisitor": "Free searches per visitor a day",
+      "freeToolsDailyBudgetMicros": "Free tools' daily budget (USD, provider cost)"
     },
     "reportsLead": "Revenue, provider cost and margin per connector and day (last 30 days).",
     "day": "Day",
@@ -424,6 +427,11 @@
     "providerProblem": "Latest provider problem: {connector}, {time}: {reason}. Check its balance and API access.",
     "openConnector": "Open the connector",
     "providerRefused": "Our account was refused (HTTP {status}): {reason}",
+    "freeTools": "Free tools today",
+    "freeToolsHint": "of {budget} · {calls} calls, {cached} from the cache",
+    "freeToolsOff": "Off",
+    "freeToolsFrom": "Free tools",
+    "freeToolsBudget": "The free tools used today's budget ({spent} of {budget}); they answer again after midnight UTC.",
     "settingsOn": "On",
     "settingsOff": "Off",
     "cacheEnabled": "Keep answers in the cache",

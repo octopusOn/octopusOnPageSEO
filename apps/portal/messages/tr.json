@@ -386,7 +386,10 @@
       "cacheEnabled": "Paylaşılan önbellek (ADR 0079)",
       "cacheDiscountPct": "Önbellekten gelen cevaplarda indirim (%)",
       "cacheMaxEntryKb": "Önbelleğe alınan en büyük cevap (KB)",
-      "cacheMaxTotalMb": "Önbellek için en fazla yer (MB)"
+      "cacheMaxTotalMb": "Önbellek için en fazla yer (MB)",
+      "freeToolsEnabled": "Web sitesindeki ücretsiz SEO araçları (ADR 0088)",
+      "freeToolsPerVisitor": "Ziyaretçi başına günlük ücretsiz sorgu",
+      "freeToolsDailyBudgetMicros": "Ücretsiz araçların günlük bütçesi (USD, sağlayıcı maliyeti)"
     },
     "reportsLead": "Bağlayıcı ve gün bazında gelir, sağlayıcı maliyeti ve kâr (son 30 gün).",
     "day": "Gün",
@@ -424,6 +427,11 @@
     "providerProblem": "Son sağlayıcı sorunu: {connector}, {time}: {reason}. Bakiyeyi ve API erişimini kontrol edin.",
     "openConnector": "Bağlayıcıyı aç",
     "providerRefused": "Hesabımız reddedildi (HTTP {status}): {reason}",
+    "freeTools": "Ücretsiz araçlar bugün",
+    "freeToolsHint": "{budget} bütçeden · {calls} çağrı, {cached} önbellekten",
+    "freeToolsOff": "Kapalı",
+    "freeToolsFrom": "Ücretsiz araçlar",
+    "freeToolsBudget": "Ücretsiz araçlar bugünkü bütçeyi kullandı ({spent} / {budget}); UTC gece yarısından sonra yeniden cevap verirler.",
     "settingsOn": "Açık",
     "settingsOff": "Kapalı",
     "cacheEnabled": "Cevapları önbellekte tut",

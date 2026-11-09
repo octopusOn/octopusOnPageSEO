@@ -50,6 +50,12 @@ export const settingsSchema = z.object({
   cacheMaxEntryKb: z.number().int().min(1).max(32_768).default(4096),
   /** Space the kept answers may take, in megabytes compressed; the oldest go first. */
   cacheMaxTotalMb: z.number().int().min(1).max(1_000_000).default(2048),
+  /** The free SEO tools on the website answer visitors (ADR 0088); off until an admin opens them. */
+  freeToolsEnabled: z.boolean().default(false),
+  /** Free searches a visitor gets a day, all tools together. */
+  freeToolsPerVisitor: z.number().int().min(0).max(100).default(2),
+  /** What the free tools may cost us a day at the provider (5,000,000 = $5). */
+  freeToolsDailyBudgetMicros: z.number().int().min(0).max(1_000_000_000).default(5_000_000),
 });
 
 export type CloudSettings = z.infer<typeof settingsSchema>;

@@ -144,6 +144,21 @@ it up from there.
 
 New icons go in `config/cms.php` (`icons`) and `apps/web/src/components/blocks/icons.tsx`. Then run `pnpm --filter @octopusseo/cms icons`.
 
+## Free SEO tools
+
+The `seo_tool` block draws one of the free tools ([ADR 0088](adr/0088-free-seo-tools-on-the-website.md)) in the visitor's browser: `keyword`, `backlinks`, `traffic` or `serp`.
+- **Fields.** Optional title and texts, the input's example, the button and the call to action under the result. An empty link opens the same question in GEO-SEO Platform.
+- **What the browser calls.** `api.octopuson.com/v1/tools/*` directly, with Cloudflare Turnstile.
+- **Website settings** (`apps/web/.env.production.local`):
+  - `TURNSTILE_SITE_KEY` (the public site key; without it the form stays closed);
+  - `OCTOPUSON_API_URL` (default `https://api.octopuson.com`);
+  - `OCTOPUSON_PLATFORM_URL` (default `https://app.octopuson.com`).
+- **Gateway settings.** It needs `TURNSTILE_SECRET` and, in Admin → Settings, the free tools switched on (docs/cloud.md).
+- **Pages.** `database/seeders/ToolSeeder.php` reads `database/seeders/tools/*.json` and adds the "Free SEO tools" category (`key` `free-tools`) and the four tool pages (`tool-keyword`, `tool-backlinks`, `tool-traffic`, `tool-serp`), as drafts in every language the site has.
+  - **When it runs.** The migration `2026_11_09_000001_add_tool_pages` runs it on existing sites, and `DatabaseSeeder` on new ones.
+  - **Existing pages.** A key that is already there is skipped, so edits in the admin stay.
+- **Paths.** `/tr/ucretsiz-seo-araclari/anahtar-kelime-sorgulama`, `/en/free-seo-tools/keyword-checker` and so on.
+
 ## Deploying
 
 The live site runs on the Contabo server (207.180.209.30), which CloudPanel manages alongside other sites. Cloudflare sits in front of it with SSL mode "Full", so the origin's self-signed CloudPanel certificate is enough.

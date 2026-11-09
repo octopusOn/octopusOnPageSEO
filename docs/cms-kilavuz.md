@@ -85,6 +85,7 @@ Sayfanın gövdesi bloklardan kurulur:
 | Görsel, Kod, Bilgi notu, Bağlantılar | Tek görsel, kopyalanabilir kod, çerçeveli not, ok işaretli bağlantılar. |
 | Tüm indirmeler, Program indirmeleri, Sürüm notları | GitHub sürümlerinden kendiliğinden dolan bölümler. Blokta yalnızca çevresindeki metinler yazılır. |
 | Alt sayfalar | Sayfanın alt sayfalarını listeler. Kategoriler bu blok olmadan da listeler. |
+| Ücretsiz SEO aracı | Ziyaretçinin kelime ya da alan adı yazıp kısa bir sonuç gördüğü form: anahtar kelime, backlink, site trafiği ya da SERP sorgulama. Altında GEO-SEO Platform çağrısı vardır. Bağlantı boşsa platformda aynı sorgu açılır. Ayrıntılar 11. bölümde. |
 
 Markdown blokta şunlar kullanılabilir:
 - başlıklar (`## Başlık`), maddeli ya da numaralı listeler;
@@ -141,3 +142,20 @@ Kaydettiğiniz an site haber alır ve sayfayı bir sonraki ziyarette yeniden olu
 **Panel** ekranında "Site son değişiklikten sonra yenilenemedi" uyarısı varsa haber verilemedi demektir. O durumda:
 - Değişiklik en geç bir saat içinde kendiliğinden görünür.
 - Sunucu ayarlarında `CMS_REVALIDATE_URL` ve `CMS_REVALIDATE_SECRET` değerlerini kontrol edin.
+
+## 11. Ücretsiz SEO araçları
+
+Sitede dört ücretsiz araç vardır: anahtar kelime, backlink, site trafiği ve SERP sorgulama. Veriler OctopusOn'un DataForSEO hesabından gelir; ziyaretçi üye olmaz.
+- **Sınırlar.** Her ziyaretçi günde 2 sorgu yapabilir; dört araç toplam sayılır. Bütün araçlar birlikte günde en çok 5 $ harcar. Bunlar ve araçları açıp kapatan anahtar, hesap sitesinin **Yönetim → Ayarlar** ekranındadır. Bugünkü harcama **Yönetim → Genel bakış**'ta görünür; bütçe dolduğunda **Yönetim → Destek**'e not düşülür.
+- **Sayfalar.** "Ücretsiz SEO araçları" kategorisi ve dört araç sayfası, dört dilde taslak olarak eklenmiştir. Her biri sayfa başlığı, araç, açıklama bölümleri, SSS ve çağrı kutusundan oluşur.
+
+Açmak için sırasıyla:
+1. **Turnstile anahtarı.** Cloudflare panelinde **Turnstile → Add widget** ile octopuson.com için bir anahtar oluşturun (mod: Managed).
+2. **Gizli anahtar.** Sunucuda `/etc/octopuson/cloud.env` dosyasına `TURNSTILE_SECRET=…` satırını ekleyin, sonra `systemctl restart octopuson-gateway` çalıştırın.
+3. **Site anahtarı.** `apps/web/.env.production.local` dosyasına `TURNSTILE_SITE_KEY=…` satırını ekleyin (bu anahtar herkese açıktır) ve `deploy-website.sh` çalıştırın.
+4. **Araçları açın.** **Yönetim → Ayarlar**'da "Web sitesindeki ücretsiz SEO araçları"nı **Açık** yapın.
+5. **Gizlilik metni.** Gizlilik metnine bir paragraf ekleyin, ardından sayfaları **Yayında** yapın. Önerilen paragraf:
+
+   > Ücretsiz SEO araçlarına yazdığınız anahtar kelime ya da alan adı, cevabı hazırlamak için veri sağlayıcımız DataForSEO'ya gönderilir; sorgularınız adınıza kaydedilmez. Araçlar kötüye kullanıma karşı Cloudflare Turnstile ile korunur. Günlük sorgu sayısı, IP adresinizden günlük değişen bir anahtarla türetilen ve kaydedilmeyen bir sayaçla tutulur.
+
+Bir aracın metinlerini (örnek, düğme, çağrı kutusu) sayfanın **Ücretsiz SEO aracı** bloğunda değiştirebilirsiniz. Boş bırakılan alanlar aracın kendi metnini kullanır.

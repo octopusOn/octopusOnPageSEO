@@ -120,6 +120,8 @@ DATABASE_URL=postgresql://octopuson@/octopus?host=/var/run/postgresql
 OCTOPUS_MASTER_KEY=<openssl rand -base64 32>
 ```
 
+The free SEO tools need Cloudflare Turnstile's secret key here, `TURNSTILE_SECRET=…` (Cloudflare → Turnstile → the octopuson.com widget); without it they stay closed. `TOOLS_ORIGINS` changes the website origins allowed to call them.
+
 Our provider credentials can live here too instead of the admin panel, one line each, `CONNECTOR_<ID>_<NAME>` (upper case, dashes as underscores); they win over credentials saved in the panel, which then shows "from the server settings":
 
 ```bash
@@ -139,6 +141,18 @@ Things to know about the master key:
 - Both services must see the same key, which is why it lives in the shared file.
 
 **Support.** `POST /v1/support { message, context: { program, version, page, error } }` (signed in, at most 10 an hour per account) keeps a message the programs send from an error's "report to support" button. When a provider refuses our own account (401, 402 or 403, such as a spent DataForSEO balance), the gateway notes it once per half hour per connector with the provider's reason. Both appear under Admin → Support (the audit log's `support.message` and `connector.upstream_problem` entries).
+
+**Free SEO tools** ([ADR 0088](adr/0088-free-seo-tools-on-the-website.md)). octopuson.com's keyword, backlink, website traffic and SERP checkers ask the gateway from the visitor's browser, without an account.
+- **Endpoints.**
+  - `GET /v1/tools` returns `{ enabled, per_day, left, resets_in, tools, markets }` for the calling address.
+  - `POST /v1/tools/<keyword|backlinks|traffic|serp> { q, market, token }` answers one search with a short `result`, plus `cached` and `left`.
+  - CORS allows only `TOOLS_ORIGINS` (default `https://octopuson.com,https://www.octopuson.com`).
+- **Order of checks.** Open, then a sound question, then the visitor's searches left, then 30 a minute and 4 at once, then Cloudflare Turnstile (`TURNSTILE_SECRET`; our hostname and the tool's action), then the day's budget. Only then is the search taken.
+- **When our side fails.** A provider refusal, timeout or task error gives the search back and answers 503 `unavailable`.
+- **Who pays.** DataForSEO is asked on our account through the shared cache (`askFree` in `proxy.ts`). The usage rows have `user_id` `free-tools`, nothing charged and the real provider cost.
+- **Settings.** Admin → Settings: `freeToolsEnabled` (off by default), `freeToolsPerVisitor` (2) and `freeToolsDailyBudgetMicros` (5,000,000 = $5 of provider cost).
+- **Admin views.** Admin → Overview shows today's cost against the budget. Admin → Support notes the first time a day the budget stops the tools (`free_tools.budget_reached`).
+- **Visitor counts.** Visitors are counted in memory by a daily-salted digest of their address (IPv6 by /64), never stored.
 
 **Prices in dollars.** When buyers pay by hand into a dollar account (`TRANSFER_CURRENCY=USD`) or through Payoneer, credits are sold in US dollars: the packages, minimum and first-purchase cap are the `…UsdCents` settings (Admin → Settings; $10, $25, $50 and $100 by default, VAT included), and credits follow straight from the dollars with no exchange margin. A dollar order's `package_id` is `usd:<cents>`; its lira fields hold the equivalent at the bank's rate for invoices and the books. iyzico and PayTR sell in lira.
 

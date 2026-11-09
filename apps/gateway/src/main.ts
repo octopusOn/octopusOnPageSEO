@@ -17,6 +17,7 @@ const app = createApp({
   key: config.masterKey,
   portalUrl: config.portalUrl,
   trustProxy: config.trustProxy,
+  tools: config.tools,
   registry: new Registry(db, config.masterKey, config.refreshSeconds * 1000),
   fetch: (request) => fetch(request),
   limiter: new RateLimiter(),

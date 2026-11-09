@@ -1,0 +1,451 @@
+{
+  "key": "tool-serp",
+  "parent": "free-tools",
+  "position": 4,
+  "type": "page",
+  "icon": "target",
+  "in_header": false,
+  "footer_column": null,
+  "translations": {
+    "en": {
+      "slug": "google-serp-checker",
+      "title": "Free Google SERP Checker",
+      "nav_title": "SERP checker",
+      "excerpt": "See Google's top 10 results for any keyword and country, and the features shown above them.",
+      "seo_title": "Free Google SERP Checker: Top 10 Results by Country",
+      "seo_description": "Check Google's top 10 organic results for any keyword in 17 countries for free, and see whether the page shows an AI Overview, People also ask or other features.",
+      "blocks": [
+        {
+          "id": "tserenheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Type a keyword and choose a country to see who ranks in Google's top 10 right now, as a searcher there would. No sign-up.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tserentool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "serp",
+            "eyebrow": "Search results",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Track your positions every day",
+            "cta_text": "The free checker reads one result page once. GEO-SEO Platform tracks your keywords every day, by city and device, with AI Overview citations and competitors.",
+            "cta_label": "Open GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "tserensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "results",
+                "icon": "chart-line",
+                "title": "What you see",
+                "text": "The ten organic results in order, with each page's title and address. Above them, the features Google shows for the search, such as an AI Overview, People also ask, a map pack or videos.",
+                "bullets": [
+                  "Results from the chosen country, in its language",
+                  "Desktop results, read live",
+                  "Whether Google shows an AI Overview"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "How to use it",
+                "text": "Before writing a page, see what already ranks: the kind of pages, their titles and the features above them. If the top results are all shops, a guide may struggle to rank, and the other way round.",
+                "bullets": [
+                  "Match the search intent of the top results",
+                  "Check whether an AI Overview pushes the results down",
+                  "Track the keyword in GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Where the data comes from",
+                "text": "Each search reads Google's results live (DataForSEO) in the chosen country. The same search asked again within a few hours may come from a kept copy.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tserenfaq",
+          "type": "faq",
+          "data": {
+            "title": "SERP checker questions",
+            "items": [
+              {
+                "question": "Why are my own results different?",
+                "answer": "Google personalises results by place, language, device and history. The checker reads a neutral result page for the whole country, the way rank trackers do."
+              },
+              {
+                "question": "What is an AI Overview?",
+                "answer": "An answer Google writes with AI above the results, with links to its sources. When it appears, fewer people click the organic results, so it is worth knowing for each keyword."
+              },
+              {
+                "question": "Can I check mobile results?",
+                "answer": "The free checker reads desktop results. GEO-SEO Platform checks phones and desktops, by country or city."
+              },
+              {
+                "question": "Is it free?",
+                "answer": "Yes. Every visitor gets a few free searches a day, without signing up. For more searches and the full data, use GEO-SEO Platform with an OctopusOn account."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tserencta",
+          "type": "cta",
+          "data": {
+            "title": "Follow your rankings without checking by hand",
+            "text": "GEO-SEO Platform tracks your keywords on Google, Bing and Yandex, shows your visibility and tells you when a ranking drops.",
+            "button_label": "Try GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "tr": {
+      "slug": "serp-sorgulama",
+      "title": "Ücretsiz Google SERP Sorgulama",
+      "nav_title": "SERP sorgulama",
+      "excerpt": "Her kelime ve ülke için Google'ın ilk 10 sonucunu ve üstlerinde çıkan öğeleri görün.",
+      "seo_title": "Ücretsiz Google SERP Sorgulama: Ülkeye Göre İlk 10 Sonuç",
+      "seo_description": "Her kelimede Google'ın ilk 10 organik sonucunu 17 ülkede ücretsiz sorgulayın; AI Overview ve diğer SERP öğelerini de görün.",
+      "blocks": [
+        {
+          "id": "tsertrheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Bir kelime yazın ve ülkeyi seçin; o ülkede arayan birinin göreceği gibi, şu anda Google'ın ilk 10'unda kimlerin olduğunu görün. Üyelik gerekmez.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tsertrtool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "serp",
+            "eyebrow": "Arama sonuçları",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Sıralarınızı her gün takip edin",
+            "cta_text": "Ücretsiz araç bir sonuç sayfasını bir kez okur. GEO-SEO Platform kelimelerinizi her gün, şehir ve cihaza göre, AI Overview alıntıları ve rakiplerle birlikte takip eder.",
+            "cta_label": "GEO-SEO Platform'u aç",
+            "link": ""
+          }
+        },
+        {
+          "id": "tsertrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "results",
+                "icon": "chart-line",
+                "title": "Neler görürsünüz",
+                "text": "Sırasıyla on organik sonuç; her sayfanın başlığı ve adresiyle. Üstlerinde Google'ın o aramada gösterdiği öğeler: AI Overview, Kullanıcılar şunları da sordu, harita paketi ya da videolar gibi.",
+                "bullets": [
+                  "Seçilen ülkeden, o ülkenin dilinde sonuçlar",
+                  "Canlı okunan masaüstü sonuçları",
+                  "Google'ın AI Overview gösterip göstermediği"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Nasıl kullanılır",
+                "text": "Bir sayfa yazmadan önce neyin sıralandığına bakın: sayfaların türüne, başlıklarına ve üstlerindeki öğelere. İlk sonuçların hepsi mağazaysa bir rehberin sıralanması zor olabilir; tersi de geçerlidir.",
+                "bullets": [
+                  "İlk sonuçların arama niyetine uyun",
+                  "AI Overview'ın sonuçları aşağı itip itmediğine bakın",
+                  "Kelimeyi GEO-SEO Platform'da takip edin"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Veri nereden geliyor",
+                "text": "Her sorgu Google sonuçlarını seçilen ülkede canlı okur (DataForSEO). Birkaç saat içinde tekrar sorulan aynı arama saklanan bir kopyadan gelebilir.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tsertrfaq",
+          "type": "faq",
+          "data": {
+            "title": "SERP sorgulama hakkında sorular",
+            "items": [
+              {
+                "question": "Neden kendi aramamda farklı sonuçlar görüyorum?",
+                "answer": "Google sonuçları konuma, dile, cihaza ve geçmişe göre kişiselleştirir. Bu araç, sıralama takip araçları gibi bütün ülke için tarafsız bir sonuç sayfası okur."
+              },
+              {
+                "question": "AI Overview nedir?",
+                "answer": "Google'ın sonuçların üstünde yapay zekâyla yazdığı, kaynaklarına link veren bir cevaptır. Göründüğünde organik sonuçlara daha az tıklanır; bu yüzden her kelime için bilmeye değer."
+              },
+              {
+                "question": "Mobil sonuçlara bakabilir miyim?",
+                "answer": "Ücretsiz araç masaüstü sonuçlarını okur. GEO-SEO Platform telefon ve masaüstünü, ülke ya da şehre göre takip eder."
+              },
+              {
+                "question": "Ücretsiz mi?",
+                "answer": "Evet. Her ziyaretçi üye olmadan günde birkaç ücretsiz sorgu yapabilir. Daha fazla sorgu ve verinin tamamı için OctopusOn hesabınızla GEO-SEO Platform'u kullanın."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tsertrcta",
+          "type": "cta",
+          "data": {
+            "title": "Sıralamalarınızı elle bakmadan izleyin",
+            "text": "GEO-SEO Platform kelimelerinizi Google, Bing ve Yandex'te takip eder, görünürlüğünüzü gösterir ve bir sıra düştüğünde haber verir.",
+            "button_label": "GEO-SEO Platform'u deneyin",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "google-serp-checker",
+      "title": "Kostenloser Google-SERP-Checker",
+      "nav_title": "SERP-Checker",
+      "excerpt": "Sehen Sie Googles Top 10 für jedes Keyword und Land und die Elemente darüber.",
+      "seo_title": "Kostenloser Google-SERP-Checker: Top 10 nach Land",
+      "seo_description": "Prüfen Sie Googles Top-10-Ergebnisse für jedes Keyword in 17 Ländern kostenlos, mit AI Overview und anderen SERP-Elementen.",
+      "blocks": [
+        {
+          "id": "tserdeheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Geben Sie ein Keyword ein und wählen Sie ein Land, um zu sehen, wer gerade in Googles Top 10 steht, so wie ein Suchender dort es sieht. Ohne Anmeldung.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tserdetool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "serp",
+            "eyebrow": "Suchergebnisse",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Ihre Positionen täglich verfolgen",
+            "cta_text": "Der kostenlose Checker liest eine Ergebnisseite einmal. Die GEO-SEO Platform verfolgt Ihre Keywords täglich, nach Stadt und Gerät, mit AI-Overview-Zitaten und Wettbewerbern.",
+            "cta_label": "GEO-SEO Platform öffnen",
+            "link": ""
+          }
+        },
+        {
+          "id": "tserdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "results",
+                "icon": "chart-line",
+                "title": "Was Sie sehen",
+                "text": "Die zehn organischen Ergebnisse in ihrer Reihenfolge, mit Titel und Adresse jeder Seite. Darüber die Elemente, die Google für die Suche zeigt, etwa eine AI Overview, „Ähnliche Fragen“, ein Local Pack oder Videos.",
+                "bullets": [
+                  "Ergebnisse aus dem gewählten Land, in seiner Sprache",
+                  "Desktop-Ergebnisse, live gelesen",
+                  "Ob Google eine AI Overview zeigt"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "So nutzen Sie ihn",
+                "text": "Bevor Sie eine Seite schreiben, sehen Sie nach, was schon rankt: die Art der Seiten, ihre Titel und die Elemente darüber. Sind die Top-Ergebnisse alles Shops, hat ein Ratgeber es schwer, und umgekehrt.",
+                "bullets": [
+                  "Treffen Sie die Suchintention der Top-Ergebnisse",
+                  "Prüfen Sie, ob eine AI Overview die Ergebnisse nach unten schiebt",
+                  "Verfolgen Sie das Keyword in der GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Woher die Daten kommen",
+                "text": "Jede Suche liest Googles Ergebnisse live im gewählten Land (DataForSEO). Dieselbe Suche innerhalb weniger Stunden kann aus einer gespeicherten Kopie kommen.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tserdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Fragen zum SERP-Checker",
+            "items": [
+              {
+                "question": "Warum sehe ich selbst andere Ergebnisse?",
+                "answer": "Google personalisiert Ergebnisse nach Ort, Sprache, Gerät und Verlauf. Der Checker liest eine neutrale Ergebnisseite für das ganze Land, wie Rank-Tracker es tun."
+              },
+              {
+                "question": "Was ist eine AI Overview?",
+                "answer": "Eine Antwort, die Google mit KI über den Ergebnissen schreibt, mit Links zu ihren Quellen. Erscheint sie, klicken weniger Menschen auf die organischen Ergebnisse; das sollten Sie für jedes Keyword wissen."
+              },
+              {
+                "question": "Kann ich mobile Ergebnisse prüfen?",
+                "answer": "Der kostenlose Checker liest Desktop-Ergebnisse. Die GEO-SEO Platform prüft Smartphones und Desktops, nach Land oder Stadt."
+              },
+              {
+                "question": "Ist das kostenlos?",
+                "answer": "Ja. Jeder Besucher hat ohne Anmeldung einige kostenlose Suchen pro Tag. Für mehr Suchen und alle Daten nutzen Sie die GEO-SEO Platform mit einem OctopusOn-Konto."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tserdecta",
+          "type": "cta",
+          "data": {
+            "title": "Rankings verfolgen, ohne von Hand nachzusehen",
+            "text": "Die GEO-SEO Platform verfolgt Ihre Keywords bei Google, Bing und Yandex, zeigt Ihre Sichtbarkeit und meldet sich, wenn ein Ranking fällt.",
+            "button_label": "GEO-SEO Platform testen",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "comprobador-serp",
+      "title": "Comprobador SERP de Google gratis",
+      "nav_title": "Comprobador SERP",
+      "excerpt": "Consulta el top 10 de Google para cualquier palabra clave y país, y los elementos que aparecen encima.",
+      "seo_title": "Comprobador SERP de Google gratis: el top 10 por país",
+      "seo_description": "Consulta gratis los 10 primeros resultados orgánicos de Google para cualquier palabra clave en 17 países y mira si aparece una AI Overview u otros elementos.",
+      "blocks": [
+        {
+          "id": "tseresheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Escribe una palabra clave y elige un país para ver quién está ahora en el top 10 de Google, como lo vería alguien que busca allí. Sin registro.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tserestool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "serp",
+            "eyebrow": "Resultados de búsqueda",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Sigue tus posiciones cada día",
+            "cta_text": "El comprobador gratuito lee una página de resultados una vez. GEO-SEO Platform sigue tus palabras clave cada día, por ciudad y dispositivo, con citas en AI Overviews y tu competencia.",
+            "cta_label": "Abrir GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "tseressections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "results",
+                "icon": "chart-line",
+                "title": "Qué verás",
+                "text": "Los diez resultados orgánicos en orden, con el título y la dirección de cada página. Encima, los elementos que Google muestra para la búsqueda, como una AI Overview, «Otras preguntas de los usuarios», un mapa o vídeos.",
+                "bullets": [
+                  "Resultados del país elegido, en su idioma",
+                  "Resultados de escritorio, leídos en vivo",
+                  "Si Google muestra una AI Overview"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Cómo usarlo",
+                "text": "Antes de escribir una página, mira qué se posiciona ya: el tipo de páginas, sus títulos y los elementos que tienen encima. Si los primeros resultados son todos tiendas, a una guía le costará posicionarse, y al revés.",
+                "bullets": [
+                  "Ajusta tu página a la intención de los primeros resultados",
+                  "Comprueba si una AI Overview empuja los resultados hacia abajo",
+                  "Sigue la palabra clave en GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "De dónde salen los datos",
+                "text": "Cada búsqueda lee los resultados de Google en vivo en el país elegido (DataForSEO). La misma búsqueda repetida en pocas horas puede venir de una copia guardada.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tseresfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas sobre el comprobador SERP",
+            "items": [
+              {
+                "question": "¿Por qué yo veo resultados distintos?",
+                "answer": "Google personaliza los resultados según el lugar, el idioma, el dispositivo y el historial. El comprobador lee una página de resultados neutral para todo el país, como hacen las herramientas de seguimiento de posiciones."
+              },
+              {
+                "question": "¿Qué es una AI Overview?",
+                "answer": "Una respuesta que Google escribe con IA encima de los resultados, con enlaces a sus fuentes. Cuando aparece, menos gente hace clic en los resultados orgánicos, así que conviene saberlo para cada palabra clave."
+              },
+              {
+                "question": "¿Puedo consultar resultados en móvil?",
+                "answer": "El comprobador gratuito lee resultados de escritorio. GEO-SEO Platform consulta móviles y escritorio, por país o ciudad."
+              },
+              {
+                "question": "¿Es gratis?",
+                "answer": "Sí. Cada visitante tiene algunas búsquedas gratis al día, sin registrarse. Para más búsquedas y todos los datos, usa GEO-SEO Platform con una cuenta de OctopusOn."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tserescta",
+          "type": "cta",
+          "data": {
+            "title": "Sigue tus posiciones sin mirarlas a mano",
+            "text": "GEO-SEO Platform sigue tus palabras clave en Google, Bing y Yandex, muestra tu visibilidad y te avisa cuando una posición baja.",
+            "button_label": "Prueba GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    }
+  }
+}

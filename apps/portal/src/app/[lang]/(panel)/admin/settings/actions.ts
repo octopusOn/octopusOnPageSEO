@@ -59,6 +59,9 @@ export async function saveSettings(_: ActionResult, form: FormData): Promise<Act
       cacheDiscountPct: Math.round(decimal(form.get("cacheDiscountPct"))),
       cacheMaxEntryKb: Math.round(decimal(form.get("cacheMaxEntryKb"))),
       cacheMaxTotalMb: Math.round(decimal(form.get("cacheMaxTotalMb"))),
+      freeToolsEnabled: form.get("freeToolsEnabled") === "on",
+      freeToolsPerVisitor: Math.round(decimal(form.get("freeToolsPerVisitor"))),
+      freeToolsDailyBudgetMicros: Math.round(decimal(form.get("freeToolsDailyBudgetMicros")) * 1_000_000),
     };
     const changed = Object.fromEntries(
       Object.entries(changes).filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(current[name as keyof CloudSettings])),

@@ -12,10 +12,12 @@ import { Markdown } from "@/components/Markdown";
 import { Terminal } from "@/components/Terminal";
 import type { Dictionary } from "@/i18n";
 import { flag, list, media, text, type Block, type CmsPage, type ProductCard } from "@/lib/cms";
-import { findProduct } from "@/lib/site";
+import { findProduct, freeTools } from "@/lib/site";
+import { isTool } from "@/lib/tools";
 import { CmsIcon, hasIcon } from "./icons";
 import { CreditCalculator, type CalculatorRow } from "./CreditCalculator";
 import { ArticleHeader, ChildrenBlock } from "./Listing";
+import { SeoTool } from "./SeoTool";
 import { ChangelogBlock, CtaBlock, DownloadsBlock, HeroBlock, PageHeaderBlock, ProductDownloadsBlock } from "./ReleaseBlocks";
 
 import "@/components/products.css";
@@ -38,7 +40,7 @@ export interface BlockContext {
 type Data = Record<string, unknown>;
 
 /** Blocks that draw their own full-width section; the others share a column. */
-const SECTIONS = new Set(["hero", "page_header", "formats", "feature_grid", "split", "steps", "stats", "terminal", "products", "faq", "cta", "sections", "api_options", "credit_calculator", "comparison"]);
+const SECTIONS = new Set(["hero", "page_header", "formats", "feature_grid", "split", "steps", "stats", "terminal", "products", "faq", "cta", "sections", "api_options", "credit_calculator", "comparison", "seo_tool"]);
 
 export function Blocks({ ctx }: { ctx: BlockContext }) {
   const { page } = ctx;
@@ -99,6 +101,8 @@ function BlockView({ block, ctx }: { block: Block; ctx: BlockContext }) {
       return <Calculator data={data} ctx={ctx} id={block.id} />;
     case "comparison":
       return <Comparison data={data} ctx={ctx} id={block.id} />;
+    case "seo_tool":
+      return <ToolBlock data={data} ctx={ctx} id={block.id} />;
     case "sections":
       return <Sections data={data} />;
     case "note":
@@ -645,6 +649,45 @@ function Comparison({ data, ctx, id }: { data: Data; ctx: BlockContext; id: stri
           </table>
         </div>
         {note && <p className="compare-note">{note}</p>}
+      </div>
+    </section>
+  );
+}
+
+/** A free SEO tool (ADR 0088): the form and its results are drawn in the browser. */
+function ToolBlock({ data, ctx, id }: { data: Data; ctx: BlockContext; id: string | null }) {
+  const tool = text(data, "tool");
+  if (!isTool(tool)) return null;
+  const hid = headingId(id, "title");
+  const title = text(data, "title");
+  return (
+    <section className="section tool-section" id="tool" aria-labelledby={title ? hid : undefined}>
+      <div className="container">
+        {/* The page header above names the tool; a label alone would only push the form down. */}
+        {(title || text(data, "subtitle")) && (
+          <header className="section-head">
+            {text(data, "eyebrow") && <span className="eyebrow">{text(data, "eyebrow")}</span>}
+            {title && <h2 id={hid}>{title}</h2>}
+            {text(data, "subtitle") && <p>{text(data, "subtitle")}</p>}
+          </header>
+        )}
+        <SeoTool
+          tool={tool}
+          lang={ctx.lang}
+          tag={ctx.tag}
+          labels={ctx.dict.tools}
+          apiUrl={freeTools.apiUrl}
+          siteKey={freeTools.turnstileSiteKey}
+          platformUrl={freeTools.platformUrl}
+          texts={{
+            placeholder: text(data, "placeholder"),
+            button: text(data, "button_label"),
+            ctaTitle: text(data, "cta_title"),
+            ctaText: text(data, "cta_text"),
+            ctaLabel: text(data, "cta_label"),
+            link: text(data, "link"),
+          }}
+        />
       </div>
     </section>
   );

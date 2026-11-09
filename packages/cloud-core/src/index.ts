@@ -11,6 +11,7 @@ export * from "./crypto.ts";
 export * from "./db/client.ts";
 export * from "./devices.ts";
 export * from "./forwarding.ts";
+export * from "./freetools.ts";
 export * from "./fx.ts";
 export * from "./invoicing.ts";
 export * from "./jsonpath.ts";

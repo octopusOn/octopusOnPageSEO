@@ -11,6 +11,7 @@ use App\Models\PageTranslation;
 use App\Models\Redirect;
 use Database\Seeders\ContentSeeder;
 use Database\Seeders\ProgramSeeder;
+use Database\Seeders\ToolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -257,6 +258,54 @@ class AdminTest extends TestCase
         $this->assertStringContainsString('octopuson-platform mcp', $page->json('data.blocks.0.data.code'));
         $home = $this->getJson('/api/v1/pages/resolve?locale=en')->assertOk();
         $this->assertSame('geo-seo-platform', array_column($home->json('data.blocks.1.products'), 'product')[5]);
+    }
+
+    public function test_a_free_tool_block_keeps_its_tool_and_drops_the_rest(): void
+    {
+        $this->actingAs($this->admin());
+        $page = $this->page(PageType::Page, ['en' => ['Keyword checker', 'keyword-checker']], status: PublishStatus::Draft);
+
+        $this->put("/admin/pages/{$page->id}/en", [
+            'title' => 'Keyword checker',
+            'status' => 'draft',
+            'blocks' => json_encode([
+                ['id' => 'tool1234', 'type' => 'seo_tool', 'data' => ['tool' => 'backlinks', 'title' => ' Check links ', 'link' => '', 'token' => 'x']],
+                ['id' => 'tool5678', 'type' => 'seo_tool', 'data' => ['tool' => 'whois']],
+            ]),
+        ])->assertSessionHasNoErrors();
+
+        $blocks = $this->translation($page, 'en')->blocks;
+        $this->assertSame('backlinks', $blocks[0]['data']['tool']);
+        $this->assertSame('Check links', $blocks[0]['data']['title']);
+        $this->assertArrayNotHasKey('token', $blocks[0]['data']);
+        // An unknown tool falls back to the first one.
+        $this->assertSame('keyword', $blocks[1]['data']['tool']);
+    }
+
+    public function test_the_free_tool_pages_arrive_once_as_drafts_under_their_category(): void
+    {
+        Storage::fake('public');
+        $this->seed(ContentSeeder::class);
+        $this->seed(ToolSeeder::class);
+        $this->seed(ToolSeeder::class);
+
+        $category = Page::query()->where('key', 'free-tools')->sole();
+        $this->assertSame(PageType::Category, $category->type);
+        $this->assertSame(['tool-keyword', 'tool-backlinks', 'tool-traffic', 'tool-serp'], $category->children()->orderBy('position')->pluck('key')->all());
+        $this->assertSame(20, PageTranslation::query()->whereIn('page_id', $category->children()->pluck('id')->push($category->id))->count());
+        $this->assertSame([PublishStatus::Draft], PageTranslation::query()->where('page_id', $category->id)->get()->pluck('status')->unique()->values()->all());
+
+        // Drafts stay off the website until they are published in the admin.
+        $this->getJson('/api/v1/pages/resolve?locale=tr&path=ucretsiz-seo-araclari')->assertNotFound();
+
+        $keyword = Page::query()->where('key', 'tool-keyword')->sole();
+        foreach ([$category, $keyword] as $published) {
+            $published->translations()->update(['status' => PublishStatus::Published, 'published_at' => now()]);
+        }
+        $page = $this->getJson('/api/v1/pages/resolve?locale=tr&path=ucretsiz-seo-araclari/anahtar-kelime-sorgulama')->assertOk();
+        $this->assertSame(['page_header', 'seo_tool', 'sections', 'faq', 'cta'], array_column($page->json('data.blocks'), 'type'));
+        $this->assertSame('keyword', $page->json('data.blocks.1.data.tool'));
+        $this->getJson('/api/v1/pages/resolve?locale=en&path=free-seo-tools')->assertOk()->assertJsonPath('data.children.total', 1);
     }
 
     public function test_the_seed_imports_the_website_content(): void

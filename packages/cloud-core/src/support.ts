@@ -7,6 +7,7 @@ import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { audit } from "./audit.ts";
 import type { Db } from "./db/client.ts";
 import { auditLog, user } from "./db/schema.ts";
+import { FREE_TOOLS_BUDGET_ACTION } from "./freetools.ts";
 
 export const SUPPORT_ACTION = "support.message";
 export const PROVIDER_PROBLEM_ACTION = "connector.upstream_problem";
@@ -73,7 +74,7 @@ export async function noteProviderProblem(
   return true;
 }
 
-/** Support messages and provider problems, newest first. */
+/** Support messages, provider problems and the free tools' spent budget, newest first. */
 export async function supportEntries(db: Db, limit = 200) {
   return db
     .select({
@@ -88,7 +89,7 @@ export async function supportEntries(db: Db, limit = 200) {
     })
     .from(auditLog)
     .leftJoin(user, eq(user.id, auditLog.actorId))
-    .where(inArray(auditLog.action, [SUPPORT_ACTION, PROVIDER_PROBLEM_ACTION]))
+    .where(inArray(auditLog.action, [SUPPORT_ACTION, PROVIDER_PROBLEM_ACTION, FREE_TOOLS_BUDGET_ACTION]))
     .orderBy(desc(auditLog.id))
     .limit(limit);
 }

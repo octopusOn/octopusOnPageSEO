@@ -234,6 +234,26 @@ class Blocks
                     ['name' => 'link', 'type' => 'url', 'label' => 'Bağlantı', 'hint' => 'Boşsa hesap sitesi (CMS_ACCOUNT_URL).'],
                 ],
             ],
+            'seo_tool' => [
+                'label' => 'Ücretsiz SEO aracı',
+                'icon' => 'search',
+                'hint' => 'Ziyaretçi bir kelime ya da alan adı yazar, OctopusOn verisinden kısa bir sonuç görür (günde birkaç ücretsiz sorgu; sınır ve bütçe hesap sitesinin yönetiminde). Altında GEO-SEO Platform çağrısı vardır.',
+                'fields' => [
+                    ['name' => 'tool', 'type' => 'select', 'label' => 'Araç', 'required' => true, 'options' => [
+                        'keyword' => 'Anahtar kelime sorgulama',
+                        'backlinks' => 'Backlink sorgulama',
+                        'traffic' => 'Site trafiği sorgulama',
+                        'serp' => 'SERP sorgulama',
+                    ]],
+                    $eyebrow, $title, $subtitle,
+                    ['name' => 'placeholder', 'type' => 'text', 'label' => 'Kutudaki örnek', 'hint' => 'Boşsa aracın kendi örneği: “kahve makinesi”, “example.com”.', 'max' => 80],
+                    ['name' => 'button_label', 'type' => 'text', 'label' => 'Düğme', 'hint' => 'Boşsa “Ücretsiz sorgula”.', 'max' => 40],
+                    ['name' => 'cta_title', 'type' => 'text', 'label' => 'Sonucun altındaki çağrı başlığı', 'hint' => 'Boşsa aracın kendi metni.'],
+                    ['name' => 'cta_text', 'type' => 'textarea', 'label' => 'Çağrı metni'],
+                    ['name' => 'cta_label', 'type' => 'text', 'label' => 'Çağrı düğmesi', 'max' => 60],
+                    ['name' => 'link', 'type' => 'url', 'label' => 'Çağrı bağlantısı', 'hint' => 'Boşsa GEO-SEO Platform (app.octopuson.com), aynı sorguyla.'],
+                ],
+            ],
             'note' => [
                 'label' => 'Bilgi notu',
                 'icon' => 'shield-check',

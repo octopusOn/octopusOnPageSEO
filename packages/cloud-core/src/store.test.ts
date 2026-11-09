@@ -18,6 +18,7 @@ import {
   usableConnectors,
 } from "./plugins.ts";
 import { SEED_CONNECTORS, seedConnectors } from "./seeds.ts";
+import { FREE_TOOLS_BUDGET_ACTION, FREE_TOOLS_USER, freeToolsSpentSince, noteFreeToolsBudget, startOfUtcDay } from "./freetools.ts";
 import { DEFAULT_SETTINGS, getSettings, updateSettings } from "./settings.ts";
 import { noteProviderProblem, PROVIDER_PROBLEM_ACTION, recordSupportMessage, SUPPORT_ACTION, type SupportContext, supportEntries } from "./support.ts";
 import { addUser, testDb } from "./testing.ts";
@@ -272,5 +273,30 @@ describe("support", () => {
     expect(await noteProviderProblem(db, "serper", { route: "/search", status: 401 })).toBe(true);
     const problems = (await supportEntries(db)).filter((entry) => entry.action === PROVIDER_PROBLEM_ACTION);
     expect(problems.map((entry) => entry.targetId)).toEqual(["serper", "dataforseo"]);
+  });
+});
+
+describe("free tools", () => {
+  it("are off until an admin opens them, two searches a visitor and $5 a day", () => {
+    expect(DEFAULT_SETTINGS.freeToolsEnabled).toBe(false);
+    expect(DEFAULT_SETTINGS.freeToolsPerVisitor).toBe(2);
+    expect(DEFAULT_SETTINGS.freeToolsDailyBudgetMicros).toBe(5_000_000);
+  });
+
+  it("sum what the provider cost, kept apart from the accounts, and note a spent budget once a day", async () => {
+    const since = new Date(Date.now() - 60_000);
+    const base = { userId: FREE_TOOLS_USER, connectorId: "dataforseo", method: "POST", route: "/v3/dataforseo_labs/google/*/live", status: 200, chargedMicros: 0 };
+    await recordUsage(db, { ...base, app: "free-tools/keyword", upstreamCostMicros: 10_100 });
+    await recordUsage(db, { ...base, app: "free-tools/keyword", upstreamCostMicros: 0, cached: true, savedMicros: 10_100 });
+    await recordUsage(db, { ...base, app: "free-tools/serp", route: "/v3/serp/*/organic/live/*", upstreamCostMicros: 2_000 });
+    expect(await freeToolsSpentSince(db, since)).toEqual({ upstreamMicros: 12_100, calls: 3, cached: 1 });
+    expect(await chargedSince(db, FREE_TOOLS_USER, since)).toBe(0);
+
+    expect(startOfUtcDay(Date.UTC(2026, 10, 9, 23, 59)).toISOString()).toBe("2026-11-09T00:00:00.000Z");
+    expect(await noteFreeToolsBudget(db, { budgetMicros: 5_000_000, spentMicros: 4_990_000 })).toBe(true);
+    expect(await noteFreeToolsBudget(db, { budgetMicros: 5_000_000, spentMicros: 5_010_000 })).toBe(false);
+    const [latest] = await supportEntries(db, 1);
+    expect(latest?.action).toBe(FREE_TOOLS_BUDGET_ACTION);
+    expect(latest?.data).toEqual({ budgetMicros: 5_000_000, spentMicros: 4_990_000 });
   });
 });

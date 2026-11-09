@@ -1,0 +1,451 @@
+{
+  "key": "tool-backlinks",
+  "parent": "free-tools",
+  "position": 2,
+  "type": "page",
+  "icon": "link",
+  "in_header": false,
+  "footer_column": null,
+  "translations": {
+    "en": {
+      "slug": "backlink-checker",
+      "title": "Free Backlink Checker",
+      "nav_title": "Backlink checker",
+      "excerpt": "See any website's authority, backlinks and referring domains, with its 20 strongest links.",
+      "seo_title": "Free Backlink Checker: See Any Website's Backlinks",
+      "seo_description": "Check any website's backlinks for free: authority score, total backlinks, referring domains, dofollow share and the 20 strongest linking sites.",
+      "blocks": [
+        {
+          "id": "tbacenheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Type a domain to see how many sites link to it, how strong its link profile is and which pages link to it. No sign-up.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tbacentool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "backlinks",
+            "eyebrow": "Link analysis",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "See the whole link profile",
+            "cta_text": "The free checker shows the 20 strongest links. GEO-SEO Platform lists every backlink, new and lost links, anchors, toxic links and link gaps with your competitors.",
+            "cta_label": "Open GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "tbacensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "What the numbers mean",
+                "text": "The authority score (OA, 0–100) rates the strength of a site's link profile. Backlinks are all links that point to the site; referring domains are the different sites they come from, which matters more than the number of links.",
+                "bullets": [
+                  "Dofollow share: links that pass authority",
+                  "Broken backlinks: links to pages that no longer exist",
+                  "The 20 strongest links, one per linking site"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "How to use it",
+                "text": "Check your own site, then a competitor's. Sites that link to a competitor but not to you are often your best link prospects.",
+                "bullets": [
+                  "Ask for a fix where a link points to a broken page",
+                  "Compare referring domains, not only backlinks",
+                  "Watch new and lost links in GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Where the data comes from",
+                "text": "Links come from a live backlink index (DataForSEO) that crawls billions of pages.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbacenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Backlink checker questions",
+            "items": [
+              {
+                "question": "What is the difference between backlinks and referring domains?",
+                "answer": "A backlink is one link from one page. Referring domains count the different websites that link to you: 100 links from one site are one referring domain. Links from many different sites weigh more than many links from one."
+              },
+              {
+                "question": "What is a dofollow link?",
+                "answer": "A link without the nofollow attribute. It can pass authority to the page it points to; nofollow links usually do not, though they still bring visitors."
+              },
+              {
+                "question": "Why do I see different links than in Google Search Console?",
+                "answer": "No index sees the whole web. Search Console shows the links Google knows; this checker shows the links our index has crawled. Use both together."
+              },
+              {
+                "question": "Is it free?",
+                "answer": "Yes. Every visitor gets a few free searches a day, without signing up. For more searches and the full data, use GEO-SEO Platform with an OctopusOn account."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbacencta",
+          "type": "cta",
+          "data": {
+            "title": "Build and watch your links",
+            "text": "GEO-SEO Platform finds link prospects, flags toxic links, writes a disavow file and tells you when you lose a link.",
+            "button_label": "Try GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "tr": {
+      "slug": "backlink-sorgulama",
+      "title": "Ücretsiz Backlink Sorgulama",
+      "nav_title": "Backlink sorgulama",
+      "excerpt": "Her sitenin otoritesini, backlink'lerini ve referans alan adlarını, en güçlü 20 linkiyle görün.",
+      "seo_title": "Ücretsiz Backlink Sorgulama: Her Sitenin Backlink'lerini Görün",
+      "seo_description": "Her sitenin backlink'lerini ücretsiz sorgulayın: otorite puanı, toplam backlink, referans alan adı, dofollow payı ve en güçlü 20 link veren site.",
+      "blocks": [
+        {
+          "id": "tbactrheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Bir alan adı yazın; ona kaç sitenin link verdiğini, link profilinin ne kadar güçlü olduğunu ve hangi sayfaların link verdiğini görün. Üyelik gerekmez.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tbactrtool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "backlinks",
+            "eyebrow": "Link analizi",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Link profilinin tamamını görün",
+            "cta_text": "Ücretsiz araç en güçlü 20 linki gösterir. GEO-SEO Platform her backlink'i, yeni ve kaybedilen linkleri, anchor'ları, zararlı linkleri ve rakiplerinizle link boşluğunu listeler.",
+            "cta_label": "GEO-SEO Platform'u aç",
+            "link": ""
+          }
+        },
+        {
+          "id": "tbactrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Rakamlar ne anlatıyor",
+                "text": "Otorite puanı (OA, 0–100) bir sitenin link profilinin gücünü gösterir. Backlink'ler siteye işaret eden bütün linklerdir; referans alan adları ise bu linklerin geldiği farklı sitelerdir ve link sayısından daha önemlidir.",
+                "bullets": [
+                  "Dofollow payı: otorite aktaran linkler",
+                  "Kırık backlink'ler: artık olmayan sayfalara giden linkler",
+                  "Her siteden bir tane olmak üzere en güçlü 20 link"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Nasıl kullanılır",
+                "text": "Önce kendi sitenize, sonra bir rakibinize bakın. Rakibinize link verip size vermeyen siteler çoğu zaman en iyi link adaylarınızdır.",
+                "bullets": [
+                  "Kırık bir sayfaya giden linkin düzeltilmesini isteyin",
+                  "Yalnız backlink'leri değil, referans alan adlarını karşılaştırın",
+                  "Yeni ve kaybedilen linkleri GEO-SEO Platform'da izleyin"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Veri nereden geliyor",
+                "text": "Linkler, milyarlarca sayfayı tarayan canlı bir backlink dizininden (DataForSEO) gelir.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbactrfaq",
+          "type": "faq",
+          "data": {
+            "title": "Backlink sorgulama hakkında sorular",
+            "items": [
+              {
+                "question": "Backlink ile referans alan adı arasındaki fark nedir?",
+                "answer": "Backlink, bir sayfadan gelen tek bir linktir. Referans alan adları size link veren farklı siteleri sayar: tek bir siteden gelen 100 link tek bir referans alan adıdır. Pek çok farklı siteden gelen linkler, tek siteden gelen çok sayıda linkten daha değerlidir."
+              },
+              {
+                "question": "Dofollow link nedir?",
+                "answer": "nofollow özniteliği olmayan bir linktir. İşaret ettiği sayfaya otorite aktarabilir; nofollow linkler genellikle aktarmaz, yine de ziyaretçi getirir."
+              },
+              {
+                "question": "Neden Google Search Console'dakinden farklı linkler görüyorum?",
+                "answer": "Hiçbir dizin bütün web'i görmez. Search Console Google'ın bildiği linkleri, bu araç ise bizim dizinimizin taradığı linkleri gösterir. İkisini birlikte kullanın."
+              },
+              {
+                "question": "Ücretsiz mi?",
+                "answer": "Evet. Her ziyaretçi üye olmadan günde birkaç ücretsiz sorgu yapabilir. Daha fazla sorgu ve verinin tamamı için OctopusOn hesabınızla GEO-SEO Platform'u kullanın."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbactrcta",
+          "type": "cta",
+          "data": {
+            "title": "Linklerinizi kurun ve izleyin",
+            "text": "GEO-SEO Platform link adayları bulur, zararlı linkleri işaretler, disavow dosyası hazırlar ve bir link kaybettiğinizde size haber verir.",
+            "button_label": "GEO-SEO Platform'u deneyin",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "backlink-checker",
+      "title": "Kostenloser Backlink-Checker",
+      "nav_title": "Backlink-Checker",
+      "excerpt": "Sehen Sie Autorität, Backlinks und verweisende Domains jeder Website, mit ihren 20 stärksten Links.",
+      "seo_title": "Kostenloser Backlink-Checker: Backlinks jeder Website sehen",
+      "seo_description": "Prüfen Sie die Backlinks jeder Website kostenlos: Autoritätswert, Backlinks, verweisende Domains, Dofollow-Anteil und die 20 stärksten verlinkenden Websites.",
+      "blocks": [
+        {
+          "id": "tbacdeheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Geben Sie eine Domain ein und sehen Sie, wie viele Websites darauf verlinken, wie stark ihr Linkprofil ist und welche Seiten verlinken. Ohne Anmeldung.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tbacdetool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "backlinks",
+            "eyebrow": "Linkanalyse",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Das ganze Linkprofil sehen",
+            "cta_text": "Der kostenlose Checker zeigt die 20 stärksten Links. Die GEO-SEO Platform listet jeden Backlink, neue und verlorene Links, Ankertexte, toxische Links und Link-Lücken zu Ihren Wettbewerbern.",
+            "cta_label": "GEO-SEO Platform öffnen",
+            "link": ""
+          }
+        },
+        {
+          "id": "tbacdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Was die Zahlen bedeuten",
+                "text": "Der Autoritätswert (OA, 0–100) bewertet die Stärke eines Linkprofils. Backlinks sind alle Links auf die Website; verweisende Domains sind die verschiedenen Websites, von denen sie kommen, und sie zählen mehr als die Zahl der Links.",
+                "bullets": [
+                  "Dofollow-Anteil: Links, die Autorität weitergeben",
+                  "Defekte Backlinks: Links auf Seiten, die es nicht mehr gibt",
+                  "Die 20 stärksten Links, einer pro verlinkender Website"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "So nutzen Sie ihn",
+                "text": "Prüfen Sie Ihre eigene Website und dann die eines Wettbewerbers. Websites, die auf einen Wettbewerber verlinken, aber nicht auf Sie, sind oft Ihre besten Link-Kandidaten.",
+                "bullets": [
+                  "Bitten Sie um eine Korrektur, wo ein Link auf eine defekte Seite zeigt",
+                  "Vergleichen Sie verweisende Domains, nicht nur Backlinks",
+                  "Beobachten Sie neue und verlorene Links in der GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "Woher die Daten kommen",
+                "text": "Die Links stammen aus einem laufend aktualisierten Backlink-Index (DataForSEO), der Milliarden Seiten crawlt.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbacdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Fragen zum Backlink-Checker",
+            "items": [
+              {
+                "question": "Was ist der Unterschied zwischen Backlinks und verweisenden Domains?",
+                "answer": "Ein Backlink ist ein Link von einer Seite. Verweisende Domains zählen die verschiedenen Websites, die auf Sie verlinken: 100 Links von einer Website sind eine verweisende Domain. Links von vielen verschiedenen Websites wiegen mehr als viele Links von einer."
+              },
+              {
+                "question": "Was ist ein Dofollow-Link?",
+                "answer": "Ein Link ohne das Attribut nofollow. Er kann Autorität an die Zielseite weitergeben; Nofollow-Links tun das meist nicht, bringen aber trotzdem Besucher."
+              },
+              {
+                "question": "Warum sehe ich andere Links als in der Google Search Console?",
+                "answer": "Kein Index sieht das ganze Web. Die Search Console zeigt die Links, die Google kennt; dieser Checker zeigt die Links, die unser Index gecrawlt hat. Nutzen Sie beides zusammen."
+              },
+              {
+                "question": "Ist das kostenlos?",
+                "answer": "Ja. Jeder Besucher hat ohne Anmeldung einige kostenlose Suchen pro Tag. Für mehr Suchen und alle Daten nutzen Sie die GEO-SEO Platform mit einem OctopusOn-Konto."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbacdecta",
+          "type": "cta",
+          "data": {
+            "title": "Links aufbauen und beobachten",
+            "text": "Die GEO-SEO Platform findet Link-Kandidaten, markiert toxische Links, erstellt eine Disavow-Datei und meldet sich, wenn Sie einen Link verlieren.",
+            "button_label": "GEO-SEO Platform testen",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "comprobador-de-backlinks",
+      "title": "Comprobador de backlinks gratis",
+      "nav_title": "Comprobador de backlinks",
+      "excerpt": "Consulta la autoridad, los backlinks y los dominios de referencia de cualquier web, con sus 20 enlaces más fuertes.",
+      "seo_title": "Comprobador de backlinks gratis: los enlaces de cualquier web",
+      "seo_description": "Consulta gratis los backlinks de cualquier web: puntuación de autoridad, backlinks, dominios de referencia, porcentaje dofollow y los 20 sitios que más la refuerzan.",
+      "blocks": [
+        {
+          "id": "tbacesheader",
+          "type": "page_header",
+          "data": {
+            "title": "",
+            "subtitle": "Escribe un dominio y mira cuántos sitios lo enlazan, lo fuerte que es su perfil de enlaces y qué páginas lo enlazan. Sin registro.",
+            "anchors": false,
+            "download": false
+          }
+        },
+        {
+          "id": "tbacestool",
+          "type": "seo_tool",
+          "data": {
+            "tool": "backlinks",
+            "eyebrow": "Análisis de enlaces",
+            "title": "",
+            "subtitle": "",
+            "placeholder": "",
+            "button_label": "",
+            "cta_title": "Ver el perfil de enlaces completo",
+            "cta_text": "El comprobador gratuito muestra los 20 enlaces más fuertes. GEO-SEO Platform muestra cada backlink, los enlaces nuevos y perdidos, los anchors, los enlaces tóxicos y las brechas de enlaces con tu competencia.",
+            "cta_label": "Abrir GEO-SEO Platform",
+            "link": ""
+          }
+        },
+        {
+          "id": "tbacessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "metrics",
+                "icon": "chart-line",
+                "title": "Qué significan los datos",
+                "text": "La puntuación de autoridad (OA, 0–100) valora la fuerza del perfil de enlaces de un sitio. Los backlinks son todos los enlaces que apuntan al sitio; los dominios de referencia son los distintos sitios de los que vienen, y cuentan más que el número de enlaces.",
+                "bullets": [
+                  "Porcentaje dofollow: enlaces que transmiten autoridad",
+                  "Backlinks rotos: enlaces a páginas que ya no existen",
+                  "Los 20 enlaces más fuertes, uno por sitio"
+                ]
+              },
+              {
+                "anchor": "how",
+                "icon": "target",
+                "title": "Cómo usarlo",
+                "text": "Consulta tu propio sitio y después el de un competidor. Los sitios que enlazan a un competidor y no a ti suelen ser tus mejores candidatos de enlaces.",
+                "bullets": [
+                  "Pide que corrijan un enlace que apunta a una página rota",
+                  "Compara dominios de referencia, no solo backlinks",
+                  "Sigue los enlaces nuevos y perdidos en GEO-SEO Platform"
+                ]
+              },
+              {
+                "anchor": "data",
+                "icon": "database",
+                "title": "De dónde salen los datos",
+                "text": "Los enlaces vienen de un índice de backlinks en vivo (DataForSEO) que rastrea miles de millones de páginas.",
+                "bullets": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbacesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas sobre el comprobador de backlinks",
+            "items": [
+              {
+                "question": "¿Qué diferencia hay entre backlinks y dominios de referencia?",
+                "answer": "Un backlink es un enlace desde una página. Los dominios de referencia cuentan los distintos sitios que te enlazan: 100 enlaces desde un mismo sitio son un solo dominio de referencia. Los enlaces de muchos sitios distintos pesan más que muchos enlaces de uno."
+              },
+              {
+                "question": "¿Qué es un enlace dofollow?",
+                "answer": "Un enlace sin el atributo nofollow. Puede transmitir autoridad a la página a la que apunta; los enlaces nofollow normalmente no, aunque siguen trayendo visitas."
+              },
+              {
+                "question": "¿Por qué veo enlaces distintos a los de Google Search Console?",
+                "answer": "Ningún índice ve toda la web. Search Console muestra los enlaces que conoce Google; este comprobador muestra los que ha rastreado nuestro índice. Usa los dos a la vez."
+              },
+              {
+                "question": "¿Es gratis?",
+                "answer": "Sí. Cada visitante tiene algunas búsquedas gratis al día, sin registrarse. Para más búsquedas y todos los datos, usa GEO-SEO Platform con una cuenta de OctopusOn."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbacescta",
+          "type": "cta",
+          "data": {
+            "title": "Consigue enlaces y vigílalos",
+            "text": "GEO-SEO Platform encuentra candidatos de enlaces, marca los enlaces tóxicos, prepara un archivo disavow y te avisa cuando pierdes un enlace.",
+            "button_label": "Prueba GEO-SEO Platform",
+            "action": "link",
+            "product": "",
+            "link": "https://app.octopuson.com"
+          }
+        }
+      ]
+    }
+  }
+}
