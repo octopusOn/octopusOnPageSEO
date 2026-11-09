@@ -6,8 +6,8 @@
 
 use serde_json::{Value, json};
 
+use super::Commands;
 use super::tools::{answer, call_failure, failure, project_property, schema, tool};
-use crate::Platform;
 use crate::router::CallError;
 
 /// Most keywords tracked in one call.
@@ -25,6 +25,29 @@ fn allow_property() -> Value {
 #[allow(clippy::too_many_lines)] // the tool list
 pub(super) fn definitions() -> Vec<Value> {
     vec![
+        tool(
+            "project_memory",
+            "Project memory",
+            "What the project's people and assistants keep about its business: the offer, the audience, the tone, competitors to watch, what was decided and what was tried. Read it before advising on a project. Free.",
+            schema(&["project_id"], vec![("project_id", project_property())]),
+            true,
+        ),
+        tool(
+            "remember",
+            "Remember about the project",
+            "Adds a dated note to the project's memory, for later conversations and the team: a fact about the business, a decision, what was tried and how it went. Short and factual; never keys, passwords or personal data. Free.",
+            schema(
+                &["project_id", "note"],
+                vec![
+                    ("project_id", project_property()),
+                    (
+                        "note",
+                        json!({ "type": "string", "minLength": 1, "maxLength": octopuson_platform::MAX_NOTE }),
+                    ),
+                ],
+            ),
+            false,
+        ),
         tool(
             "project_dashboard",
             "Project dashboard",
@@ -92,6 +115,13 @@ pub(super) fn definitions() -> Vec<Value> {
                     ),
                 ],
             ),
+            true,
+        ),
+        tool(
+            "suggested_searches",
+            "Suggested searches",
+            "Short searches worth researching next, from what the project holds: Search Console queries the site ranks 4–6 (close to the top three) or on page two, two words many of its searches share, and the headings of its main pages in the latest site audit. Searches naming the brand are left out. Research them with keyword_research. Free.",
+            schema(&["project_id"], vec![("project_id", project_property())]),
             true,
         ),
         tool(
@@ -300,11 +330,43 @@ fn covered(allow: Option<f64>, usd: f64) -> bool {
     usd <= 0.0 || allow.is_some_and(|allow| allow + 1e-9 >= usd)
 }
 
+/// The program's own assistant asks a priced action for its price only (`price_only: true`):
+/// it answers `needs_approval`, even when free, and does nothing.
+pub(super) fn price_only(arguments: &Value) -> bool {
+    arguments.get(super::PRICE_ONLY).and_then(Value::as_bool) == Some(true)
+}
+
+/// The action may run: the user allowed its price, and only its price was not asked.
+fn covered_by(arguments: &Value, usd: f64) -> bool {
+    !price_only(arguments) && covered(allowance(arguments), usd)
+}
+
 fn started(job: &Value, usd: f64, message: &str) -> Value {
     json!({ "status": "started", "job_id": job, "price_usd": usd, "message": message })
 }
 
-fn dashboard(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn memory(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
+    let project = project_of(arguments).map_err(invalid)?;
+    platform.call("project_memory", json!({ "project_id": project }))
+}
+
+fn remember(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
+    let project = project_of(arguments)?;
+    let note = arguments
+        .get("note")
+        .and_then(Value::as_str)
+        .filter(|note| !note.trim().is_empty())
+        .ok_or_else(|| "note: write what to remember".to_owned())?;
+    let memory = platform
+        .call(
+            "note_project_memory",
+            json!({ "project_id": project, "note": note }),
+        )
+        .map_err(|error| error.message)?;
+    Ok(json!({ "status": "remembered", "memory": memory.get("text") }))
+}
+
+fn dashboard(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     platform.call(
         "project_dashboard",
@@ -312,7 +374,7 @@ fn dashboard(platform: &Platform, arguments: &Value) -> Result<Value, CallError>
     )
 }
 
-fn opportunities(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn opportunities(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     let all = arguments
         .get("all")
@@ -324,7 +386,7 @@ fn opportunities(platform: &Platform, arguments: &Value) -> Result<Value, CallEr
     )
 }
 
-fn alerts(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn alerts(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let mut ask = json!({
         "unread": arguments.get("unread").and_then(Value::as_bool).unwrap_or(false),
         "limit": arguments.get("limit").and_then(Value::as_u64).unwrap_or(50),
@@ -341,7 +403,7 @@ fn alerts(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
     }))
 }
 
-fn keyword_lists(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn keyword_lists(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     match arguments.get("list_id").and_then(Value::as_i64) {
         Some(list) => {
@@ -367,7 +429,12 @@ fn keyword_lists(platform: &Platform, arguments: &Value) -> Result<Value, CallEr
     }
 }
 
-fn briefs(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn suggested(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
+    let project = project_of(arguments).map_err(invalid)?;
+    platform.call("suggested_searches", json!({ "project_id": project }))
+}
+
+fn briefs(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     match arguments.get("brief_id").and_then(Value::as_i64) {
         Some(brief) => {
@@ -385,7 +452,7 @@ fn briefs(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
     }
 }
 
-fn link_work(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn link_work(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     let at = json!({ "project_id": project });
     let disavow = platform.call("disavow_file", at.clone())?;
@@ -396,7 +463,7 @@ fn link_work(platform: &Platform, arguments: &Value) -> Result<Value, CallError>
     }))
 }
 
-fn vitals(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn vitals(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     let report = platform.call("vitals_report", json!({ "project_id": project }))?;
     if report.is_null() {
@@ -407,7 +474,7 @@ fn vitals(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
     Ok(report)
 }
 
-fn metric_history(platform: &Platform, arguments: &Value) -> Result<Value, CallError> {
+fn metric_history(platform: &dyn Commands, arguments: &Value) -> Result<Value, CallError> {
     let project = project_of(arguments).map_err(invalid)?;
     let mut ask = json!({ "project_id": project, "kind": arguments.get("kind").cloned().unwrap_or(Value::Null) });
     for name in ["target", "market"] {
@@ -418,7 +485,7 @@ fn metric_history(platform: &Platform, arguments: &Value) -> Result<Value, CallE
     Ok(json!({ "points": platform.call("metric_history", ask)? }))
 }
 
-fn submit_indexnow(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn submit_indexnow(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let urls: Vec<&str> = arguments
         .get("urls")
@@ -446,7 +513,7 @@ fn submit_indexnow(platform: &Platform, arguments: &Value) -> Result<Value, Stri
     }))
 }
 
-fn track(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn track(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let keywords: Vec<Value> = arguments
         .get("keywords")
@@ -477,7 +544,7 @@ fn track(platform: &Platform, arguments: &Value) -> Result<Value, String> {
     }))
 }
 
-fn check_rankings(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn check_rankings(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let estimate = platform
         .call("rank_estimate", json!({ "project_id": project }))
@@ -490,7 +557,7 @@ fn check_rankings(platform: &Platform, arguments: &Value) -> Result<Value, Strin
         return Err(blocked_message(blocked));
     }
     let usd = usd_of(&run);
-    if !covered(allowance(arguments), usd) {
+    if !covered_by(arguments, usd) {
         return Ok(needs_approval(
             "check_rankings",
             usd,
@@ -521,13 +588,13 @@ fn audit_price(setup: &Value) -> Option<f64> {
     Some((pages * micros / 1_000_000.0 * 10_000.0).round() / 10_000.0)
 }
 
-fn start_audit(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn start_audit(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let setup = platform
         .call("audit_setup", json!({ "project_id": project }))
         .map_err(|error| error.message)?;
     let usd = audit_price(&setup).unwrap_or_default();
-    if !covered(allowance(arguments), usd) {
+    if !covered_by(arguments, usd) {
         let mut asked = needs_approval(
             "start_site_audit",
             usd,
@@ -556,7 +623,7 @@ fn start_audit(platform: &Platform, arguments: &Value) -> Result<Value, String> 
     ))
 }
 
-fn run_ai(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn run_ai(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let estimate = platform
         .call("ai_estimate", json!({ "project_id": project }))
@@ -568,7 +635,7 @@ fn run_ai(platform: &Platform, arguments: &Value) -> Result<Value, String> {
         );
     }
     let usd = usd_of(&estimate);
-    if !covered(allowance(arguments), usd) {
+    if !covered_by(arguments, usd) {
         return Ok(needs_approval(
             "run_ai_visibility",
             usd,
@@ -591,7 +658,7 @@ fn run_ai(platform: &Platform, arguments: &Value) -> Result<Value, String> {
     ))
 }
 
-fn create_brief(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn create_brief(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let project = project_of(arguments)?;
     let keyword = arguments
         .get("keyword")
@@ -613,7 +680,7 @@ fn create_brief(platform: &Platform, arguments: &Value) -> Result<Value, String>
     if !fresh && let Some(blocked) = estimate.get("blocked").filter(|blocked| !blocked.is_null()) {
         return Err(blocked_message(blocked));
     }
-    if !covered(allowance(arguments), usd) {
+    if !covered_by(arguments, usd) {
         return Ok(needs_approval(
             "create_content_brief",
             usd,
@@ -641,7 +708,7 @@ fn invalid(message: impl Into<String>) -> CallError {
 }
 
 /// Calls a tool of this module; `None` for another tool.
-pub(super) fn call(platform: &Platform, name: &str, arguments: &Value) -> Option<Value> {
+pub(super) fn call(platform: &dyn Commands, name: &str, arguments: &Value) -> Option<Value> {
     let read = |outcome: Result<Value, CallError>| match outcome {
         Ok(value) => answer(value),
         Err(error) => call_failure(&error),
@@ -651,10 +718,13 @@ pub(super) fn call(platform: &Platform, name: &str, arguments: &Value) -> Option
         Err(message) => failure(&message),
     };
     Some(match name {
+        "project_memory" => read(memory(platform, arguments)),
+        "remember" => act(remember(platform, arguments)),
         "project_dashboard" => read(dashboard(platform, arguments)),
         "opportunities" => read(opportunities(platform, arguments)),
         "alerts" => read(alerts(platform, arguments)),
         "keyword_lists" => read(keyword_lists(platform, arguments)),
+        "suggested_searches" => read(suggested(platform, arguments)),
         "content_briefs" => read(briefs(platform, arguments)),
         "link_work" => read(link_work(platform, arguments)),
         "core_web_vitals" => read(vitals(platform, arguments)),

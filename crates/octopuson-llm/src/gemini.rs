@@ -5,6 +5,7 @@
 use octopuson_core::http::{HttpRequest, HttpTransport};
 use serde_json::{Value, json};
 
+use crate::chat::{LOCAL_ID, Setup, Step, Thread, ToolCall};
 use crate::{Answer, LlmError, Question, Writing, count, exchange, token_cost};
 
 const BASE: &str = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -175,4 +176,111 @@ pub(crate) fn write(
         count(usage, "candidatesTokenCount") + count(usage, "thoughtsTokenCount");
     answer.cost_usd = token_cost(answer.input_tokens, answer.output_tokens, PRICES);
     Ok(answer)
+}
+
+/// One step of a chat with function declarations. The model's content goes back into the
+/// thread unchanged (thought signatures included); calls Gemini did not number get local ids.
+pub(crate) fn chat_step(
+    transport: &dyn HttpTransport,
+    key: &str,
+    setup: &Setup<'_>,
+    thread: &mut Thread,
+) -> Result<Step, LlmError> {
+    let model = setup.model.trim_start_matches("models/");
+    if !model
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_'))
+    {
+        return Err(LlmError::Invalid(format!("unknown Gemini model `{model}`")));
+    }
+    let mut body = json!({
+        "contents": thread.items,
+        "generationConfig": { "maxOutputTokens": setup.max_tokens },
+    });
+    if !setup.instructions.trim().is_empty() {
+        body["systemInstruction"] = json!({ "parts": [{ "text": setup.instructions }] });
+    }
+    if !setup.tools.is_empty() {
+        let declarations: Vec<Value> = setup
+            .tools
+            .iter()
+            .map(|tool| json!({ "name": tool.name, "description": tool.description, "parametersJsonSchema": tool.schema }))
+            .collect();
+        body["tools"] = json!([{ "functionDeclarations": declarations }]);
+    }
+    let request = HttpRequest::post(
+        format!("{BASE}/{model}:generateContent"),
+        body.to_string().into_bytes(),
+    )
+    .header("x-goog-api-key", key);
+    let response = exchange(transport, request)?;
+    if let Some(reason) = response
+        .get("promptFeedback")
+        .and_then(|feedback| feedback.get("blockReason"))
+        .and_then(Value::as_str)
+    {
+        return Err(LlmError::Refused(reason.to_owned()));
+    }
+    let candidate = response
+        .get("candidates")
+        .and_then(Value::as_array)
+        .and_then(|candidates| candidates.first())
+        .ok_or_else(|| LlmError::Invalid("Gemini gave no answer".to_owned()))?;
+    let finish = candidate.get("finishReason").and_then(Value::as_str);
+    if let Some(reason @ ("SAFETY" | "PROHIBITED_CONTENT" | "BLOCKLIST" | "RECITATION")) = finish {
+        return Err(LlmError::Refused(reason.to_owned()));
+    }
+    let mut step = Step {
+        model: response
+            .get("modelVersion")
+            .and_then(Value::as_str)
+            .unwrap_or(model)
+            .to_owned(),
+        truncated: finish == Some("MAX_TOKENS"),
+        ..Step::default()
+    };
+    let mut content = candidate
+        .get("content")
+        .cloned()
+        .unwrap_or_else(|| json!({ "parts": [] }));
+    content["role"] = json!("model");
+    for part in content
+        .get("parts")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        if let Some(call) = part.get("functionCall") {
+            let id = call
+                .get("id")
+                .and_then(Value::as_str)
+                .filter(|id| !id.is_empty())
+                .map_or_else(
+                    || format!("{LOCAL_ID}{}", step.calls.len() + 1),
+                    str::to_owned,
+                );
+            step.calls.push(ToolCall {
+                id,
+                name: call
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                arguments: call.get("args").cloned().unwrap_or_else(|| json!({})),
+            });
+        } else if part.get("thought").and_then(Value::as_bool) != Some(true)
+            && let Some(text) = part.get("text").and_then(Value::as_str)
+        {
+            step.text.push_str(text);
+        }
+    }
+    if step.truncated {
+        step.calls.clear();
+    }
+    let usage = response.get("usageMetadata").unwrap_or(&Value::Null);
+    step.input_tokens = count(usage, "promptTokenCount");
+    step.output_tokens = count(usage, "candidatesTokenCount") + count(usage, "thoughtsTokenCount");
+    step.cost_usd = token_cost(step.input_tokens, step.output_tokens, PRICES);
+    thread.items.push(content);
+    Ok(step)
 }

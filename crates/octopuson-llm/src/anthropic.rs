@@ -6,6 +6,7 @@
 use octopuson_core::http::{HttpRequest, HttpTransport};
 use serde_json::{Value, json};
 
+use crate::chat::{Setup, Step, Thread, ToolCall, listed};
 use crate::{Answer, LlmError, Question, Writing, count, exchange, token_cost};
 
 const URL: &str = "https://api.anthropic.com/v1/messages";
@@ -257,4 +258,132 @@ pub(crate) fn write(
         prices(&answer.model),
     );
     Ok(answer)
+}
+
+/// Effort of a chat step: enough thought to pick the right tools.
+const CHAT_EFFORT: &str = "medium";
+
+/// Marks a block for prompt caching: everything up to it is read from the cache next time.
+fn cached(block: &mut Value) {
+    if let Some(block) = block.as_object_mut() {
+        block.insert("cache_control".to_owned(), json!({ "type": "ephemeral" }));
+    }
+}
+
+/// Tokens read (cached ones included) and the price of a step, cache writes at 1.25 and cache
+/// reads at 0.1 times the input price.
+fn cached_cost(usage: &Value, model: &str) -> (u64, f64) {
+    let fresh = count(usage, "input_tokens");
+    let written = count(usage, "cache_creation_input_tokens");
+    let read = count(usage, "cache_read_input_tokens");
+    let (input_price, _) = prices(model);
+    #[allow(clippy::cast_precision_loss)] // token counts
+    let cache_usd = (written as f64 * 1.25 + read as f64 * 0.1) * input_price / 1_000_000.0;
+    let usd = token_cost(fresh, count(usage, "output_tokens"), prices(model)) + cache_usd;
+    (fresh + written + read, usd)
+}
+
+/// One step of a chat with tools. The tools and instructions, and the conversation so far, are
+/// cached: later steps read them at a tenth of the price. The assistant's content goes back
+/// into the thread unchanged (thinking blocks included).
+pub(crate) fn chat_step(
+    transport: &dyn HttpTransport,
+    key: &str,
+    setup: &Setup<'_>,
+    thread: &mut Thread,
+) -> Result<Step, LlmError> {
+    let model = setup.model;
+    let mut messages = thread.items.clone();
+    if let Some(last) = messages
+        .last_mut()
+        .and_then(|message| message.get_mut("content"))
+        .and_then(Value::as_array_mut)
+        .and_then(|blocks| blocks.last_mut())
+    {
+        cached(last);
+    }
+    let mut body = json!({ "model": model, "max_tokens": setup.max_tokens, "messages": messages });
+    if let Some(tools) = listed(
+        setup.tools,
+        |tool| json!({ "name": tool.name, "description": tool.description, "input_schema": tool.schema }),
+    ) {
+        body["tools"] = tools;
+    }
+    if !setup.instructions.trim().is_empty() {
+        let mut system = json!({ "type": "text", "text": setup.instructions });
+        cached(&mut system);
+        body["system"] = json!([system]);
+    }
+    if ADAPTIVE_MODELS
+        .iter()
+        .any(|family| model.starts_with(family))
+    {
+        body["thinking"] = json!({ "type": "adaptive" });
+        body["output_config"] = json!({ "effort": CHAT_EFFORT });
+    }
+    let mut request = HttpRequest::post(URL, Vec::new())
+        .header("x-api-key", key)
+        .header("anthropic-version", VERSION);
+    if FALLBACK_MODELS.contains(&model) {
+        body["fallbacks"] = json!("default");
+        request = request.header("anthropic-beta", FALLBACK_BETA);
+    }
+    request.body = Some(body.to_string().into_bytes());
+    let response = exchange(transport, request)?;
+    let stop = response.get("stop_reason").and_then(Value::as_str);
+    if stop == Some("refusal") {
+        let category = response
+            .get("stop_details")
+            .and_then(|details| details.get("category"))
+            .and_then(Value::as_str)
+            .unwrap_or("policy");
+        return Err(LlmError::Refused(category.to_owned()));
+    }
+    let content = response
+        .get("content")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut step = Step {
+        model: response
+            .get("model")
+            .and_then(Value::as_str)
+            .unwrap_or(model)
+            .to_owned(),
+        truncated: stop == Some("max_tokens"),
+        ..Step::default()
+    };
+    for block in &content {
+        match block.get("type").and_then(Value::as_str) {
+            Some("text") => {
+                if let Some(text) = block.get("text").and_then(Value::as_str) {
+                    step.text.push_str(text);
+                }
+            }
+            Some("tool_use") => step.calls.push(ToolCall {
+                id: block
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                name: block
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                arguments: block.get("input").cloned().unwrap_or_else(|| json!({})),
+            }),
+            _ => {}
+        }
+    }
+    if step.truncated {
+        step.calls.clear();
+    }
+    let usage = response.get("usage").unwrap_or(&Value::Null);
+    (step.input_tokens, step.cost_usd) = cached_cost(usage, &step.model);
+    step.output_tokens = count(usage, "output_tokens");
+    thread
+        .items
+        .push(json!({ "role": "assistant", "content": content }));
+    Ok(step)
 }

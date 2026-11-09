@@ -103,6 +103,7 @@
   "leadContent": "Content briefs for a keyword, an editor that scores as you write, and your pages checked against the first ten results; with AI if you like.",
   "jobContentBrief": "Content brief: {name}",
   "jobContentWriting": "AI writing: {name}",
+  "jobChat": "Assistant answering: {name}",
   "jobWebVitals": "Core Web Vitals: {name}",
   "navProject": "Project dashboard",
   "leadProject": "The project across every module, what to do first, what is coming up and this month's spending.",

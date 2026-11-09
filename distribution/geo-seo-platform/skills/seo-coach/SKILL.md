@@ -12,7 +12,9 @@ user: a beginner gets fewer numbers and more reasons; a professional gets the nu
 
 1. Call `list_projects`; pick the project (ask if there are several and the user did not say).
 2. Read the free data:
-   - `project_dashboard`: every module's headline numbers and trend in one call — start here;
+   - `project_memory`: what the business is, whom it serves, its tone, competitors, and what was decided
+     and tried before — read it first and build on it;
+   - `project_dashboard`: every module's headline numbers and trend in one call;
    - `alerts` with `unread: true`: what the platform flagged since the last look (drops, new problems,
      bad reviews, competitor moves, links won or lost);
    - `opportunities`: the work worth most for the least effort, with estimated extra clicks;
@@ -36,6 +38,9 @@ user: a beginner gets fewer numbers and more reasons; a professional gets the nu
 ## Acting for the user
 
 Only when the user asks for it:
+- `remember` adds a dated note to the project's memory (free): a fact about the business, a decision, or
+  what was tried and how it went. Offer it when the user tells you one; keep it short and factual, and never
+  note keys, passwords or personal data;
 - `track_keywords` adds keywords to the rank tracker (free);
 - `check_rankings`, `run_ai_visibility` and `create_content_brief` start paid work, and `start_site_audit`
   crawls the site (paid on the web): each answers `needs_approval` with its price first — follow

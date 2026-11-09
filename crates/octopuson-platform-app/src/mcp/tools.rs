@@ -3,7 +3,7 @@
 
 use serde_json::{Map, Value, json};
 
-use crate::Platform;
+use super::Commands;
 use crate::router::CallError;
 
 /// Rows of any list an answer keeps.
@@ -43,6 +43,11 @@ fn paid_tool(name: &str) -> Option<PaidTool> {
         kept,
         fetch,
     })
+}
+
+/// Whether a tool buys data unless it is kept fresh.
+pub(super) fn is_paid(name: &str) -> bool {
+    paid_tool(name).is_some()
 }
 
 /// The data source of a research tool: DataForSEO, or Ahrefs on the user's own key. Semrush
@@ -611,7 +616,7 @@ fn command_arguments(name: &str, arguments: &Value) -> Result<Value, String> {
 
 /// A paid tool: kept data while fresh, else the price, else (with an allowance) fresh data.
 fn paid(
-    platform: &Platform,
+    platform: &dyn Commands,
     name: &str,
     commands: &PaidTool,
     arguments: &Value,
@@ -696,7 +701,7 @@ fn paid(
     }
 }
 
-fn rank(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn rank(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let report = platform.call("rank_report", args)?;
     Ok(json!({
         "tracker": report.get("tracker"),
@@ -710,7 +715,7 @@ fn rank(platform: &Platform, args: Value) -> Result<Value, CallError> {
     }))
 }
 
-fn local(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn local(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let setup = platform.call("local_setup", args.clone())?;
     if setup.get("business").is_none_or(Value::is_null) {
         return Ok(
@@ -756,7 +761,7 @@ fn local(platform: &Platform, args: Value) -> Result<Value, CallError> {
     }))
 }
 
-fn audit(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn audit(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let report = platform.call("audit_report", args)?;
     if report.is_null() {
         return Ok(
@@ -805,7 +810,7 @@ fn audit(platform: &Platform, args: Value) -> Result<Value, CallError> {
     }))
 }
 
-fn ai(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn ai(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let report = platform.call("ai_report", args)?;
     Ok(json!({
         "summary": report.get("summary"),
@@ -819,7 +824,7 @@ fn ai(platform: &Platform, args: Value) -> Result<Value, CallError> {
     }))
 }
 
-fn console(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn console(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let report = platform.call("gsc_report", args)?;
     if report.is_null() {
         return Ok(
@@ -841,7 +846,7 @@ fn console(platform: &Platform, args: Value) -> Result<Value, CallError> {
     }))
 }
 
-fn snapshots(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn snapshots(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let setup = platform.call("snapshot_setup", args)?;
     let rows: Vec<Value> = setup
         .get("snapshots")
@@ -866,7 +871,7 @@ fn snapshots(platform: &Platform, args: Value) -> Result<Value, CallError> {
     }))
 }
 
-fn compare(platform: &Platform, args: Value) -> Result<Value, CallError> {
+fn compare(platform: &dyn Commands, args: Value) -> Result<Value, CallError> {
     let mut args = args;
     if args.get("lang").is_none() {
         args["lang"] = json!("en");
@@ -881,7 +886,7 @@ fn compare(platform: &Platform, args: Value) -> Result<Value, CallError> {
 }
 
 /// Takes a snapshot: at once when it costs nothing or the allowance covers it, else its price.
-fn take_snapshot(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn take_snapshot(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let args = command_arguments("take_snapshot", arguments)?;
     let allow = arguments.get("allow_spend_usd").and_then(Value::as_f64);
     let mut ask = json!({ "project_id": args.get("project_id") });
@@ -896,7 +901,8 @@ fn take_snapshot(platform: &Platform, arguments: &Value) -> Result<Value, String
         .and_then(Value::as_f64)
         .unwrap_or_default();
     let blocked = estimate.get("blocked").filter(|blocked| !blocked.is_null());
-    if let (Some(blocked), None) = (blocked, allow) {
+    let price_only = super::work::price_only(arguments);
+    if let (Some(blocked), None, false) = (blocked, allow, price_only) {
         return Ok(json!({
             "status": "blocked",
             "message": format!(
@@ -905,12 +911,14 @@ fn take_snapshot(platform: &Platform, arguments: &Value) -> Result<Value, String
             ),
         }));
     }
-    let covered = blocked.is_some() || usd <= 0.0 || allow.is_some_and(|allow| allow + 1e-9 >= usd);
+    let covered = !price_only
+        && (blocked.is_some() || usd <= 0.0 || allow.is_some_and(|allow| allow + 1e-9 >= usd));
     if !covered {
         return Ok(json!({
             "status": "needs_approval",
             "price": {
-                "usd": usd,
+                "usd": if blocked.is_some() { 0.0 } else { usd },
+                "free_parts_only": blocked.is_some(),
                 "credits": estimate.get("credits"),
                 "paid_with": estimate.get("via"),
                 "parts_to_buy": estimate.get("paid"),
@@ -935,7 +943,7 @@ fn take_snapshot(platform: &Platform, arguments: &Value) -> Result<Value, String
     }))
 }
 
-fn spending(platform: &Platform) -> Result<Value, CallError> {
+fn spending(platform: &dyn Commands) -> Result<Value, CallError> {
     let providers = platform.call("list_providers", Value::Null)?;
     let sources: Vec<Value> = providers
         .as_array()
@@ -954,7 +962,7 @@ fn spending(platform: &Platform) -> Result<Value, CallError> {
     Ok(json!({ "sources": sources, "by_month": platform.call("usage", Value::Null)? }))
 }
 
-fn estimate(platform: &Platform, arguments: &Value) -> Result<Value, String> {
+fn estimate(platform: &dyn Commands, arguments: &Value) -> Result<Value, String> {
     let tool = arguments
         .get("tool")
         .and_then(Value::as_str)
@@ -983,7 +991,7 @@ fn estimate(platform: &Platform, arguments: &Value) -> Result<Value, String> {
 }
 
 /// Calls a tool; `None` for a tool that does not exist.
-pub(super) fn call(platform: &Platform, name: &str, arguments: &Value) -> Option<Value> {
+pub(super) fn call(platform: &dyn Commands, name: &str, arguments: &Value) -> Option<Value> {
     if let Some(commands) = paid_tool(name) {
         return Some(match paid(platform, name, &commands, arguments) {
             Ok(value) => answer(value),

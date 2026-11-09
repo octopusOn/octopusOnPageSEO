@@ -27,6 +27,7 @@ pub mod snapshot;
 pub mod sources;
 pub mod sync;
 pub mod unit_sources;
+pub mod writing_server;
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -341,6 +342,11 @@ impl Workspace {
     /// The fetcher set for tests, if any.
     pub(crate) fn test_fetcher(&self) -> Option<&Arc<dyn octopuson_crawl::Fetcher>> {
         self.fetcher.as_ref()
+    }
+
+    /// Whether requests go to a transport set for tests.
+    pub(crate) const fn has_test_transport(&self) -> bool {
+        self.transport.is_some()
     }
 
     /// The data folder.

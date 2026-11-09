@@ -8,9 +8,17 @@
 //!
 //! [`analysis`] reads an answer for a set of brands: which are mentioned and in what order,
 //! which of their sites are cited, and the tone around each mention.
+//!
+//! [`compatible`] writes on a server the user names that speaks OpenAI's Chat Completions API
+//! (OpenRouter, Ollama, LM Studio).
+//!
+//! [`chat`] holds a conversation in which the assistant calls the caller's tools, step by step,
+//! on any of them but Perplexity.
 
 pub mod analysis;
 mod anthropic;
+pub mod chat;
+pub mod compatible;
 mod gemini;
 mod openai;
 mod perplexity;
@@ -341,7 +349,7 @@ fn message_of(response: &HttpResponse) -> String {
     message.chars().take(300).collect()
 }
 
-fn status_error(response: &HttpResponse) -> LlmError {
+pub(crate) fn status_error(response: &HttpResponse) -> LlmError {
     let message = message_of(response);
     match response.status {
         401 | 403 => LlmError::Auth(message),

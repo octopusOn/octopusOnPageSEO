@@ -17,6 +17,22 @@ const MAX_NAME: usize = 120;
 /// Longest brand name.
 const MAX_BRAND: usize = 80;
 
+/// Longest project memory, in characters.
+pub const MAX_MEMORY: usize = 20_000;
+
+/// Longest note added to a project's memory at once.
+pub const MAX_NOTE: usize = 2_000;
+
+/// What the people of a project and their assistants keep about its business: the offer, the
+/// audience, the tone, what was decided. It travels with the project (in its `settings`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectMemory {
+    /// Markdown text.
+    pub text: String,
+    /// RFC 3339; `None` when never written.
+    pub updated_at: Option<String>,
+}
+
 /// What the user enters for a project.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectSpec {
@@ -282,9 +298,112 @@ impl PlatformStore {
         self.project(id)
     }
 
+    /// A project's memory.
+    ///
+    /// # Errors
+    /// [`PlatformStoreError::NotFound`] or database errors.
+    pub fn project_memory(&self, id: i64) -> Result<ProjectMemory, PlatformStoreError> {
+        let settings = self.project_settings(id)?;
+        Ok(ProjectMemory {
+            text: settings
+                .get("memory")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+            updated_at: settings
+                .get("memory_updated_at")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned),
+        })
+    }
+
+    /// Replaces a project's memory at `now`; an empty text forgets it.
+    ///
+    /// # Errors
+    /// [`PlatformStoreError::Invalid`] for a memory longer than [`MAX_MEMORY`] characters,
+    /// [`PlatformStoreError::NotFound`] or database errors.
+    pub fn set_project_memory(
+        &self,
+        id: i64,
+        text: &str,
+        now: &str,
+    ) -> Result<ProjectMemory, PlatformStoreError> {
+        let text = text.trim();
+        if text.chars().count() > MAX_MEMORY {
+            return Err(PlatformStoreError::Invalid(format!(
+                "memory: at most {MAX_MEMORY} characters"
+            )));
+        }
+        let mut settings = self.project_settings(id)?;
+        settings.insert("memory".to_owned(), serde_json::json!(text));
+        settings.insert("memory_updated_at".to_owned(), serde_json::json!(now));
+        self.connection.execute(
+            "UPDATE projects SET settings = ?, updated_at = ? WHERE id = ?",
+            params![serde_json::Value::Object(settings).to_string(), now, id],
+        )?;
+        self.project_memory(id)
+    }
+
+    /// Adds a note to the end of a project's memory, as a dated line.
+    ///
+    /// # Errors
+    /// [`PlatformStoreError::Invalid`] for an empty note, one longer than [`MAX_NOTE`]
+    /// characters, or a memory that would pass [`MAX_MEMORY`]; [`PlatformStoreError::NotFound`]
+    /// or database errors.
+    pub fn note_project_memory(
+        &self,
+        id: i64,
+        note: &str,
+        now: &str,
+    ) -> Result<ProjectMemory, PlatformStoreError> {
+        let note = note.split_whitespace().collect::<Vec<_>>().join(" ");
+        if note.is_empty() {
+            return Err(PlatformStoreError::Invalid(
+                "note: write something".to_owned(),
+            ));
+        }
+        if note.chars().count() > MAX_NOTE {
+            return Err(PlatformStoreError::Invalid(format!(
+                "note: at most {MAX_NOTE} characters"
+            )));
+        }
+        let current = self.project_memory(id)?.text;
+        let day = now.get(..10).unwrap_or(now);
+        let line = format!("- {day}: {note}");
+        let text = if current.is_empty() {
+            line
+        } else {
+            format!("{current}\n{line}")
+        };
+        self.set_project_memory(id, &text, now)
+    }
+
+    fn project_settings(
+        &self,
+        id: i64,
+    ) -> Result<serde_json::Map<String, serde_json::Value>, PlatformStoreError> {
+        let text: String = self
+            .connection
+            .query_row(
+                "SELECT settings FROM projects WHERE id = ?",
+                params![id],
+                |row| row.get(0),
+            )
+            .map_err(|error| match error {
+                duckdb::Error::QueryReturnedNoRows => {
+                    PlatformStoreError::NotFound(format!("project {id}"))
+                }
+                other => other.into(),
+            })?;
+        Ok(match serde_json::from_str(&text) {
+            Ok(serde_json::Value::Object(map)) => map,
+            _ => serde_json::Map::new(),
+        })
+    }
+
     /// Removes a project with its cached answers, keyword lists, rank tracking, audit records
-    /// (the caller deletes the audits' crawl folders) and AI visibility; spending stays for the
-    /// usage history.
+    /// (the caller deletes the audits' crawl folders), AI visibility and chats; spending stays
+    /// for the usage history.
     ///
     /// # Errors
     /// [`PlatformStoreError::NotFound`] or database errors.
@@ -313,6 +432,7 @@ impl PlatformStore {
         self.delete_vital_data(id)?;
         self.delete_opportunity_states(id)?;
         self.delete_alert_data(id)?;
+        self.delete_chat_data(id)?;
         let removed = self
             .connection
             .execute("DELETE FROM projects WHERE id = ?", params![id])?;

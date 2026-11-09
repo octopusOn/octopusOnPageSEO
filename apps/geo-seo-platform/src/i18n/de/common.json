@@ -103,6 +103,7 @@
   "leadContent": "Content-Briefings für ein Keyword, ein Editor, der beim Schreiben bewertet, und Ihre Seiten im Vergleich zu den ersten zehn Ergebnissen; auf Wunsch mit KI.",
   "jobContentBrief": "Content-Briefing: {name}",
   "jobContentWriting": "KI schreibt: {name}",
+  "jobChat": "Assistent antwortet: {name}",
   "jobWebVitals": "Core Web Vitals: {name}",
   "navProject": "Projekt-Dashboard",
   "leadProject": "Das Projekt über alle Module, was zuerst zu tun ist, was ansteht und die Ausgaben des Monats.",

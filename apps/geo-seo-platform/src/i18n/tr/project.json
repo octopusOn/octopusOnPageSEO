@@ -37,5 +37,15 @@
   "spend": "Bu ayki harcama",
   "noSpend": "Bu ay bu proje için ödeme yapılmadı.",
   "alerts": "Son uyarılar",
-  "tabAlerts": "Uyarılar"
+  "tabAlerts": "Uyarılar",
+  "tabMemory": "Hafıza",
+  "memoryTitle": "Proje hafızası",
+  "memoryLead": "Sizin ve asistanlarınızın bu işletme hakkında bildikleri. AI yazımı buna uyar; MCP ile bağlı asistanlar okur ve tarihli not ekler.",
+  "memoryPlaceholder": "İşletme ne satıyor, nerede\nKime hitap ediyor\nÜslup: nasıl konuşuyor, hangi sözlerden kaçınıyor\nİzlenecek rakipler\nKararlar ve denenenler",
+  "memoryUndo": "Değişiklikleri geri al",
+  "memoryCount": "{n}/{max} karakter",
+  "memoryUpdated": "{time} güncellendi",
+  "memorySaved": "Hafıza kaydedildi.",
+  "memoryCleared": "Hafıza temizlendi.",
+  "memoryPrivacy": "Proje gibi diğer cihazlarınızla eşitlenir. Buraya anahtar, parola ya da müşterilerin kişisel verilerini yazmayın."
 }

@@ -22,6 +22,7 @@ import { isQuestion, questionPattern } from "../../lib/questions";
 import { featureName } from "../../lib/tables";
 import { Difficulty, KeywordTable } from "./KeywordTable";
 import { ListsTab } from "./ListsTab";
+import { SuggestedSearches } from "./SuggestedSearches";
 import { CountryVolumes, ParentTopicReport, SerpHistory, SerpWeights, VolumeHistory } from "./Research";
 import { wordGroups, type WordGroup } from "./ideas";
 
@@ -323,6 +324,7 @@ export function KeywordExplorer({ project }: { project: ProjectRow }) {
             <Empty icon={<KeyRound size={28} />} title={t("keywords.startTitle")}>
               <p>{t("keywords.startText")}</p>
             </Empty>
+            <SuggestedSearches projectId={project.id} onPick={(keyword) => ask([keyword])} />
           </div>
         )}
         {tab === "overview" && asked.length > 0 && (

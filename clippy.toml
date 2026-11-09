@@ -8,6 +8,6 @@ doc-valid-idents = [
     "AhrefsBot", "AhrefsSiteAudit", "OpenAI", "ChatGPT", "OAI-SearchBot", "ChatGPT-User",
     "CloudFront", "HAProxy", "BigQuery", "DataStream", "Logpush", "DuckDuckGo",
     "SimHash", "RDFa", "DevTools", "PageSpeed", "JavaScript",
-    "DataForSEO", "SerpApi", "IndexNow", "JSONPath", "PageRank", "OpenPageRank",
+    "DataForSEO", "SerpApi", "IndexNow", "OpenRouter", "DeepSeek", "JSONPath", "PageRank", "OpenPageRank",
     "..",
 ]

@@ -1,6 +1,6 @@
 // A project's dashboard: every module's headline numbers with their change and a short line,
 // the opportunities worth doing first, what the schedule does next and this month's spending.
-// The second tab lists every opportunity.
+// The second tab lists every opportunity, the third the alerts and the fourth the project's memory.
 
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -17,10 +17,11 @@ import { Sparkline } from "../../lib/Sparkline";
 import { vitalText } from "../audit/measures";
 import { moduleOf } from "../registry";
 import { AlertsTab, RecentAlerts } from "../alerts/AlertsTab";
+import { MemoryTab } from "./Memory";
 import { MissingSources, OpportunitiesTab, OpportunityRow } from "./Opportunities";
 import { seriesChange, spendPage } from "./opportunity";
 
-const TABS = ["overview", "opportunities", "alerts"] as const;
+const TABS = ["overview", "opportunities", "alerts", "memory"] as const;
 type Tab = (typeof TABS)[number];
 
 function one(value: number, locale: string): string {
@@ -321,7 +322,7 @@ export function ProjectPage({ project }: { project: ProjectRow }) {
   const { t } = useI18n();
   const { go, params } = useShell();
   const tab: Tab = (TABS as readonly string[]).includes(params.tab ?? "") ? (params.tab as Tab) : "overview";
-  const labels: Record<Tab, string> = { overview: t("project.tabOverview"), opportunities: t("project.tabOpportunities"), alerts: t("project.tabAlerts") };
+  const labels: Record<Tab, string> = { overview: t("project.tabOverview"), opportunities: t("project.tabOpportunities"), alerts: t("project.tabAlerts"), memory: t("project.tabMemory") };
   return (
     <div className="page-stack">
       <div className="oc-tabs" role="tablist" aria-label={t("common.navProject")}>
@@ -331,7 +332,7 @@ export function ProjectPage({ project }: { project: ProjectRow }) {
           </button>
         ))}
       </div>
-      {tab === "overview" ? <Overview project={project} /> : tab === "opportunities" ? <OpportunitiesTab project={project} /> : <AlertsTab project={project} />}
+      {tab === "overview" ? <Overview project={project} /> : tab === "opportunities" ? <OpportunitiesTab project={project} /> : tab === "alerts" ? <AlertsTab project={project} /> : <MemoryTab project={project} />}
     </div>
   );
 }

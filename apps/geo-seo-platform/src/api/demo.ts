@@ -5,7 +5,7 @@ import { demoReportHtml } from "./demoReports";
 import { auditDemo } from "./demoAudit";
 import { projectDemo } from "./demoProject";
 import { alertsDemo } from "./demoAlerts";
-import { contentDemo } from "./demoContent";
+import { chatDemo, contentDemo, setDemoWritingServer } from "./demoContent";
 import { localDemo } from "./demoLocal";
 import { snapshotDemo } from "./demoSnapshots";
 import { CallError } from "./transport";
@@ -96,6 +96,8 @@ import type {
   LinkRisk,
   MetricPoint,
   KeywordListRow,
+  SearchSuggestion,
+  SuggestedSearches,
   LinkedPageRow,
   ListKeyword,
   NewLostPoint,
@@ -125,7 +127,9 @@ import type {
   Topic,
   TrafficRow,
   UsageRow,
+  WritingServer,
 } from "./types";
+import { WRITING_SERVER } from "./types";
 
 /** Two hours ago: sample data looks freshly fetched whenever it is shown. */
 const NOW = new Date(Date.now() - 2 * 3600 * 1000).toISOString().replace(/\.\d+Z$/, "Z");
@@ -1513,6 +1517,36 @@ const SAMPLE_QUERIES: [string, number, number, number, number, number, boolean][
   ["rakip mağaza ayakkabı", 12, 2_300, 18.2, 15, 17.5, false],
 ];
 
+/** Search Console's suggested searches: short queries ranking 4–6 or on page two, and words several share. */
+const SUGGESTED_FROM_GSC: SearchSuggestion[] = [
+  { keyword: "koşu ayakkabısı", reason: "close_to_top_three", position: 5.2, impressions: 21_300 },
+  { keyword: "beyaz sneaker", reason: "close_to_top_three", position: 4.1, impressions: 9_800 },
+  { keyword: "deri bot erkek", reason: "close_to_page_one", position: 12.8, impressions: 7_400 },
+  { keyword: "trail koşu ayakkabısı", reason: "close_to_page_one", position: 11.4, impressions: 6_100 },
+  { keyword: "spor ayakkabı", reason: "search_topic", impressions: 50_900, searches: 3 },
+];
+
+/** The main pages' topics in the latest site audit. */
+const SUGGESTED_FROM_SITE: SearchSuggestion[] = [
+  { keyword: "koşu ayakkabıları", reason: "site_page", url: "https://ornekmagaza.com/kosu-ayakkabilari" },
+  { keyword: "sneaker", reason: "site_page", url: "https://ornekmagaza.com/sneaker" },
+  { keyword: "kışlık botlar", reason: "site_page", url: "https://ornekmagaza.com/kislik-botlar" },
+  { keyword: "outdoor ayakkabı", reason: "site_page", url: "https://ornekmagaza.com/outdoor" },
+  { keyword: "spor çorap", reason: "site_page", url: "https://ornekmagaza.com/spor-corap" },
+];
+
+function suggestedSearches(projectId: number): SuggestedSearches {
+  const searchConsole = projectId === 1 && gscReport(projectId) !== null;
+  const audit = audits.some((row) => row.project_id === projectId && row.status === "done");
+  const suggestions = [...(searchConsole ? SUGGESTED_FROM_GSC : []), ...(audit ? SUGGESTED_FROM_SITE : [])];
+  const seen = new Set<string>();
+  return {
+    suggestions: suggestions.filter((suggestion) => !seen.has(suggestion.keyword) && seen.add(suggestion.keyword)).slice(0, 10),
+    search_console: searchConsole,
+    audit,
+  };
+}
+
 function gscReport(projectId: number): GscReport | null {
   const settings = gscSettingsOf(projectId);
   if (!settings.property || projectId !== 1) return null;
@@ -1774,6 +1808,20 @@ const providers: ProviderInfo[] = [
     signup_url: "https://www.perplexity.ai/account/api",
   },
   {
+    id: WRITING_SERVER,
+    name: "OpenAI-compatible server",
+    modules: ["content"],
+    keys: [{ name: "api_key", state: "unset" }],
+    mode: "auto",
+    via: null,
+    own_ready: false,
+    credit_connector: null,
+    credits_per_usd: null,
+    budget_usd: null,
+    spent_usd: 0,
+    signup_url: "https://openrouter.ai/settings/keys",
+  },
+  {
     id: "ahrefs",
     name: "Ahrefs",
     modules: ["overview", "keywords", "backlinks", "gap"],
@@ -1926,6 +1974,27 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       return null;
     case "list_providers":
       return providers;
+    case "save_writing_server": {
+      const server = (args.server ?? null) as WritingServer | null;
+      let cleaned: WritingServer | null = null;
+      if (server) {
+        const base = server.base_url.trim().replace(/\/+$/, "").replace(/\/(chat\/completions|models)$/, "");
+        if (!/^https?:\/\/[^/\s]+/.test(base)) throw new CallError({ code: "invalid", message: "writing server: the server address is like https://openrouter.ai/api/v1 or http://localhost:11434/v1" });
+        if (!server.model.trim()) throw new CallError({ code: "invalid", message: "writing server: enter the model's name as the server lists it" });
+        cleaned = { ...server, base_url: base, model: server.model.trim() };
+      }
+      settings = { ...settings, writing_server: cleaned };
+      const row = providers.find((provider) => provider.id === WRITING_SERVER)!;
+      row.own_ready = cleaned !== null;
+      row.via = cleaned ? "own" : null;
+      setDemoWritingServer(cleaned ? { name: new URL(cleaned.base_url).host, model: cleaned.model } : null);
+      return cleaned;
+    }
+    case "check_writing_server": {
+      const base = settings.writing_server?.base_url ?? "";
+      if (!base) throw new CallError({ code: "invalid", message: "writing server: save its address first" });
+      return { models: base.includes("openrouter.ai") ? ["anthropic/claude-sonnet-5.5", "google/gemini-3.8-flash", "openai/gpt-5.5", "openrouter/auto", "qwen/qwen3-235b-a22b"] : ["llama3.3:70b", "qwen3:14b", "gemma3:27b"] };
+    }
     case "usage":
       return usage;
     case "account_status":
@@ -2084,6 +2153,8 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       }
       return { data, fetched_at: NOW, fresh: true, cached: true, spent_usd: 0, via: "credit" } satisfies Fetched<unknown>;
     }
+    case "suggested_searches":
+      return suggestedSearches(Number(args.project_id));
     case "keyword_autocomplete":
       return ["", " kadın", " erkek", " indirim", " nike", " beyaz", " çocuk"].map((suffix) => `${String(args.seed)}${suffix}`);
     case "keyword_lists":
@@ -2494,6 +2565,8 @@ export async function demo(command: string, args: Record<string, unknown>): Prom
       if (local !== undefined) return local;
       const content = contentDemo(command, args);
       if (content !== undefined) return content;
+      const chat = chatDemo(command, args);
+      if (chat !== undefined) return chat;
       const audit = auditDemo(command, args);
       if (audit !== undefined) return audit;
       const dashboard = projectDemo(command, args, projects);

@@ -58,6 +58,15 @@ Teknik ayrıntılar [platform.md](platform.md) dosyasındadır.
 **Yapay zekâ asistanlarının anahtarları:** Kaynaklar sayfasında OpenAI (ChatGPT), Anthropic (Claude), Google Gemini ve Perplexity kartları da vardır. Bunlar yalnızca **AI Görünürlüğü** içindir ve kredisi yoktur:
 - Anahtarını girdiğiniz asistan doğrudan sizin hesabınızdan sorulur; ücreti o sağlayıcı hesabınızdan düşer.
 - Anahtar girmezseniz AI Görünürlüğü o asistanı DataForSEO üzerinden sorar (kendi DataForSEO anahtarınız ya da kredi).
+- Claude, ChatGPT ve Gemini anahtarları **AI ile yazım** için de kullanılır.
+
+**OpenAI uyumlu sunucu (AI yazımı için):** Brief, sayfa iyileştirme ve yorum cevaplarını OpenRouter'daki pek çok modelle ya da kendi bilgisayarınızdaki bir modelle (Ollama, LM Studio) yazdırabilirsiniz:
+1. **Kaynaklar**'da **OpenAI uyumlu sunucu** kartında **OpenRouter**, **Ollama** ya da **LM Studio**'ya basın; adres dolar.
+2. Modelin adını yazın ve **Kaydet**'e basın. **Modeller** düğmesi sunucunun modellerini listeler; listeden seçebilirsiniz.
+3. OpenRouter için API anahtarınızı girin. Ollama ve LM Studio anahtar istemez.
+4. İsterseniz milyon token fiyatlarını girin. OpenRouter her cevabın maliyetini kendisi bildirir; kendi bilgisayarınızdaki model için 0 bırakın.
+
+İçerik ve Yerel SEO sayfalarında yazarı seçerken sunucunuz `localhost:11434 · qwen3:14b` gibi görünür. Anahtar yalnızca kaydettiğiniz adrese gönderilir; adresi değiştirirseniz anahtarı yeniden girmeniz istenir. Web sürümü yalnızca herkese açık https sunucularına bağlanır; Ollama ve LM Studio masaüstü programında çalışır. Ollama uzun metni kısaltmasın diye onu `OLLAMA_CONTEXT_LENGTH=32768` (veya üstü) ile başlatın.
 
 **Önbellek indirimi:** Kredili kullanımda aynı soruyu kısa süre önce başka biri sorduysa (aynı site, aynı kelime ve pazar), cevap OctopusOn önbelleğinden gelir. Sağlayıcıya yeniden ödenmez; siz normal fiyatın yalnızca %30'unu ödersiniz.
 - Fiyat tahmininde "Önbellekte: ≈ X kredi (Y yerine, %70 indirim)" yazar.
@@ -125,6 +134,13 @@ Tablolu sekmelerde **100 / 500 / 1000** satır seçilir; maliyet satır sayısı
 ## 4. Anahtar kelimeler
 
 Üstteki kutuya bir kelime yazıp **Enter**'a basın. Çok kelimeyi birden ölçmek için her satıra bir kelime yazın (en fazla 700); satır eklemek için **Shift+Enter**.
+
+**Önerilen aramalar:** Henüz bir şey aramadıysanız sayfada araştırmaya değer en fazla 10 kısa arama görünür. Biri tıklanınca o kelime incelenir. Öneriler ücretsizdir ve projenizin elindeki verilerden gelir:
+- **İlk 3'e yakın / 1. sayfaya yakın:** Search Console'da 4–6. ya da 11–20. sırada olduğunuz kısa aramalar.
+- **"… aramanızda geçiyor":** Search Console aramalarınızın en az üçünde geçen iki kelime (örneğin "koşu ayakkabısı").
+- **Sitenizdeki bir sayfa:** son site denetiminde en çok iç bağlantı alan sayfalarınızın kısa başlıkları. İletişim, sepet gibi her sitede olan sayfalar atlanır.
+
+Markanızı ya da rakiplerinizi içeren aramalar önerilmez. Search Console bağlı değilse ya da site denetimi yoksa sayfa bunu söyler ve oraya götüren bir düğme gösterir.
 
 - **Genel bakış:**
   - **Tek kelimede:** aylık arama, zorluk (KD), TBM, reklam rekabeti, niyet, son 12 ayın grafiği ve değişimi.
@@ -467,7 +483,13 @@ Organik arama, backlink geçmişi, boşluk ve listeler yalnızca daha önce alı
 
 ## 13. AI asistanları (MCP) ve komut satırı
 
-Claude, ChatGPT, Cursor gibi MCP destekleyen bir AI asistanı projelerinizin verilerini okuyabilir ve sorularınızı bu verilerle yanıtlar. Örneğin "Bu hafta hangi kelimelerde düştük?", "Sitemin en önemli 5 sorunu ne?", "Rakibim hangi konularda benden güçlü?" ya da "Başladığımızdan bu yana neler değişti?" diye sorabilirsiniz. Anlık görüntüleri listeleyip karşılaştırmak ücretsizdir; yeni görüntü almak ücretli verilerle aynı onaya bağlıdır.
+**Program içindeki asistan:** Üst çubuktaki **Asistan** düğmesi (dar ekranlarda menü çubuğunda) açık projeyle ilgili soru sorabileceğiniz bir panel açar. Örneğin "Bu hafta neler değişti?", "Şimdi neye odaklanmalıyım?" ya da "Rakibim ne kadar trafik alıyor?" diye sorabilirsiniz. Asistan yanıtını programdaki verilerden çıkarır ve hangi verilere baktığını mesajların arasında gösterir.
+- **Kim yanıtlar:** Yazım için kullandığınız yapay zekâ: kendi Claude, ChatGPT veya Gemini anahtarınız ya da OpenAI uyumlu sunucunuz (OpenRouter, Ollama, LM Studio). Birden fazlası hazırsa panelin altından seçersiniz. Kredilerle sohbet henüz yok.
+- **Ücret:** Her yanıt seçtiğiniz yapay zekânın kendi ücretiyle ödenir. Yanıtın altında ne kadar tuttuğu yazar. Aylık bütçeler burada da geçerlidir.
+- **Onay:** Programdaki verileri okumak ücretsizdir ve asistan bunları kendisi okur. Ücretli veri almak ya da bir şeyi değiştirmek (kelime takibe almak, hafızaya not eklemek, denetim veya sıra kontrolü başlatmak, IndexNow bildirimi) için sohbette bir onay kartı çıkar. Kartta her işlem, fiyatı ve toplam yazar. **Onayla ve devam et** dediğinizde yalnızca gösterilen fiyat kadar harcanır; **Atla** derseniz asistan onsuz devam eder.
+- **Sohbetler:** Her proje en son 50 sohbetini saklar. Sohbetler yalnızca açıldıkları cihazda (masaüstü ya da web) durur ve eşitlenmez. Yanıt sürerken **Durdur** ile kesebilirsiniz.
+
+**Dışarıdaki asistanlar:** Claude, ChatGPT, Cursor gibi MCP destekleyen bir AI asistanı projelerinizin verilerini okuyabilir ve sorularınızı bu verilerle yanıtlar. Örneğin "Bu hafta hangi kelimelerde düştük?", "Sitemin en önemli 5 sorunu ne?", "Rakibim hangi konularda benden güçlü?" ya da "Başladığımızdan bu yana neler değişti?" diye sorabilirsiniz. Anlık görüntüleri listeleyip karşılaştırmak ücretsizdir; yeni görüntü almak ücretli verilerle aynı onaya bağlıdır.
 
 **Ücretli veri izninizle alınır.** Asistan önce saklanan verilere bakar. Taze veri gerekiyorsa önce fiyatı (kredi ve dolar) söyler ve onayınızı bekler. Kendi başına harcama yapamaz; aylık bütçeleriniz burada da geçerlidir.
 
@@ -497,7 +519,7 @@ Claude Code'da bu klasörleri `~/.claude/skills/` içine kopyalayın. Claude uyg
 
 **0.2.0 ile gelen araçlar:**
 - **Ücretsiz:**
-  - proje paneli, fırsatlar, uyarılar;
+  - proje paneli, fırsatlar, uyarılar, proje hafızası (asistan **remember** ile not da ekleyebilir);
   - anahtar kelime listeleri, içerik brief'leri;
   - link çalışmaları, Core Web Vitals, metrik geçmişi.
 - **İşlemler:**
@@ -578,6 +600,15 @@ Uyarılar şuralarda görünür:
 
 Eşitleme açıkken uyarıları web arar; aynı uyarı iki kez gelmez.
 
+**Hafıza** sekmesine işletmeyi anlatan notlarınızı yazın:
+- ne sattığı ve nerede;
+- kime hitap ettiği;
+- üslubu: nasıl konuştuğu, hangi sözlerden kaçındığı;
+- izlenecek rakipler;
+- alınan kararlar ve denenenler.
+
+AI ile yazım (brief, sayfa iyileştirme, yorum cevabı) bu notlara uyar. MCP ile bağlı asistanlar da hafızayı okur ve öğrendiklerini tarihli not olarak ekler. Hafıza proje gibi eşitlenir ve en çok 20.000 karakter tutar. Buraya anahtar, parola ya da müşterilerin kişisel verilerini yazmayın.
+
 ## 17. Yerel SEO
 
 İşletmenizin Google Haritalar'daki yerini gösterir.
@@ -614,6 +645,8 @@ Eşitleme açıkken uyarıları web arar; aynı uyarı iki kez gelmez.
 
 **AI ile yazım** isteğe bağlıdır:
 - brief'i ya da sayfa iyileştirmelerini Claude, ChatGPT veya Gemini anahtarınızla yazdırabilirsiniz;
+- kendi OpenAI uyumlu sunucunuzla da (OpenRouter, Ollama, LM Studio) yazdırabilirsiniz; bkz. Kaynaklar;
+- asistan, proje sayfasının **Hafıza** sekmesindeki notlarınıza uyar;
 - fiyat önce gösterilir;
 - krediyle yazım, ağ geçidine asistan bağlantısı eklenene kadar kapalıdır.
 

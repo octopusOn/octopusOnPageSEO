@@ -37,5 +37,15 @@
   "spend": "Gasto de este mes",
   "noSpend": "Nada gastado en este proyecto este mes.",
   "alerts": "Últimas alertas",
-  "tabAlerts": "Alertas"
+  "tabAlerts": "Alertas",
+  "tabMemory": "Memoria",
+  "memoryTitle": "Memoria del proyecto",
+  "memoryLead": "Lo que tú y tus asistentes sabéis de este negocio. La redacción con IA lo sigue; los asistentes conectados por MCP lo leen y añaden notas con fecha.",
+  "memoryPlaceholder": "Qué vende el negocio y dónde\nPara quién es\nTono: cómo habla, qué palabras evita\nCompetidores a vigilar\nDecisiones y lo que se ha probado",
+  "memoryUndo": "Deshacer cambios",
+  "memoryCount": "{n}/{max} caracteres",
+  "memoryUpdated": "actualizada {time}",
+  "memorySaved": "Memoria guardada.",
+  "memoryCleared": "Memoria vaciada.",
+  "memoryPrivacy": "Se sincroniza con tus otros dispositivos como el proyecto. No escribas aquí claves, contraseñas ni datos personales de clientes."
 }

@@ -118,6 +118,56 @@ fn count(reader: &CrawlReader, sql: &str) -> Result<u64, AppError> {
         .unwrap_or(0))
 }
 
+// ----- Headings ------------------------------------------------------------------------------
+
+/// Pages read for their headings at most.
+const HEADING_PAGES: u32 = 300;
+
+/// An indexable page's first heading and title, for the topics its site covers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PageHeading {
+    pub(crate) url: String,
+    pub(crate) h1: String,
+    pub(crate) title: String,
+    /// Pages linking to it: the main pages are linked from every page.
+    pub(crate) inlinks: i64,
+}
+
+/// The headings of the indexable pages of the latest finished crawl, the most linked first;
+/// `None` without one.
+///
+/// # Errors
+/// Storage errors.
+pub(crate) fn page_headings(
+    workspace: &Workspace,
+    project_id: i64,
+) -> Result<Option<Vec<PageHeading>>, AppError> {
+    let Some((_, reader)) = reader_of(workspace, project_id, None)? else {
+        return Ok(None);
+    };
+    let found = rows(
+        &reader,
+        &format!(
+            "SELECT u.url, coalesce(u.h1, ''), coalesce(u.title, ''), c.unique_inlinks
+             FROM urls u JOIN link_counts c USING (id)
+             WHERE u.internal AND u.status = 200 AND u.content_kind = 'html'
+               AND u.indexability = 'indexable'
+             ORDER BY c.unique_inlinks DESC, u.depth NULLS LAST, u.url LIMIT {HEADING_PAGES}"
+        ),
+    )?;
+    Ok(Some(
+        found
+            .iter()
+            .map(|row| PageHeading {
+                url: text(row.first()),
+                h1: text(row.get(1)),
+                title: text(row.get(2)),
+                inlinks: integer(row.get(3)).unwrap_or(0),
+            })
+            .collect(),
+    ))
+}
+
 // ----- Internal links ------------------------------------------------------------------------
 
 /// Collects a link list's (source, target) ids without keeping its cells.

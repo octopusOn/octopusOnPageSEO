@@ -1,9 +1,11 @@
 use std::time::Duration;
 
 use octopuson_core::http::{HttpMethod, HttpRequest, HttpResponse, HttpTransport, TransportError};
+use ureq::unversioned::transport::DefaultConnector;
 use ureq::{Agent, Proxy};
 
 use crate::NetError;
+use crate::guard::PublicOnly;
 
 /// Largest accepted API response body.
 const MAX_BODY_BYTES: u64 = 32 * 1024 * 1024;
@@ -49,6 +51,22 @@ impl ApiClient {
         Ok(Self {
             agent: Agent::new_with_config(config),
         })
+    }
+
+    /// The same without a proxy, reaching public addresses only: a host that resolves to a
+    /// private, local or reserved address (the server itself, its network, cloud metadata) is
+    /// refused. For APIs at addresses people type on a shared server.
+    pub fn public_only(user_agent: &str, timeout: Duration) -> Self {
+        let config = Agent::config_builder()
+            .user_agent(user_agent)
+            .timeout_global(Some(timeout))
+            .max_redirects(0)
+            .max_redirects_will_error(false)
+            .http_status_as_error(false)
+            .build();
+        Self {
+            agent: Agent::with_parts(config, DefaultConnector::new(), PublicOnly::default()),
+        }
     }
 
     fn send_once(&self, request: &HttpRequest, url: &str) -> Result<HttpResponse, TransportError> {
@@ -194,6 +212,27 @@ mod tests {
 
     fn client() -> ApiClient {
         ApiClient::new("octopusSEO-test", Duration::from_secs(5), None).unwrap()
+    }
+
+    #[test]
+    fn public_only_clients_refuse_local_and_private_hosts() {
+        let (base, _requests) = serve(vec![response("200 OK", "", "{}")]);
+        let guarded = ApiClient::public_only("octopusSEO-test", Duration::from_secs(5));
+        for url in [
+            format!("{base}/v1/models"),
+            "http://localhost:11434/v1/models".to_owned(),
+            "http://169.254.169.254/latest/meta-data/".to_owned(),
+            "http://[::1]:1234/v1/models".to_owned(),
+            "http://192.168.1.10/v1/models".to_owned(),
+        ] {
+            let error = guarded.send(&HttpRequest::get(url.clone())).unwrap_err();
+            assert!(format!("{error:?}").contains("private"), "{url}: {error:?}");
+        }
+        // The open client still reaches the same server.
+        let answer = client()
+            .send(&HttpRequest::get(format!("{base}/v1/models")))
+            .unwrap();
+        assert_eq!(answer.status, 200);
     }
 
     #[test]

@@ -11,6 +11,7 @@ pub mod alerts;
 pub mod app;
 pub mod audit;
 pub mod backlinks;
+pub mod chat;
 pub mod content;
 pub mod crawl_views;
 pub mod gap;
@@ -30,6 +31,7 @@ pub mod reports;
 pub mod research;
 pub mod snapshots;
 pub mod sources;
+pub mod suggestions;
 pub mod sync;
 pub mod vitals;
 
@@ -67,6 +69,8 @@ pub fn router() -> Router {
     reports::register(&mut router);
     alerts::register(&mut router);
     research::register(&mut router);
+    suggestions::register(&mut router);
+    chat::register(&mut router);
     snapshots::register(&mut router);
     sync::register(&mut router);
     router
@@ -78,6 +82,7 @@ pub fn reads_only(command: &str) -> bool {
     const READS: &[&str] = &[
         "account_page",
         "account_status",
+        "check_writing_server",
         "ai_answer",
         "app_info",
         "audit_findings_csv",
@@ -89,6 +94,8 @@ pub fn reads_only(command: &str) -> bool {
         "audit_pages",
         "disavow_file",
         "cancel_job",
+        "chat",
+        "chat_setup",
         "clear_jobs",
         "content_brief",
         "content_briefs",
@@ -104,6 +111,7 @@ pub fn reads_only(command: &str) -> bool {
         "list_alerts",
         "opportunities",
         "project_dashboard",
+        "project_memory",
         "metric_history",
         "open_url",
         "local_grid",
@@ -119,6 +127,7 @@ pub fn reads_only(command: &str) -> bool {
         "report_xlsx",
         "serp_clusters",
         "suggest_ai_prompts",
+        "suggested_searches",
         "sync_status",
         "usage",
     ];

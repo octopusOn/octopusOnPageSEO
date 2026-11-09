@@ -116,7 +116,7 @@ The desktop window and the web call the same commands with the same JSON. A fail
 | Module | Commands |
 |---|---|
 | App | `app_info`, `get_settings`, `save_settings`, `open_url` |
-| Projects | `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project` |
+| Projects | `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project`, `project_memory`, `save_project_memory`, `note_project_memory` |
 | Sources | `list_providers`, `set_key`, `remove_key`, `set_source_mode`, `set_budget`, `usage` |
 | Account | `account_status`, `start_account_login` (desktop), `account_logout` (desktop), `account_page` |
 | Jobs | `list_jobs`, `cancel_job`, `clear_jobs` |
@@ -192,6 +192,12 @@ Kept answers last as long as their kind of data: keyword numbers 30 days, result
 A list can be grouped by result-page overlap (`start_serp_clustering`, a `serp_clusters` job over `historical_serps`, about $0.60 for 1,000 keywords; `serp_clusters` reads the groups).
 
 Free, never paid:
+- **Suggested searches.** `suggested_searches { project_id }` gives up to ten short searches (three words at most) to research, shown on Keyword Explorer before a search. They come from what the project holds, in this order:
+  - Search Console queries the site ranks 4–6 (`close_to_top_three`) or 11–20 (`close_to_page_one`), rounded, three of each by impressions;
+  - two words at least three of its queries share (`search_topic`, two at most, by impressions), without stop words or modifiers such as prices and audiences at either end;
+  - the short heading (or the title's first part) of its most linked indexable pages in the latest finished audit (`site_page`), leaving out pages every site has (contact, cart …).
+
+  Searches naming the brand or a competitor's domain are left out. The answer also says whether Search Console queries and an audit were there (`search_console`, `audit`).
 - **Autocomplete.** Google's or Yandex's suggestions for a seed (`keyword_autocomplete`).
 - **Topics.** `cluster_keyword_list` groups a list's keywords by wording, with the project's language stems (`octopuson-keywords`). Each topic is the keywords one page can target.
 
@@ -352,6 +358,35 @@ IndexNow tells Bing, Yandex, Seznam, Naver and the other engines taking part whi
   - what the schedule runs next;
   - this month's spending by module.
 
+## Project memory
+
+What the project's people and assistants keep about its business: the offer, the audience, the tone, competitors to watch, what was decided and what was tried. It is Markdown of up to 20,000 characters in the project's `settings` (`memory`, `memory_updated_at`), so it syncs with the project.
+
+- **Commands.** `project_memory { project_id }` gives `text` and `updated_at`. `save_project_memory { project_id, text }` replaces it (trimmed; empty forgets it). `note_project_memory { project_id, note }` adds `- YYYY-MM-DD: note` on a line of its own (whitespace collapsed, up to 2,000 characters).
+- **Where.** The project page's Memory tab; the MCP tools `project_memory` (read) and `remember` (adds a note), both free.
+- **AI writing.** `start_content_writing` and `draft_review_reply` put it in front of the material under "About the business", with the instruction to follow it on facts, audience and tone and not to quote it. The writing estimates count its characters.
+- **What not to keep.** Keys, passwords and customers' personal data; the page and the `remember` tool say so.
+
+## Assistant chat
+
+An assistant to chat with about the open project, inside the program (ADR 0087). The "Assistant" button in the title bar (in the menu bar on narrow screens) opens a side panel; on phones it fills the screen.
+
+- **Who answers.** The writers of AI writing: Claude, ChatGPT or Gemini on the user's own key, or the OpenAI-compatible writing server, with the model the project's AI settings chose. Perplexity is not offered, and there is no chat on credits yet.
+- **Tools.** The MCP tools (`mcp::chat_tools`) without `list_projects` and `estimate_cost`. The program sets `project_id` and the page's `lang`, and takes `allow_spend_usd` out of every schema, so the assistant cannot allow itself to spend. Semrush data is refused as on the MCP server.
+- **What waits for the user.**
+  - Reads run at once.
+  - Paid data (`domain_overview`, `keyword_research`, `serp_overview`, `backlinks`, `keyword_gap`, `ai_mentions`, `keyword_insights`) runs at once from kept data and waits when it answers `needs_approval`.
+  - Changes always wait. Priced ones (`check_rankings`, `start_site_audit`, `run_ai_visibility`, `create_content_brief`, `take_snapshot`) are first asked their price with `price_only: true`, which never acts. Free ones (`remember`, `track_keywords`, `submit_indexnow`) wait at no price.
+  - A round's waiting calls form one approval with each price and the total. **Approve** runs them with `allow_spend_usd` at the price shown; **Skip** answers the assistant that the user declined.
+- **A turn.** A job of kind `chat` asks the writer, runs the calls and asks again: at most 8 rounds, 6 calls a round, tool answers cut to 30,000 characters, 8,000 tokens a round. Each round is a paid call recorded under module `chat` and checked against the writer source's monthly budget. Claude's tools, instructions and the conversation so far are cached (cache writes 1.25×, reads 0.1× the input price). The job can be stopped (`cancel_job`). Only one turn runs in a project at a time.
+- **Kept.** Table `chats` (migration 22): project, title (the first question, 80 characters), `messages` and, while it waits, `pending` (the writer, model, language and the provider's own messages of the paused turn). A project keeps its 50 latest chats. Later turns get the last 24 messages' text. Chats do not sync and are deleted with their project.
+- **Commands.**
+  - `chat_setup { project_id }`: the writers with `ready` and model, the project's chats (`waiting` when one waits for approval) and the running job.
+  - `chat { chat_id }`: its messages (`user`, `assistant`, `tool` with `outcome` and the data's price, `approval` with `calls`, `usd` and `decision`, `turn` with the writer, model, rounds, `cost_usd`, `data_usd` and why it stopped early, `error` with `code`), `waiting` and `running`.
+  - `send_chat { project_id, chat_id?, text, engine?, lang? }`: a new chat without `chat_id`; refused while the chat waits or a turn runs in the project. Answers `{ chat_id, job_id }`.
+  - `answer_chat { chat_id, approve }`: approves or skips the waiting calls and continues the turn on the same writer and model.
+  - `delete_chat { chat_id }`.
+
 ## Alerts
 
 Alerts tell the user what changed without opening the program ([ADR 0083](adr/0083-platform-opportunities-and-alerts.md)). Code: `crates/octopuson-platform/src/alerts.rs` (store, migration 21) and `modules/alerts.rs`.
@@ -401,7 +436,18 @@ Briefs and scores for writing pages that compete ([ADR 0084](adr/0084-platform-c
 
   With `page`, that page is scored against the brief once made.
 - **`score_content`** scores a URL or a Markdown draft against a brief (free). `content_pages` lists tracked and Search Console pages to check.
-- **AI writing** (`start_content_writing`, `draft_review_reply`) uses the user's own Claude, ChatGPT or Gemini key, with the price first (`content_writing_estimate`, `reply_estimate`). Credits are refused until the gateway has an assistant connector.
+- **AI writing** (`start_content_writing`, `draft_review_reply`) uses the user's own Claude, ChatGPT or Gemini key, or the user's [OpenAI-compatible server](#openai-compatible-writing-server), with the price first (`content_writing_estimate`, `reply_estimate`), and carries the [project memory](#project-memory). Credits are refused until the gateway has an assistant connector.
+
+### OpenAI-compatible writing server
+
+Besides Claude, ChatGPT and Gemini, AI writing can use a server that speaks OpenAI's Chat Completions API: OpenRouter, Ollama, LM Studio, vLLM (`octopuson-llm` `compatible`, `writing_server.rs`).
+
+- **Setting it.** `save_writing_server { server: { base_url, model, input_usd_per_million, output_usd_per_million } | null }` keeps it in the settings (`writing_server`). The address is cleaned (a pasted `/chat/completions` or `/models` is dropped). `check_writing_server` lists the server's models (`GET {base_url}/models`, free).
+- **Its source** is `openai-compatible`, with a monthly budget and spending like the others and no credits. Its optional `api_key` is bound to the server's origin: after the address changes, the key shows `rebind` and is not sent until entered again. It is ready once a server is set; Ollama and LM Studio need no key.
+- **Where requests go.**
+  - On the web only public `https` servers are taken (no loopback, private or reserved addresses, no `localhost`, `.local`, `.internal` or one-label names), and the client resolves every connection through the public-only guard (`ApiClient::public_only`), so a name cannot be rebound to a private address.
+  - On the desktop `http` is allowed for a server on the computer or its network; one on the internet needs `https`. A nearby server is reached without the proxy.
+- **Writing.** `POST {base_url}/chat/completions` with the instructions as the system message and the material (memory first) as the user message, `max_tokens` and no streaming; ten minutes at most. Thinking a model puts first (`<think>…</think>`) is dropped. The cost is `usage.cost` when the server reports it (OpenRouter), otherwise the tokens at the user's prices (nothing by default). The writer is offered as `server` after the assistants, named by its host (`localhost:11434 · qwen3:14b`).
 
 ## Core Web Vitals
 
@@ -585,8 +631,11 @@ Assistants that speak the Model Context Protocol read the workspace's data with 
 | `metric_history` | no | The program's own points of the domain (`kind: domain`) or link profile (`kind: backlinks`). |
 | `project_dashboard` | no | One project's headline numbers from every module, first opportunities, schedule and spending. |
 | `opportunities` | no | What to do next, with gain, effort and the page that acts (`all` adds decided ones). |
+| `project_memory` | no | The project's memory: what the business is, its audience, tone, competitors, decisions and what was tried. |
+| `remember` | no | Adds a dated `note` to the project's memory. |
 | `alerts` | no | Alerts of a project or all, `unread` only on request. |
 | `keyword_lists` | no | The project's lists, or one list's keywords (`list_id`). |
+| `suggested_searches` | no | Short searches to research next: Search Console queries ranking 4–6 or on page two, topics its searches share, its main pages' topics. |
 | `content_briefs` | no | The project's briefs, or one brief with its scores (`brief_id`). |
 | `link_work` | no | Link decisions, the disavow file and link prospects. |
 | `core_web_vitals` | no | The latest Core Web Vitals report. |

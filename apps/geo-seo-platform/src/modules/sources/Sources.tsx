@@ -4,11 +4,12 @@ import { Check, CheckCircle2, ChevronDown, CircleAlert, Coins, ExternalLink, Key
 import { Button, ErrorState, Field, Loading, Segmented } from "@octopusseo/ui";
 import { api } from "../../api/client";
 import { openExternal } from "../../api/transport";
-import type { Job, ProviderInfo, SourceMode, SourceUnits } from "../../api/types";
+import { WRITING_SERVER, type Job, type ProviderInfo, type SourceMode, type SourceUnits } from "../../api/types";
 import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { explain } from "../../lib/errors";
 import { creditsOf, formatCredits, formatNumber, formatUsd } from "../../lib/format";
+import { WritingServerForm } from "./WritingServer";
 
 function useOpen() {
   const { fail } = useShell();
@@ -223,10 +224,19 @@ function ProviderCard({ provider, connected }: { provider: ProviderInfo; connect
     event.preventDefault();
     if (value.trim()) saveKey.mutate();
   };
+  // The user's own writing server: an address, a model and maybe a key; never credits.
+  const server = provider.id === WRITING_SERVER;
   // An AI assistant's own key: no credits, and without it AI visibility asks through DataForSEO.
-  const assistant = provider.modules.length === 1 && provider.modules[0] === "ai";
-  const status =
-    provider.via === "own" ? t("sources.viaOwn") : provider.via === "credit" ? t("sources.viaCredit") : assistant ? t("sources.viaNoneAssistant") : t("sources.viaNone");
+  const assistant = server || (provider.modules.length === 1 && provider.modules[0] === "ai");
+  const status = server
+    ? t(provider.own_ready ? "sources.serverReady" : "sources.serverNone")
+    : provider.via === "own"
+      ? t("sources.viaOwn")
+      : provider.via === "credit"
+        ? t("sources.viaCredit")
+        : assistant
+          ? t("sources.viaNoneAssistant")
+          : t("sources.viaNone");
   // Credits already cover this source: the own key and the payment choice are an option, folded away.
   const [ownOpen, setOwnOpen] = useState(!(connected && provider.via === "credit"));
   return (
@@ -236,7 +246,7 @@ function ProviderCard({ provider, connected }: { provider: ProviderInfo; connect
           <KeyRound size={16} />
         </span>
         <div>
-          <h3 className="oc-card-title">{provider.name}</h3>
+          <h3 className="oc-card-title">{server ? t("sources.serverName") : provider.name}</h3>
           <p className={provider.via ? "good" : "warn"}>{status}</p>
         </div>
         <span className="provider-spent">{t("sources.spentMonth", { amount: formatUsd(provider.spent_usd, locale) })}</span>
@@ -264,16 +274,20 @@ function ProviderCard({ provider, connected }: { provider: ProviderInfo; connect
               />
             </Field>
           )}
-          <p className="faint small">
-            {provider.credits_per_usd !== null
-              ? t("sources.creditOffer", { credits: formatNumber(provider.credits_per_usd, locale) })
-              : assistant
-                ? t("sources.assistantKey")
-                : t("sources.noCreditOffer")}
-          </p>
-          {key && (
+          {server ? (
+            <WritingServerForm />
+          ) : (
+            <p className="faint small">
+              {provider.credits_per_usd !== null
+                ? t("sources.creditOffer", { credits: formatNumber(provider.credits_per_usd, locale) })
+                : assistant
+                  ? t("sources.assistantKey")
+                  : t("sources.noCreditOffer")}
+            </p>
+          )}
+          {key && (!server || provider.own_ready) && (
             <form className="key-form" onSubmit={submitKey}>
-              <Field label={provider.id === "dataforseo" ? t("sources.keyDataforseo") : t("sources.key")} hint={keyState(key.state, t)}>
+              <Field label={provider.id === "dataforseo" ? t("sources.keyDataforseo") : server ? t("sources.serverKey") : t("sources.key")} hint={keyState(key.state, t)}>
                 <input
                   className="oc-input"
                   type="password"

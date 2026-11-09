@@ -6,6 +6,8 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- **Assistant chat:** an Assistant button opens a panel to ask about the open project. It answers with the AI you write with (your own Claude, ChatGPT or Gemini key, or your OpenAI-compatible server) and reads the program's data with the same tools as AI assistants over MCP. Reads are free; paid data and changes show a card with each price, and nothing runs until you approve. Chats stay on the device where they were made.
+- **Markdown tables** in AI answers and AI writing are shown as tables.
 - **Ahrefs and Semrush as data sources:** with your own Ahrefs (Lite or higher) or Semrush (Business with API units) key, Site Explorer, Keyword Explorer, Backlinks and the keyword gap can show that provider's data. A source picker sits beside the market; reports a source does not give offer to switch back to DataForSEO.
 - **API units:** prices show the provider's units and their dollar value at your price of 1,000 units, which you set on the Sources page; the units left can be checked there for free.
 - **AI assistants (MCP):** the research tools take `provider: "ahrefs"`.
@@ -13,6 +15,9 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 - **Google Discover and Google News** in Search Console: clicks, impressions, CTR, a daily chart and pages for each, beside web search.
 - **Keyword patterns:** `best * for dogs` finds keyword suggestions with any words in place of the star, on DataForSEO, Ahrefs and Semrush.
 - **Importing keywords into a list:** paste them or choose a CSV/TXT file; keywords already in the list keep their numbers.
+- **Your own AI server for writing:** content briefs, page improvements and review replies can be written by OpenRouter's models or by a model on your computer with Ollama or LM Studio. Set the server on the Sources page (ready addresses, the model list, optional prices per million tokens); its key is sent only to the address you saved. The web version reaches only public https servers.
+- **Suggested searches:** Keyword Explorer suggests up to ten short searches before you search: Search Console queries you rank 4–6 or on page two for, two words many of your searches share, and your main pages' topics from the latest site audit. Free; searches naming your brand or a competitor are left out. AI assistants get them with the MCP tool `suggested_searches`.
+- **Project memory:** a Memory tab on the project page for what the business is, whom it serves, how it speaks, competitors and decisions. AI writing follows it; AI assistants read it with the MCP tool `project_memory` and add dated notes with `remember`. It syncs with the project.
 
 ### Changed
 

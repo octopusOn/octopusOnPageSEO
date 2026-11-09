@@ -3,6 +3,9 @@
 import { call } from "./transport";
 import type {
   AccessToken,
+  ChatSetup,
+  ChatStarted,
+  ChatView,
   AdCopy,
   AccountStatus,
   AiEngine,
@@ -54,6 +57,7 @@ import type {
   Job,
   KeywordData,
   KeywordListRow,
+  SuggestedSearches,
   LinkDecision,
   LinkDecisionKind,
   LinkProspect,
@@ -64,6 +68,8 @@ import type {
   OpportunityList,
   OpportunityState,
   ProjectDashboard,
+  ProjectMemory,
+  WritingServer,
   BriefView,
   CheckerRow,
   DraftedReply,
@@ -164,6 +170,9 @@ export const api = {
 
   providers: () => call<ProviderInfo[]>("list_providers"),
   setKey: (provider: string, name: string, value: string) => call<null>("set_key", { provider, name, value }),
+  /** `null` forgets the server; gives it back cleaned. */
+  saveWritingServer: (server: WritingServer | null) => call<WritingServer | null>("save_writing_server", { server }),
+  checkWritingServer: () => call<{ models: string[] }>("check_writing_server"),
   removeKey: (provider: string, name: string) => call<null>("remove_key", { provider, name }),
   setMode: (provider: string, mode: SourceMode) => call<null>("set_source_mode", { provider, mode }),
   setBudget: (provider: string, usd: number | null) => call<null>("set_budget", { provider, usd }),
@@ -182,6 +191,12 @@ export const api = {
 
   keywordAutocomplete: (projectId: number, seed: string, engine: "google" | "yandex", market?: string) =>
     call<string[]>("keyword_autocomplete", { project_id: projectId, seed, engine, ...(market ? { market } : {}) }),
+  suggestedSearches: (projectId: number) => call<SuggestedSearches>("suggested_searches", { project_id: projectId }),
+  chatSetup: (projectId: number) => call<ChatSetup>("chat_setup", { project_id: projectId }),
+  chat: (chatId: number) => call<ChatView>("chat", { chat_id: chatId }),
+  sendChat: (ask: { project_id: number; chat_id?: number; text: string; engine?: string; lang: string }) => call<ChatStarted>("send_chat", ask),
+  answerChat: (chatId: number, approve: boolean) => call<ChatStarted>("answer_chat", { chat_id: chatId, approve }),
+  deleteChat: (chatId: number) => call<null>("delete_chat", { chat_id: chatId }),
   keywordLists: (projectId: number) => call<KeywordListRow[]>("keyword_lists", { project_id: projectId }),
   createKeywordList: (projectId: number, name: string) => call<KeywordListRow>("create_keyword_list", { project_id: projectId, name }),
   renameKeywordList: (listId: number, name: string) => call<KeywordListRow>("rename_keyword_list", { list_id: listId, name }),
@@ -227,6 +242,9 @@ export const api = {
   setOpportunity: (projectId: number, key: string, state: OpportunityState, days?: number) =>
     call<null>("set_opportunity", { project_id: projectId, key, state, ...(days === undefined ? {} : { days }) }),
   projectDashboard: (projectId: number, lang: string) => call<ProjectDashboard>("project_dashboard", { project_id: projectId, lang }),
+  projectMemory: (projectId: number) => call<ProjectMemory>("project_memory", { project_id: projectId }),
+  /** Empty text forgets it. */
+  saveProjectMemory: (projectId: number, text: string) => call<ProjectMemory>("save_project_memory", { project_id: projectId, text }),
   alertSetup: (projectId: number) => call<AlertSetup>("alert_setup", { project_id: projectId }),
   saveAlertSettings: (projectId: number, settings: AlertSettings) => call<AlertSettings>("save_alert_settings", { project_id: projectId, settings }),
   /** Every project's alerts when `projectId` is null. */

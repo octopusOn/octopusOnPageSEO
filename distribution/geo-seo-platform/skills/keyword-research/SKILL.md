@@ -11,7 +11,9 @@ Answer in the user's language. Keyword data costs money: plan the calls, price t
 
 1. Call `list_projects`; pick the project (ask if unclear). Its country and language set the market.
 2. Agree on seeds with the user: their products or services, the questions customers ask, and
-   competitors' strong topics. Two to five seeds are usually enough.
+   competitors' strong topics. Two to five seeds are usually enough. Without seeds, start from
+   `suggested_searches` (free): searches the site ranks for just below the top three or on page two,
+   topics its searches share and its main pages' topics.
 3. Price the plan with `estimate_cost` before buying, for example:
    - `keyword_research` with `report: "ideas"` (or `"related"`, `"suggestions"`) for each seed,
    - `keyword_research` with `report: "overview"` and up to 700 `keywords` to size a list you already have,

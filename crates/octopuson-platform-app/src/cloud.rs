@@ -294,14 +294,23 @@ impl Workspace {
     /// An own key, when saved for the provider's addresses.
     pub(crate) fn own_secret(&self, provider_id: &str, name: &str) -> Option<String> {
         let definition = provider(provider_id).ok()?;
+        let origins = self.origins_of(definition);
+        if origins.is_empty() {
+            return None;
+        }
+        let origins: Vec<&str> = origins.iter().map(String::as_str).collect();
         self.secrets
-            .get(definition.secrets_of, name, definition.origins)
+            .get(definition.secrets_of, name, &origins)
             .ok()
             .flatten()
     }
 
-    /// Whether every own key of a source is available.
+    /// Whether every own key of a source is available; for the writing server, whether one is
+    /// set (Ollama and LM Studio need no key).
     pub(crate) fn own_ready(&self, provider_id: &str) -> bool {
+        if provider_id == crate::writing_server::ID {
+            return self.writing_server().is_ok_and(|server| server.is_some());
+        }
         provider(provider_id).is_ok_and(|definition| {
             definition
                 .secrets

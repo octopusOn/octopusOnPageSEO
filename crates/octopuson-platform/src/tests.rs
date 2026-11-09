@@ -224,6 +224,67 @@ fn deleting_a_project_drops_its_cache() {
 }
 
 #[test]
+fn chats_are_kept_whole_latest_first_and_fifty_at_most() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = PlatformStore::open(dir.path()).unwrap();
+    let project = store.create_project(&spec(), NOW).unwrap();
+    assert!(matches!(
+        store.create_chat(project.id + 99, "Soru", NOW),
+        Err(PlatformStoreError::NotFound(_))
+    ));
+    let first = store
+        .create_chat(project.id, "Bu hafta ne değişti?", NOW)
+        .unwrap();
+    let second = store
+        .create_chat(project.id, "Teknik sorunlar", NOW)
+        .unwrap();
+    let messages = json!([{ "kind": "user", "text": "Bu hafta ne değişti?" }]);
+    let pending = json!({ "calls": [{ "name": "domain_overview" }] });
+    store
+        .save_chat(first, &messages, Some(&pending), LATER)
+        .unwrap();
+    let listed = store.chats(project.id).unwrap();
+    assert_eq!(
+        listed.iter().map(|chat| chat.id).collect::<Vec<_>>(),
+        vec![first, second]
+    );
+    assert!(listed[0].waiting);
+    assert!(!listed[1].waiting);
+    let chat = store.chat(first).unwrap();
+    assert_eq!(chat.title, "Bu hafta ne değişti?");
+    assert_eq!(chat.messages, messages);
+    assert_eq!(chat.pending, Some(pending));
+    store.save_chat(first, &messages, None, LATER).unwrap();
+    assert_eq!(store.chat(first).unwrap().pending, None);
+    assert!(matches!(
+        store.save_chat(first + 99, &messages, None, NOW),
+        Err(PlatformStoreError::NotFound(_))
+    ));
+
+    for n in 0..MAX_CHATS {
+        store
+            .create_chat(project.id, &format!("Soru {n}"), LATER)
+            .unwrap();
+    }
+    let kept = store.chats(project.id).unwrap();
+    assert_eq!(kept.len(), MAX_CHATS);
+    assert!(
+        kept.iter().all(|chat| chat.id != second),
+        "the oldest chat went first"
+    );
+    store.delete_chat(kept[0].id).unwrap();
+    assert!(matches!(
+        store.chat(kept[0].id),
+        Err(PlatformStoreError::NotFound(_))
+    ));
+    store.delete_project(project.id).unwrap();
+    assert!(matches!(
+        store.chat(kept[1].id),
+        Err(PlatformStoreError::NotFound(_))
+    ));
+}
+
+#[test]
 fn spending_adds_up_by_month_provider_and_payment() {
     let dir = tempfile::tempdir().unwrap();
     let store = PlatformStore::open(dir.path()).unwrap();
@@ -2229,4 +2290,56 @@ fn alerts_are_kept_once_read_and_sent_per_channel() {
     assert_eq!(store.mark_alerts_read(None, None, LATER).unwrap(), 1);
     store.delete_project(project.id).unwrap();
     assert_eq!(store.alerts(None, false, 10).unwrap().len(), 0);
+}
+
+#[test]
+fn a_projects_memory_is_kept_noted_and_capped() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = PlatformStore::open(dir.path()).unwrap();
+    let project = store
+        .create_project(&spec(), "2026-11-09T10:00:00Z")
+        .unwrap();
+    assert_eq!(
+        store.project_memory(project.id).unwrap(),
+        ProjectMemory::default()
+    );
+    let memory = store
+        .set_project_memory(
+            project.id,
+            "  Sells handmade coffee cups.  ",
+            "2026-11-09T11:00:00Z",
+        )
+        .unwrap();
+    assert_eq!(memory.text, "Sells handmade coffee cups.");
+    assert_eq!(memory.updated_at.as_deref(), Some("2026-11-09T11:00:00Z"));
+    let noted = store
+        .note_project_memory(
+            project.id,
+            " Tone:  warm,\\n informal ",
+            "2026-11-10T09:00:00Z",
+        )
+        .unwrap();
+    assert_eq!(
+        noted.text,
+        "Sells handmade coffee cups.\n- 2026-11-10: Tone: warm,\\n informal"
+    );
+    // The project changed: the memory travels with it.
+    assert_eq!(
+        store.project(project.id).unwrap().updated_at,
+        "2026-11-10T09:00:00Z"
+    );
+    assert!(store.note_project_memory(project.id, "  ", "now").is_err());
+    assert!(
+        store
+            .set_project_memory(project.id, &"x".repeat(MAX_MEMORY + 1), "now")
+            .is_err()
+    );
+    assert!(matches!(
+        store.project_memory(project.id + 99),
+        Err(PlatformStoreError::NotFound(_))
+    ));
+    let forgotten = store
+        .set_project_memory(project.id, "", "2026-11-11T09:00:00Z")
+        .unwrap();
+    assert_eq!(forgotten.text, "");
 }

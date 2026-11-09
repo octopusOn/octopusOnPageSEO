@@ -640,6 +640,20 @@ const MIGRATIONS: &[&str] = &[
         uid VARCHAR
     );
     ",
+    // 22: chats with the assistant, each kept whole (its messages and the turn waiting for the
+    // user's approval); they stay in this copy and do not sync.
+    "
+    CREATE SEQUENCE chat_ids START 1;
+    CREATE TABLE chats (
+        id BIGINT PRIMARY KEY DEFAULT nextval('chat_ids'),
+        project_id BIGINT NOT NULL,
+        title VARCHAR NOT NULL,
+        messages VARCHAR NOT NULL DEFAULT '[]',
+        pending VARCHAR,
+        created_at VARCHAR NOT NULL,
+        updated_at VARCHAR NOT NULL
+    );
+    ",
 ];
 
 /// Applies the migrations the database does not have yet.

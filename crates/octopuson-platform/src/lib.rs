@@ -13,6 +13,7 @@ pub mod ai;
 pub mod alerts;
 pub mod audits;
 pub mod cache;
+pub mod chats;
 pub mod content;
 pub mod gsc;
 pub mod links;
@@ -47,6 +48,7 @@ pub use alerts::{
 };
 pub use audits::{AuditEnd, AuditRow, AuditSettings};
 pub use cache::{CacheClass, CacheEntry, cache_key};
+pub use chats::{ChatRow, ChatSummary, MAX_CHATS};
 pub use content::{ContentBriefRow, ContentScoreRow, MAX_DRAFT_CHARS, PageCandidate, ScoreToSave};
 pub use gsc::{
     GSC_COMPARE, GSC_DAYS, GSC_SCHEDULES, GSC_YEAR_DAYS, GscData, GscSettings, GscSyncEnd,
@@ -60,7 +62,10 @@ pub use local::{
 };
 pub use metrics::{METRIC_KINDS, MetricPoint};
 pub use opportunities::{OPPORTUNITY_STATES, OpportunityState};
-pub use projects::{MAX_BRANDS, MAX_COMPETITORS, ProjectRow, ProjectSpec, normalize_domain};
+pub use projects::{
+    MAX_BRANDS, MAX_COMPETITORS, MAX_MEMORY, MAX_NOTE, ProjectMemory, ProjectRow, ProjectSpec,
+    normalize_domain,
+};
 pub use rank::{
     CheckResult, MAX_TRACKED, MAX_TRACKERS, RankCheckRow, RankPlan, RankRunRow, RankSettings,
     RankTaskRow, RunEnd, TrackedKeyword, TrackerRow, TrackerSpec,

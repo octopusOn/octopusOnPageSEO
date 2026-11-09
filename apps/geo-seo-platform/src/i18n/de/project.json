@@ -37,5 +37,15 @@
   "spend": "Ausgaben diesen Monat",
   "noSpend": "Diesen Monat nichts für dieses Projekt ausgegeben.",
   "alerts": "Neueste Warnungen",
-  "tabAlerts": "Warnungen"
+  "tabAlerts": "Warnungen",
+  "tabMemory": "Gedächtnis",
+  "memoryTitle": "Projektgedächtnis",
+  "memoryLead": "Was Sie und Ihre Assistenten über dieses Unternehmen wissen. KI-Texte richten sich danach; über MCP verbundene Assistenten lesen es und fügen datierte Notizen hinzu.",
+  "memoryPlaceholder": "Was das Unternehmen wo verkauft\nFür wen es da ist\nTonfall: wie es spricht, welche Wörter es meidet\nWettbewerber im Blick\nEntscheidungen und was versucht wurde",
+  "memoryUndo": "Änderungen verwerfen",
+  "memoryCount": "{n}/{max} Zeichen",
+  "memoryUpdated": "aktualisiert {time}",
+  "memorySaved": "Gedächtnis gespeichert.",
+  "memoryCleared": "Gedächtnis geleert.",
+  "memoryPrivacy": "Wird wie das Projekt mit Ihren anderen Geräten synchronisiert. Schreiben Sie hier keine Schlüssel, Passwörter oder personenbezogenen Daten von Kunden hinein."
 }

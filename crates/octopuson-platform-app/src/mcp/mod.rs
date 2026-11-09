@@ -16,9 +16,10 @@ mod work;
 use std::io::{self, BufRead, Write};
 use std::sync::Arc;
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::Platform;
+use crate::router::CallError;
 
 /// Name the server gives itself to clients.
 pub const NAME: &str = "octopuson-platform";
@@ -41,6 +42,109 @@ ai_visibility, search_console, spending) are free. Tools that buy data (domain_o
 serp_overview, backlinks, keyword_gap, ai_mentions) answer from kept data when it is fresh; otherwise they \
 return the price (status needs_approval) and must be called again with allow_spend_usd at least that \
 price. Ask the user before spending, state the price, and never raise allow_spend_usd on your own. Snapshots keep a project's whole state at a moment: list_snapshots and compare_snapshots (where the work began against now, with a written summary) are free; take_snapshot buys its paid parts the same way.";
+
+/// What the tools call: the platform's commands.
+pub(crate) trait Commands {
+    /// Calls a command with JSON arguments.
+    ///
+    /// # Errors
+    /// [`CallError`] for an unknown command or the command's failure.
+    fn call(&self, command: &str, arguments: Value) -> Result<Value, CallError>;
+}
+
+impl Commands for Platform {
+    fn call(&self, command: &str, arguments: Value) -> Result<Value, CallError> {
+        Self::call(self, command, arguments)
+    }
+}
+
+/// The argument with which the program's own assistant asks a priced action for its price
+/// only.
+pub(crate) const PRICE_ONLY: &str = "price_only";
+
+/// How a tool runs in the program's own chat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ToolKind {
+    /// Reads what the program keeps: runs at once.
+    Read,
+    /// Buys data unless it is kept fresh: runs at once and waits when it answers a price.
+    Paid,
+    /// Changes something: waits for the user; a priced one is asked its price first.
+    Action {
+        /// It takes `allow_spend_usd`.
+        priced: bool,
+    },
+}
+
+/// A tool of the program's own chat.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct ChatTool {
+    pub(crate) name: String,
+    pub(crate) title: String,
+    pub(crate) description: String,
+    /// Its arguments, without the project and the allowance (the program sets both).
+    pub(crate) schema: Value,
+    pub(crate) kind: ToolKind,
+}
+
+/// Tools the chat leaves out: its project is given, and the program prices every call itself.
+const NOT_IN_CHAT: &[&str] = &["list_projects", "estimate_cost"];
+
+/// The tools of the program's own chat.
+pub(crate) fn chat_tools() -> Vec<ChatTool> {
+    tools::definitions()
+        .into_iter()
+        .filter_map(|definition| {
+            let name = definition.get("name")?.as_str()?.to_owned();
+            if NOT_IN_CHAT.contains(&name.as_str()) {
+                return None;
+            }
+            let mut schema = definition
+                .get("inputSchema")
+                .cloned()
+                .unwrap_or_else(|| json!({ "type": "object" }));
+            let properties = schema.get_mut("properties").and_then(Value::as_object_mut);
+            let priced = properties.is_some_and(|properties: &mut Map<String, Value>| {
+                properties.remove("project_id");
+                properties.remove("allow_spend_usd").is_some()
+            });
+            if let Some(required) = schema.get_mut("required").and_then(Value::as_array_mut) {
+                required.retain(|field| field != "project_id" && field != "allow_spend_usd");
+            }
+            let read_only = definition
+                .pointer("/annotations/readOnlyHint")
+                .and_then(Value::as_bool)
+                == Some(true);
+            let kind = if tools::is_paid(&name) {
+                ToolKind::Paid
+            } else if read_only {
+                ToolKind::Read
+            } else {
+                ToolKind::Action { priced }
+            };
+            Some(ChatTool {
+                title: definition
+                    .get("title")
+                    .and_then(Value::as_str)
+                    .unwrap_or(&name)
+                    .to_owned(),
+                description: definition
+                    .get("description")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                name,
+                schema,
+                kind,
+            })
+        })
+        .collect()
+}
+
+/// Calls a tool as an MCP client would; `None` for a tool that does not exist.
+pub(crate) fn call_tool(commands: &dyn Commands, name: &str, arguments: &Value) -> Option<Value> {
+    tools::call(commands, name, arguments)
+}
 
 /// The MCP server of one platform.
 pub struct McpServer {
@@ -134,7 +238,7 @@ impl McpServer {
                     .get("arguments")
                     .cloned()
                     .unwrap_or_else(|| json!({}));
-                match tools::call(&self.platform, name, &arguments) {
+                match tools::call(self.platform.as_ref(), name, &arguments) {
                     Some(answer) => result(&id, answer),
                     None => error(&id, code::INVALID_PARAMS, format!("unknown tool `{name}`")),
                 }

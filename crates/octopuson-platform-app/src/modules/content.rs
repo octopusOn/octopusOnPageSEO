@@ -7,7 +7,8 @@
 //! program's own crawler, measured as the SERP Checker measures them. Pages and drafts are
 //! scored against what was read (`score_content`), free. Writing a brief or improvements
 //! (`start_content_writing`) and drafting a reply to a review (`draft_review_reply`) ask
-//! Claude, ChatGPT or Gemini with the user's own key; credits do not write yet.
+//! Claude, ChatGPT or Gemini with the user's own key, or the OpenAI-compatible server the user
+//! set (OpenRouter, Ollama, LM Studio); credits do not write yet.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -16,6 +17,7 @@ use std::time::Duration;
 use octopuson_cloud::Via;
 use octopuson_crawl::{AgentPreset, Fetcher};
 use octopuson_dataforseo::{Client, serp};
+use octopuson_llm::compatible::{self, Server};
 use octopuson_llm::{Engine, Writing};
 use octopuson_net::CrawlFetcher;
 use octopuson_platform::{
@@ -30,10 +32,11 @@ use crate::content::{
     improvement_instructions, improvement_material, internal_links, read_page, reply_instructions,
     reply_material, score_page, signals_of_draft,
 };
-use crate::fetch::{Estimate, Paid, Reply};
+use crate::fetch::{Answered, Estimate, Paid, Reply};
 use crate::jobs::{JobControl, JobDone, JobStatus};
 use crate::router::{Context, Router};
 use crate::sources::LLM_KEY;
+use crate::writing_server::{self, WritingServer};
 use crate::{AppError, Host, Workspace, now};
 
 /// Module id, in spending records.
@@ -69,8 +72,28 @@ const WRITING_TOKENS: u32 = 16_000;
 /// Longest answer of an assistant drafting a reply, tokens (thinking included).
 const REPLY_TOKENS: u32 = 4_000;
 
-/// Assistants that write, in the order offered.
-const WRITERS: [Engine; 3] = [Engine::Claude, Engine::ChatGpt, Engine::Gemini];
+/// Assistants that write, in the order offered; the user's own server comes after them.
+pub(super) const WRITERS: [Engine; 3] = [Engine::Claude, Engine::ChatGpt, Engine::Gemini];
+
+/// Id of the user's OpenAI-compatible server among the writers.
+pub(super) const SERVER: &str = "server";
+
+/// Who writes: an assistant with the user's key, or the user's own server.
+#[derive(Debug, Clone)]
+pub(super) enum Pen {
+    Assistant(Engine),
+    Server(WritingServer),
+}
+
+impl Pen {
+    /// Its id among the writers (`claude`, `server`).
+    pub(super) const fn id(&self) -> &'static str {
+        match self {
+            Self::Assistant(engine) => engine.as_str(),
+            Self::Server(_) => SERVER,
+        }
+    }
+}
 
 #[derive(Debug, Deserialize)]
 struct ProjectAsk {
@@ -649,7 +672,7 @@ struct WriteAsk {
     /// The scored page or draft to improve.
     #[serde(default)]
     score_id: Option<i64>,
-    /// `claude`, `chatgpt` or `gemini`; the first ready when absent.
+    /// `claude`, `chatgpt`, `gemini` or `server`; the first ready when absent.
     #[serde(default)]
     engine: Option<String>,
 }
@@ -658,6 +681,9 @@ struct WriteAsk {
 #[derive(Debug, Serialize)]
 struct Writer {
     engine: &'static str,
+    /// The server's host for `server` (`openrouter.ai`, `localhost:11434`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
     model: String,
     /// Its key is entered.
     ready: bool,
@@ -674,7 +700,7 @@ struct WritingEstimate {
 }
 
 /// The model the project's AI settings chose for an assistant, or its default.
-fn model_for(workspace: &Workspace, project_id: i64, engine: Engine) -> String {
+pub(super) fn model_for(workspace: &Workspace, project_id: i64, engine: Engine) -> String {
     workspace
         .store()
         .ok()
@@ -684,19 +710,44 @@ fn model_for(workspace: &Workspace, project_id: i64, engine: Engine) -> String {
         .unwrap_or_else(|| engine.default_model().to_owned())
 }
 
+/// The project's memory, which every writing task carries in front of its material.
+fn memory_of(workspace: &Workspace, project_id: i64) -> Result<String, AppError> {
+    Ok(workspace.store()?.project_memory(project_id)?.text)
+}
+
+/// What each assistant would cost for `material_chars` of material and the project's memory.
 fn writers(workspace: &Workspace, project_id: i64, material_chars: usize) -> Vec<Writer> {
-    WRITERS
+    let memory_chars = memory_of(workspace, project_id).map_or(0, |memory| {
+        crate::content::with_memory(&memory, "").chars().count()
+    });
+    let material_chars = material_chars + memory_chars;
+    let mut writers: Vec<Writer> = WRITERS
         .iter()
         .map(|&engine| {
             let model = model_for(workspace, project_id, engine);
             Writer {
                 engine: engine.as_str(),
+                name: None,
                 usd: engine.writing_estimate_usd(&model, material_chars),
                 ready: workspace.own_ready(engine.provider()),
                 model,
             }
         })
-        .collect()
+        .collect();
+    let server = workspace.writing_server().ok().flatten();
+    writers.push(Writer {
+        engine: SERVER,
+        name: server.as_ref().map(WritingServer::label),
+        model: server
+            .as_ref()
+            .map(|server| server.model.clone())
+            .unwrap_or_default(),
+        ready: server.is_some(),
+        usd: server.as_ref().map_or(0.0, |server| {
+            compatible::writing_estimate_usd(server.prices(), material_chars)
+        }),
+    });
+    writers
 }
 
 /// The material and instructions of a writing task.
@@ -759,42 +810,103 @@ fn content_writing_estimate(
     })
 }
 
-/// The assistant asked: the one asked for, or the first whose key is entered.
-fn engine_for(workspace: &Workspace, asked: Option<&str>) -> Result<Engine, AppError> {
+/// Who writes: the one asked for, or the first assistant whose key is entered, then the
+/// user's own server.
+pub(super) fn engine_for(workspace: &Workspace, asked: Option<&str>) -> Result<Pen, AppError> {
+    let server = || workspace.writing_server().ok().flatten();
     if let Some(name) = asked.filter(|name| !name.is_empty()) {
+        if name == SERVER {
+            return server()
+                .map(Pen::Server)
+                .ok_or_else(|| AppError::NoSource(not_ready()));
+        }
         let engine = Engine::parse(name)
             .filter(|engine| engine.writes())
             .ok_or_else(|| {
                 AppError::Invalid(format!(
-                    "`{name}` does not write; choose Claude, ChatGPT or Gemini"
+                    "`{name}` does not write; choose Claude, ChatGPT, Gemini or your server"
                 ))
             })?;
         if !workspace.own_ready(engine.provider()) {
             return Err(AppError::NoSource(not_ready()));
         }
-        return Ok(engine);
+        return Ok(Pen::Assistant(engine));
     }
     WRITERS
         .into_iter()
         .find(|engine| workspace.own_ready(engine.provider()))
+        .map(Pen::Assistant)
+        .or_else(|| server().map(Pen::Server))
         .ok_or_else(|| AppError::NoSource(not_ready()))
 }
 
 fn not_ready() -> String {
-    "enter your own Claude, ChatGPT or Gemini API key to write with an assistant; writing on credits is not available yet".to_owned()
+    "enter your own Claude, ChatGPT or Gemini API key, or set an OpenAI-compatible server (OpenRouter, Ollama, LM Studio), to write with an assistant; writing on credits is not available yet".to_owned()
 }
 
-/// Asks `engine` to write: paid within the month's budget and recorded. The text, the model
-/// that wrote it and what it cost.
+/// Asks `pen` to write, with the project's memory in front of the material: paid within the
+/// month's budget and recorded. The text, the model that wrote it and what it cost.
 fn write_with(
     workspace: &Workspace,
     project_id: i64,
-    engine: Engine,
+    pen: &Pen,
     instructions: &str,
     material: &str,
     max_tokens: u32,
 ) -> Result<(String, String, f64), AppError> {
-    let model = model_for(workspace, project_id, engine);
+    let material = &crate::content::with_memory(&memory_of(workspace, project_id)?, material);
+    let model = match pen {
+        Pen::Assistant(engine) => model_for(workspace, project_id, *engine),
+        Pen::Server(server) => server.model.clone(),
+    };
+    let writing = Writing {
+        instructions,
+        material,
+        model: &model,
+        max_tokens,
+    };
+    let (answered, label) = match pen {
+        Pen::Assistant(engine) => (
+            ask_assistant(workspace, project_id, *engine, &writing)?,
+            engine.as_str().to_owned(),
+        ),
+        Pen::Server(server) => (
+            ask_server(workspace, project_id, server, &writing)?,
+            server.label(),
+        ),
+    };
+    let answer: octopuson_llm::Answer = answered
+        .result
+        .first()
+        .cloned()
+        .and_then(|value| serde_json::from_value(value).ok())
+        .unwrap_or_default();
+    if answer.text.trim().is_empty() {
+        return Err(AppError::Provider(format!("{label} wrote nothing")));
+    }
+    let model = match pen {
+        Pen::Assistant(_) => format!("{label}:{}", answer.model),
+        Pen::Server(_) => format!("{label} · {}", answer.model),
+    };
+    Ok((answer.text, model, answered.spent_usd))
+}
+
+/// An answer kept as the paid run records it.
+fn reply_of(answer: &octopuson_llm::Answer) -> Reply {
+    Reply {
+        result: vec![serde_json::to_value(answer).unwrap_or(Value::Null)],
+        cost_usd: answer.cost_usd,
+        charged_usd: None,
+    }
+}
+
+/// Has an assistant write with the user's own key.
+fn ask_assistant(
+    workspace: &Workspace,
+    project_id: i64,
+    engine: Engine,
+    writing: &Writing<'_>,
+) -> Result<Answered, AppError> {
     let session = workspace.paid_run(engine.provider())?;
     if session.via() != Via::Own {
         return Err(AppError::NoSource(not_ready()));
@@ -806,47 +918,53 @@ fn write_with(
         endpoint: engine.as_str(),
         class: CacheClass::Ai,
         project_id: Some(project_id),
-        task: json!({ "model": model }),
-        estimate_usd: engine.writing_estimate_usd(&model, material.chars().count()),
+        task: json!({ "model": writing.model }),
+        estimate_usd: engine.writing_estimate_usd(writing.model, writing.material.chars().count()),
     };
-    let answered = session.ask(&paid, |route| {
+    session.ask(&paid, |route| {
         let key = route.key(LLM_KEY)?;
-        let answer = octopuson_llm::write(
-            engine,
-            route.transport,
-            &key,
-            &Writing {
-                instructions,
-                material,
-                model: &model,
-                max_tokens,
+        let answer = octopuson_llm::write(engine, route.transport, &key, writing)
+            .map_err(super::ai::llm_error)?;
+        Ok(reply_of(&answer))
+    })
+}
+
+/// Has the user's own server write, with its key when one is saved for its address.
+fn ask_server(
+    workspace: &Workspace,
+    project_id: i64,
+    server: &WritingServer,
+    writing: &Writing<'_>,
+) -> Result<Answered, AppError> {
+    let session = workspace.paid_run(writing_server::ID)?;
+    let paid = Paid {
+        travels: false,
+        module: MODULE,
+        provider: writing_server::ID,
+        endpoint: "chat/completions",
+        class: CacheClass::Ai,
+        project_id: Some(project_id),
+        task: json!({ "model": server.model, "server": server.label() }),
+        estimate_usd: compatible::writing_estimate_usd(
+            server.prices(),
+            writing.material.chars().count(),
+        ),
+    };
+    let key = workspace.own_secret(writing_server::ID, LLM_KEY);
+    let transport = workspace.writing_transport(server)?;
+    session.ask(&paid, |_| {
+        let answer = compatible::write(
+            transport.as_ref(),
+            &Server {
+                base_url: &server.base_url,
+                key: key.as_deref(),
+                prices: server.prices(),
             },
+            writing,
         )
         .map_err(super::ai::llm_error)?;
-        let cost = answer.cost_usd;
-        Ok(Reply {
-            result: vec![serde_json::to_value(answer).unwrap_or(Value::Null)],
-            cost_usd: cost,
-            charged_usd: None,
-        })
-    })?;
-    let answer: octopuson_llm::Answer = answered
-        .result
-        .first()
-        .cloned()
-        .and_then(|value| serde_json::from_value(value).ok())
-        .unwrap_or_default();
-    if answer.text.trim().is_empty() {
-        return Err(AppError::Provider(format!(
-            "{} wrote nothing",
-            engine.as_str()
-        )));
-    }
-    Ok((
-        answer.text,
-        format!("{}:{}", engine.as_str(), answer.model),
-        answered.spent_usd,
-    ))
+        Ok(reply_of(&answer))
+    })
 }
 
 fn start_content_writing(context: &Context<'_>, ask: WriteAsk) -> Result<String, AppError> {
@@ -864,12 +982,12 @@ fn start_content_writing(context: &Context<'_>, ask: WriteAsk) -> Result<String,
         &row.keyword,
         Some(row.project_id),
         move |control| {
-            control.progress(engine.as_str(), 0, 1);
+            control.progress(engine.id(), 0, 1);
             let (row, material, instructions) = writing_of(&shared, &ask)?;
             let (text, model, spent) = write_with(
                 &shared,
                 row.project_id,
-                engine,
+                &engine,
                 &instructions,
                 &material,
                 WRITING_TOKENS,
@@ -884,7 +1002,7 @@ fn start_content_writing(context: &Context<'_>, ask: WriteAsk) -> Result<String,
                     store.add_content_cost(row.id, spent, &now())?;
                 }
             }
-            control.progress(engine.as_str(), 1, 1);
+            control.progress(engine.id(), 1, 1);
             Ok(JobDone {
                 status: JobStatus::Done,
                 result: Some(json!({ "brief_id": row.id, "task": ask.task, "cost_usd": spent })),
@@ -947,7 +1065,7 @@ fn draft_review_reply(context: &Context<'_>, ask: ReplyAsk) -> Result<Drafted, A
     let (text, model, cost_usd) = write_with(
         workspace,
         project.id,
-        engine,
+        &engine,
         &reply_instructions(&project.language),
         &material,
         REPLY_TOKENS,

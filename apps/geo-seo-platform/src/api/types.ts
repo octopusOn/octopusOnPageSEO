@@ -79,7 +79,22 @@ export interface Settings {
   proxy?: string;
   /** Always ask providers anew: no discounted answers kept by the gateway. */
   fresh_only?: boolean;
+  /** The OpenAI-compatible server AI writing can use. */
+  writing_server?: WritingServer | null;
 }
+
+/** A server speaking OpenAI's Chat Completions API (OpenRouter, Ollama, LM Studio). */
+export interface WritingServer {
+  /** Requests go to `{base_url}/chat/completions`. */
+  base_url: string;
+  model: string;
+  /** US dollars per million tokens, for answers that do not say their cost. */
+  input_usd_per_million: number;
+  output_usd_per_million: number;
+}
+
+/** Source id of the writing server. */
+export const WRITING_SERVER = "openai-compatible";
 
 export interface ProjectSpec {
   name: string;
@@ -411,6 +426,29 @@ export interface KeywordListRow {
   name: string;
   keywords: number;
   created_at: string;
+}
+
+/** Why a search is suggested: Search Console ranks 4–6 or on page two, words many searches share, a main page's heading. */
+export type SearchSuggestionReason = "close_to_top_three" | "close_to_page_one" | "search_topic" | "site_page";
+
+/** A short search worth researching, free from what the project holds. */
+export interface SearchSuggestion {
+  keyword: string;
+  reason: SearchSuggestionReason;
+  /** Average position in Search Console. */
+  position?: number;
+  impressions?: number;
+  /** Searches sharing the topic. */
+  searches?: number;
+  /** The page whose heading it is. */
+  url?: string;
+}
+
+/** Suggested searches, and whether Search Console and a site audit fed them. */
+export interface SuggestedSearches {
+  suggestions: SearchSuggestion[];
+  search_console: boolean;
+  audit: boolean;
 }
 
 /** The project's IndexNow key and where its site serves it. */
@@ -2318,11 +2356,13 @@ export interface CheckerRow {
   scored_at: string | null;
 }
 
-export type WriterEngine = "claude" | "chatgpt" | "gemini";
+export type WriterEngine = "claude" | "chatgpt" | "gemini" | "server";
 
-/** An assistant that can write with the user's own key. */
+/** An assistant that can write with the user's own key, or the user's own server. */
 export interface Writer {
   engine: WriterEngine;
+  /** The server's host, for `server` (`openrouter.ai`, `localhost:11434`). */
+  name?: string;
   model: string;
   ready: boolean;
   usd: number;
@@ -2558,6 +2598,15 @@ export interface DatedValue {
   value: number | null;
 }
 
+/** What the project's people and assistants keep about its business (Markdown). */
+export interface ProjectMemory {
+  text: string;
+  updated_at: string | null;
+}
+
+/** Most characters a project's memory holds. */
+export const MAX_MEMORY = 20_000;
+
 export interface ProjectDashboard {
   project: ProjectRow;
   organic: { metrics: { keywords: number; traffic: number; traffic_value_usd: number; pos_1: number; pos_2_3: number; pos_4_10: number }; fetched_at: string; traffic: DatedValue[]; keywords: DatedValue[] } | null;
@@ -2647,4 +2696,71 @@ export interface AlertSetup {
   /** What the weekly link check costs, list price. */
   links_usd: number;
   links_estimate: Estimate | null;
+}
+
+/** A writer the assistant chat can answer with: the same as AI writing's. */
+export interface ChatWriter {
+  engine: WriterEngine;
+  /** The server's host, for `server`. */
+  name?: string;
+  model: string;
+  ready: boolean;
+}
+
+/** A chat as the list shows it. */
+export interface ChatSummary {
+  id: number;
+  project_id: number;
+  /** The first question. */
+  title: string;
+  /** A call waits for the user's approval. */
+  waiting: boolean;
+  updated_at: string;
+}
+
+/** The chat panel's start: the writers, the project's chats and the job answering in it. */
+export interface ChatSetup {
+  writers: ChatWriter[];
+  chats: ChatSummary[];
+  running?: string;
+}
+
+export type ChatToolOutcome = "done" | "kept" | "bought" | "started" | "failed" | "declined";
+
+/** A call waiting for the user, with its price (0 for a free change). */
+export interface ChatAsked {
+  id: string;
+  name: string;
+  title: string;
+  arguments: Record<string, unknown> | null;
+  usd: number;
+  /** It changes something; otherwise it buys data. */
+  action: boolean;
+}
+
+/** A message of a chat. */
+export type ChatEntry =
+  | { kind: "user"; text: string; at: string }
+  | { kind: "assistant"; text: string; at: string }
+  | { kind: "tool"; name: string; title: string; outcome: ChatToolOutcome; usd?: number; at: string }
+  | { kind: "approval"; calls: ChatAsked[]; usd: number; decision?: "approved" | "skipped"; at: string }
+  | { kind: "turn"; writer: string; model: string; rounds: number; cost_usd: number; data_usd: number; stopped?: "limit" | "truncated" | "cancelled"; at: string }
+  | { kind: "error"; message: string; code: ErrorCode; at: string };
+
+/** A whole chat. */
+export interface ChatView {
+  id: number;
+  project_id: number;
+  title: string;
+  messages: ChatEntry[];
+  waiting: boolean;
+  /** The job answering in it. */
+  running?: string;
+  updated_at: string;
+}
+
+/** A turn started: its chat and job. */
+export interface ChatStarted {
+  chat_id: number;
+  job_id: string;
 }

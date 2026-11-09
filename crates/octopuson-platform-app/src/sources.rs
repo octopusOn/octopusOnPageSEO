@@ -77,6 +77,16 @@ pub const PROVIDERS: &[ProviderDef] = &[
         signup_url: "https://www.perplexity.ai/account/api",
     },
     ProviderDef {
+        id: crate::writing_server::ID,
+        secrets_of: crate::writing_server::ID,
+        name: "OpenAI-compatible server",
+        // The server the user sets ([`Workspace::origins_of`]).
+        origins: &[],
+        secrets: &[LLM_KEY],
+        modules: &["content"],
+        signup_url: "https://openrouter.ai/settings/keys",
+    },
+    ProviderDef {
         id: crate::modules::vitals::PROVIDER,
         secrets_of: crate::modules::vitals::PROVIDER,
         name: "Google PageSpeed & CrUX",
@@ -207,6 +217,25 @@ pub struct SourceUnits {
 }
 
 impl Workspace {
+    /// The addresses a source's keys are bound to: for the writing server, the origin of the
+    /// server the user set (none until one is set).
+    pub(crate) fn origins_of(&self, definition: &ProviderDef) -> Vec<String> {
+        if definition.id == crate::writing_server::ID {
+            return self
+                .writing_server()
+                .ok()
+                .flatten()
+                .and_then(|server| server.origin())
+                .into_iter()
+                .collect();
+        }
+        definition
+            .origins
+            .iter()
+            .map(|origin| (*origin).to_owned())
+            .collect()
+    }
+
     /// Every paid source with its keys and how it is paid now.
     ///
     /// # Errors
@@ -218,17 +247,15 @@ impl Workspace {
         let month = month();
         let mut providers = Vec::with_capacity(PROVIDERS.len());
         for definition in PROVIDERS {
+            let origins = self.origins_of(definition);
+            let origins: Vec<&str> = origins.iter().map(String::as_str).collect();
             let keys = definition
                 .secrets
                 .iter()
                 .map(|name| {
                     Ok(KeyInfo {
                         name: (*name).to_owned(),
-                        state: self.secrets.state(
-                            definition.secrets_of,
-                            name,
-                            definition.origins,
-                        )?,
+                        state: self.secrets.state(definition.secrets_of, name, &origins)?,
                     })
                 })
                 .collect::<Result<Vec<_>, AppError>>()?;
@@ -286,8 +313,16 @@ impl Workspace {
                 definition.name
             )));
         }
+        let origins = self.origins_of(definition);
+        if origins.is_empty() {
+            return Err(AppError::Invalid(format!(
+                "{}: save the server's address first",
+                definition.name
+            )));
+        }
+        let origins: Vec<&str> = origins.iter().map(String::as_str).collect();
         self.secrets
-            .set(definition.secrets_of, name, value, definition.origins)?;
+            .set(definition.secrets_of, name, value, &origins)?;
         Ok(())
     }
 

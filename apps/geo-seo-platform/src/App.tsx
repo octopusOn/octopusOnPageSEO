@@ -27,6 +27,7 @@ import { LocalSeo } from "./modules/local/LocalSeo";
 import { Content } from "./modules/content/Content";
 import { ProjectPage } from "./modules/project/ProjectPage";
 import { AlertBell } from "./modules/alerts/AlertBell";
+import { AssistantButton, AssistantPanel } from "./modules/assistant/Assistant";
 import { moduleOf } from "./modules/registry";
 import { GlobalSearch } from "./modules/shell/GlobalSearch";
 import { Sidebar } from "./modules/shell/Sidebar";
@@ -43,6 +44,8 @@ export function App({ mode }: { mode: Mode }) {
   const [route, go] = useRoute();
   const [toast, setToast] = useState<{ text: string; error: boolean; report?: string } | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
+  const [assistant, setAssistant] = useState(false);
+  const closeAssistant = useCallback(() => setAssistant(false), []);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const notify = useCallback((text: string, error = false) => {
     setToast({ text, error });
@@ -94,6 +97,8 @@ export function App({ mode }: { mode: Mode }) {
         return;
       }
       queryClient.setQueryData<Job[]>(["jobs"], (old) => mergeJob(old ?? [], job));
+      // The assistant's turn shows as it goes.
+      if (job.kind === "chat") void queryClient.invalidateQueries({ queryKey: ["chat"] });
       if (job.status === "running") return;
       // Any finished work can change what is worth doing next.
       void queryClient.invalidateQueries({ queryKey: ["opportunities"] });
@@ -137,6 +142,13 @@ export function App({ mode }: { mode: Mode }) {
       }
       if (job.kind === "link-watch") {
         void queryClient.invalidateQueries({ queryKey: ["backlinks"] });
+        refreshSpending(queryClient);
+      }
+      if (job.kind === "chat") {
+        // The assistant may have bought data, remembered a note or tracked keywords.
+        void queryClient.invalidateQueries({ queryKey: ["project-memory"] });
+        void queryClient.invalidateQueries({ queryKey: ["rank"] });
+        void queryClient.invalidateQueries({ queryKey: ["overview"] });
         refreshSpending(queryClient);
       }
       if (job.kind === "report-email") {
@@ -231,6 +243,7 @@ export function App({ mode }: { mode: Mode }) {
           version={info.data?.version}
           onPage={(page) => go({ page, project: project?.id ?? null })}
           projects={projects.data ?? []}
+          assistant={project ? <AssistantButton open={assistant} onToggle={() => setAssistant((open) => !open)} /> : undefined}
           onProject={(id) => go({ page: entry.project ? route.page : "dashboard", project: id, params: route.params.tab ? { tab: route.params.tab } : {} })}
         />
         <main className="oc-work" id="main">
@@ -245,6 +258,7 @@ export function App({ mode }: { mode: Mode }) {
               )}
             </span>
             <div className="titlebar-tools">
+              {project && <AssistantButton open={assistant} onToggle={() => setAssistant((open) => !open)} />}
               <GlobalSearch />
               <AlertBell />
             </div>
@@ -293,6 +307,7 @@ export function App({ mode }: { mode: Mode }) {
             onFailed={(message) => notify(message, true)}
           />
         )}
+        {assistant && project && <AssistantPanel key={project.id} project={project} onClose={closeAssistant} />}
         {mode === "desktop" && <SyncChoiceDialog />}
       </div>
     </ShellContext.Provider>

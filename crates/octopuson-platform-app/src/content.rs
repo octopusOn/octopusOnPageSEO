@@ -791,6 +791,22 @@ pub(crate) fn improvement_instructions(language: &str) -> String {
     )
 }
 
+/// The project's memory in front of a writing task's material, so the assistant writes with what
+/// the business is, whom it serves, how it speaks and what was decided; the material alone when
+/// the memory is empty.
+pub(crate) fn with_memory(memory: &str, material: &str) -> String {
+    let memory = memory.trim();
+    if memory.is_empty() {
+        return material.to_owned();
+    }
+    format!(
+        "# About the business
+(The business's own notes. Follow them on facts, audience and \
+         tone; where they disagree with the rest of the material, they win. Do not quote them.)\n\n\
+         {memory}\n\n---\n\n{material}"
+    )
+}
+
 /// What an assistant drafts a reply to a review from.
 pub(crate) fn reply_material(
     business: &str,
@@ -825,6 +841,14 @@ pub(crate) fn reply_instructions(language: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_memory_goes_in_front_of_the_material() {
+        assert_eq!(with_memory("  \n ", "# Keyword: x"), "# Keyword: x");
+        let material = with_memory(" Sells shoes.\nTone: warm. ", "# Keyword: x");
+        assert!(material.starts_with("# About the business\n"));
+        assert!(material.contains("\n\nSells shoes.\nTone: warm.\n\n---\n\n# Keyword: x"));
+    }
 
     #[test]
     fn a_markdown_draft_reads_as_a_page() {

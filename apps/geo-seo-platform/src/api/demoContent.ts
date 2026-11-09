@@ -5,7 +5,7 @@
 // the score moves.
 
 import { CallError } from "./transport";
-import type { BriefSummary, BriefView, CheckerRow, ContentBrief, ContentScore, ContentScoreRow, ScoredContent, Writer } from "./types";
+import type { BriefSummary, BriefView, ChatSetup, ChatView, CheckerRow, ContentBrief, ContentScore, ContentScoreRow, ScoredContent, Writer } from "./types";
 
 const ago = (days: number, hour = 9) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 11) + `${String(hour).padStart(2, "0")}:00:00Z`;
 
@@ -265,6 +265,15 @@ const WRITERS: Writer[] = [
   { engine: "gemini", model: "gemini-3.8-flash", ready: false, usd: 0.01 },
 ];
 
+/** The writing server set on the sample Sources page, if any. */
+let server: { name: string; model: string } | null = null;
+
+export function setDemoWritingServer(next: { name: string; model: string } | null) {
+  server = next;
+}
+
+const writers = (): Writer[] => [...WRITERS, { engine: "server", ...(server ? { name: server.name } : {}), model: server?.model ?? "", ready: server !== null, usd: 0 }];
+
 const summary = (brief: BriefView): BriefSummary => ({
   id: brief.id,
   keyword: brief.keyword,
@@ -280,6 +289,72 @@ const summary = (brief: BriefView): BriefSummary => ({
   written: brief.ai_text !== null,
   cost_usd: brief.cost_usd,
 });
+
+/** Sample chats of the first project: one answered with a tool, one waiting for approval. */
+let chats: ChatView[] = [
+  {
+    id: 2,
+    project_id: 1,
+    title: "Rakibim rival.com ne kadar trafik alıyor?",
+    waiting: true,
+    updated_at: "2026-11-09T09:40:00Z",
+    messages: [
+      { kind: "user", text: "Rakibim rival.com ne kadar trafik alıyor?", at: "2026-11-09T09:39:00Z" },
+      { kind: "assistant", text: "rival.com için kayıtlı veri yok; güncel organik trafiğini almam gerekiyor.", at: "2026-11-09T09:39:20Z" },
+      {
+        kind: "approval",
+        calls: [
+          { id: "toolu_2", name: "domain_overview", title: "Domain overview", arguments: { domain: "rival.com" }, usd: 0.0132, action: false },
+          { id: "toolu_3", name: "remember", title: "Remember", arguments: { note: "Ana rakip: rival.com" }, usd: 0, action: true },
+        ],
+        usd: 0.0132,
+        at: "2026-11-09T09:39:25Z",
+      },
+    ],
+  },
+  {
+    id: 1,
+    project_id: 1,
+    title: "Bu hafta neler değişti?",
+    waiting: false,
+    updated_at: "2026-11-09T09:12:00Z",
+    messages: [
+      { kind: "user", text: "Bu hafta neler değişti?", at: "2026-11-09T09:10:00Z" },
+      { kind: "tool", name: "project_dashboard", title: "Project dashboard", outcome: "done", at: "2026-11-09T09:10:08Z" },
+      { kind: "tool", name: "rank_report", title: "Rank report", outcome: "done", at: "2026-11-09T09:10:09Z" },
+      {
+        kind: "assistant",
+        text: "Bu hafta **3 kelime yükseldi**, 1 kelime düştü. Organik tıklamalar geçen haftaya göre **%12 arttı**.\n\n| Kelime | Önce | Şimdi |\n|---|---|---|\n| koşu ayakkabısı | 9 | 5 |\n| beyaz sneaker | 14 | 8 |\n| kışlık bot | 6 | 11 |\n\nÖneriler:\n1. *kışlık bot* sayfasının başlığını sezona göre güncelleyin.\n2. *beyaz sneaker* ilk 5'e çok yakın: iç linkleri artırın.",
+        at: "2026-11-09T09:10:30Z",
+      },
+      { kind: "turn", writer: "claude", model: "claude-opus-5-5", rounds: 2, cost_usd: 0.031, data_usd: 0, at: "2026-11-09T09:10:30Z" },
+    ],
+  },
+];
+
+/** The assistant chat on sample data: the chats can be read and deleted; asking needs the program. */
+export function chatDemo(command: string, args: Record<string, unknown>): unknown {
+  switch (command) {
+    case "chat_setup":
+      return {
+        writers: writers().map(({ engine, name, model, ready }) => ({ engine, ...(name ? { name } : {}), model, ready })),
+        chats: chats.filter((chat) => chat.project_id === Number(args.project_id)).map(({ id, project_id, title, waiting, updated_at }) => ({ id, project_id, title, waiting, updated_at })),
+      } satisfies ChatSetup;
+    case "chat": {
+      const chat = chats.find((row) => row.id === Number(args.chat_id));
+      if (!chat) throw new CallError({ code: "not_found", message: `chat ${String(args.chat_id)}` });
+      return chat;
+    }
+    case "delete_chat":
+      chats = chats.filter((row) => row.id !== Number(args.chat_id));
+      return null;
+    case "send_chat":
+    case "answer_chat":
+      throw new CallError({ code: "unsupported", message: "Sample data: open the program to chat with your own key." });
+    default:
+      return undefined;
+  }
+}
 
 export function contentDemo(command: string, args: Record<string, unknown>): unknown {
   switch (command) {
@@ -318,9 +393,9 @@ export function contentDemo(command: string, args: Record<string, unknown>): unk
     case "content_pages":
       return Number(args.project_id) === 1 ? PAGES : [];
     case "content_writing_estimate":
-      return { writers: WRITERS, material_chars: 9_800 };
+      return { writers: writers(), material_chars: 9_800 };
     case "reply_estimate":
-      return WRITERS;
+      return writers();
     case "start_content_writing":
       throw new CallError({ code: "unsupported", message: "Sample data: open the program to write with your own key." });
     case "draft_review_reply":

@@ -6,6 +6,7 @@ use std::path::Path;
 use octopuson_cloud::SourceMode;
 use serde::{Deserialize, Serialize};
 
+use crate::writing_server::WritingServer;
 use crate::{AppError, Host, Workspace};
 
 /// File name in the data folder.
@@ -34,6 +35,10 @@ pub struct Settings {
     /// IndexNow keys by project domain (`example.com`); the site serves each at its root.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub indexnow_keys: BTreeMap<String, String>,
+    /// A server speaking OpenAI's Chat Completions API that AI writing can use (OpenRouter,
+    /// Ollama, LM Studio).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub writing_server: Option<WritingServer>,
 }
 
 impl Settings {
@@ -81,6 +86,10 @@ impl Settings {
                 "proxy: the web version sends requests from its own server".to_owned(),
             ));
         }
+        self.writing_server = self
+            .writing_server
+            .map(|server| server.checked(host))
+            .transpose()?;
         Ok(self)
     }
 

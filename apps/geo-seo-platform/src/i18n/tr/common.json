@@ -103,6 +103,7 @@
   "leadContent": "Kelime için içerik brief'i, yazdıkça puanlanan editör ve sayfalarınızı ilk 10'a göre denetleme; isteğe bağlı yapay zekâ ile.",
   "jobContentBrief": "İçerik brief'i: {name}",
   "jobContentWriting": "Yapay zekâ yazıyor: {name}",
+  "jobChat": "Asistan yanıtlıyor: {name}",
   "jobWebVitals": "Core Web Vitals: {name}",
   "navProject": "Proje paneli",
   "leadProject": "Projenin tüm modüllerdeki durumu, önce yapılacaklar, sıradaki işler ve bu ayki harcama.",

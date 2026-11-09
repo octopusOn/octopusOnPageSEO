@@ -39,6 +39,39 @@ function BlockView({ block }: { block: Block }) {
       );
     case "rule":
       return <hr />;
+    case "table": {
+      const rows = block.rows ?? [];
+      const [first, ...rest] = rows;
+      const body = block.head ? rest : rows;
+      return (
+        <div className="md-table">
+          <table>
+            {block.head && first && (
+              <thead>
+                <tr>
+                  {first.map((cell, index) => (
+                    <th key={index}>
+                      <Inline text={cell} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {body.map((row, index) => (
+                <tr key={index}>
+                  {row.map((cell, column) => (
+                    <td key={column}>
+                      <Inline text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
     default:
       return (
         <p>

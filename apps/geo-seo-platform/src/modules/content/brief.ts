@@ -20,19 +20,30 @@ export function rangePlace(value: number, spread: Spread | null): "below" | "wit
 }
 
 export interface Block {
-  kind: "heading" | "item" | "number" | "paragraph" | "quote" | "rule";
+  kind: "heading" | "item" | "number" | "paragraph" | "quote" | "rule" | "table";
   /** Heading level, or the list item's depth (0 at the margin). */
   level: number;
   text: string;
+  /** A table's cells, row by row; the first row is its head when `head` is set. */
+  rows?: string[][];
+  head?: boolean;
 }
 
-/** Markdown read into blocks: headings, list items, quotes, rules and paragraphs. */
+/** The cells of a table row (`| a | b |`). */
+function cellsOf(line: string): string[] {
+  return line.replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+}
+
+/** Markdown read into blocks: headings, list items, quotes, rules, tables and paragraphs. */
 export function markdownBlocks(text: string): Block[] {
   const blocks: Block[] = [];
   let paragraph: string[] = [];
+  let table: { rows: string[][]; head: boolean } | null = null;
   const flush = () => {
     if (paragraph.length) blocks.push({ kind: "paragraph", level: 0, text: paragraph.join(" ") });
     paragraph = [];
+    if (table?.rows.length) blocks.push({ kind: "table", level: 0, text: "", rows: table.rows, head: table.head });
+    table = null;
   };
   for (const raw of text.replace(/\r\n?/g, "\n").split("\n")) {
     const line = raw.trimEnd();
@@ -41,6 +52,17 @@ export function markdownBlocks(text: string): Block[] {
       flush();
       continue;
     }
+    if (trimmed.startsWith("|")) {
+      if (!table) {
+        flush();
+        table = { rows: [], head: false };
+      }
+      // The line under the head (`|---|:--:|`) only marks it.
+      if (/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(trimmed)) table.head = table.rows.length === 1;
+      else table.rows.push(cellsOf(trimmed));
+      continue;
+    }
+    if (table) flush();
     const heading = /^(#{1,6})\s+(.*)$/.exec(trimmed);
     const item = /^(\s*)[-*+]\s+(.*)$/.exec(line);
     const number = /^(\s*)\d+[.)]\s+(.*)$/.exec(line);

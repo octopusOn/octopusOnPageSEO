@@ -73,9 +73,14 @@ fn every_module_registers_its_commands() {
         "list_projects",
         "create_project",
         "update_project",
+        "project_memory",
+        "save_project_memory",
+        "note_project_memory",
         "delete_project",
         "list_providers",
         "set_key",
+        "save_writing_server",
+        "check_writing_server",
         "remove_key",
         "set_source_mode",
         "set_budget",
@@ -96,6 +101,12 @@ fn every_module_registers_its_commands() {
         "get_keywords",
         "fetch_keywords",
         "keyword_autocomplete",
+        "suggested_searches",
+        "chat_setup",
+        "chat",
+        "send_chat",
+        "answer_chat",
+        "delete_chat",
         "keyword_lists",
         "add_to_keyword_list",
         "cluster_keyword_list",
@@ -1113,6 +1124,69 @@ fn wordstat_runs_on_the_yandex_cloud_keys() {
     assert_eq!(body["folderId"], "b1gfolder");
     let usage = call(&platform, "usage", Value::Null);
     assert_eq!(usage[0]["provider"], "wordstat");
+}
+
+#[test]
+fn searches_are_suggested_free_from_search_console() {
+    use octopuson_platform::{GscData, Period, SearchKind, SearchRow};
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(FakeTransport::new());
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    let empty = call(&platform, "suggested_searches", json!({ "project_id": id }));
+    assert_eq!(
+        empty,
+        json!({ "suggestions": [], "search_console": false, "audit": false })
+    );
+
+    let row = |key: &str, impressions: f64, position: f64| {
+        (
+            SearchKind::Query,
+            Period::Now,
+            SearchRow {
+                key: key.to_owned(),
+                clicks: impressions / 100.0,
+                impressions,
+                position,
+            },
+        )
+    };
+    platform
+        .workspace()
+        .store()
+        .unwrap()
+        .replace_gsc_data(
+            id,
+            &GscData {
+                search: vec![
+                    row("beyaz sneaker", 9_000.0, 4.6),
+                    row("example ayakkabı", 4_000.0, 5.0),
+                    row("rival ayakkabı", 5_000.0, 5.0),
+                    row("kışlık bot", 6_000.0, 14.0),
+                    row("spor ayakkabı", 30_000.0, 8.0),
+                    row("koşu ayakkabısı erkek", 900.0, 30.0),
+                    row("koşu ayakkabısı kadın", 800.0, 30.0),
+                    row("trail koşu ayakkabısı", 700.0, 30.0),
+                ],
+                query_pages: Vec::new(),
+                traffic: Vec::new(),
+            },
+        )
+        .unwrap();
+    let suggested = call(&platform, "suggested_searches", json!({ "project_id": id }));
+    assert_eq!(suggested["search_console"], true);
+    assert_eq!(suggested["audit"], false);
+    assert_eq!(
+        suggested["suggestions"],
+        json!([
+            { "keyword": "beyaz sneaker", "reason": "close_to_top_three", "position": 4.6, "impressions": 9000.0 },
+            { "keyword": "kışlık bot", "reason": "close_to_page_one", "position": 14.0, "impressions": 6000.0 },
+            { "keyword": "koşu ayakkabısı", "reason": "search_topic", "impressions": 2400.0, "searches": 3 },
+        ])
+    );
+    assert_eq!(call(&platform, "usage", Value::Null), json!([]));
+    assert_eq!(transport.requests().len(), 0);
+    assert!(crate::modules::reads_only("suggested_searches"));
 }
 
 #[test]
@@ -4297,6 +4371,20 @@ fn a_reply_to_a_review_is_drafted_with_the_users_key() {
         error(&platform, "draft_review_reply", ask.clone()),
         ErrorCode::NoSource
     );
+    let bare = call(&platform, "reply_estimate", json!({ "project_id": id }))[0]["usd"]
+        .as_f64()
+        .unwrap();
+    call(
+        &platform,
+        "save_project_memory",
+        json!({ "project_id": id, "text": "Ton: sıcak, \"siz\" diye hitap.\n".to_owned() + &"Kahve çekirdekleri her sabah taze kavrulur. ".repeat(40) }),
+    );
+    assert!(
+        call(&platform, "reply_estimate", json!({ "project_id": id }))[0]["usd"]
+            .as_f64()
+            .unwrap()
+            > bare
+    );
     call(
         &platform,
         "set_key",
@@ -4312,6 +4400,9 @@ fn a_reply_to_a_review_is_drafted_with_the_users_key() {
         serde_json::from_slice(transport.requests()[0].body.as_deref().unwrap()).unwrap();
     let material = body["messages"][0]["content"].as_str().unwrap();
     assert!(material.contains("Örnek Kahve") && material.contains("2 of 5 stars"));
+    // The project's memory comes first, so the reply speaks in the business's tone.
+    assert!(material.starts_with("# About the business"), "{material}");
+    assert!(material.find("Ton: sıcak").unwrap() < material.find("Örnek Kahve").unwrap());
     assert_eq!(
         error(
             &platform,
@@ -4319,6 +4410,199 @@ fn a_reply_to_a_review_is_drafted_with_the_users_key() {
             json!({ "project_id": id, "review_id": "nope" })
         ),
         ErrorCode::NotFound
+    );
+}
+
+#[test]
+#[allow(clippy::too_many_lines)] // settings, key, models, a reply and the web's limits
+fn a_reply_is_drafted_on_the_users_own_server() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(
+        FakeTransport::new()
+            .reply(
+                200,
+                json!({ "data": [{ "id": "qwen3:14b" }, { "id": "llama3.3:70b" }] }).to_string(),
+            )
+            .reply(
+                200,
+                json!({
+                    "model": "qwen3:14b",
+                    "choices": [{ "message": { "content": "<think>ok</think> Teşekkürler Ayşe Hanım!" } }],
+                    "usage": { "prompt_tokens": 2_000_000, "completion_tokens": 1_000_000 }
+                })
+                .to_string(),
+            ),
+    );
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    platform
+        .workspace()
+        .store()
+        .unwrap()
+        .save_local_reviews(
+            id,
+            &[octopuson_platform::LocalReviewRow {
+                review_id: "r-1".to_owned(),
+                rating: Some(5),
+                text: Some("Harika kahve.".to_owned()),
+                author: Some("Ayşe".to_owned()),
+                author_url: None,
+                url: None,
+                published_at: None,
+                owner_answer: None,
+                answered_at: None,
+                photos: 0,
+                local_guide: false,
+                first_seen: "2026-11-09T09:00:00Z".to_owned(),
+            }],
+            "2026-11-09T09:00:00Z",
+        )
+        .unwrap();
+    let server_of = |writers: &Value| -> Value {
+        writers
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|writer| writer["engine"] == "server")
+            .cloned()
+            .unwrap()
+    };
+    let before = call(&platform, "reply_estimate", json!({ "project_id": id }));
+    assert_eq!(server_of(&before)["ready"], false);
+    let ask = json!({ "project_id": id, "review_id": "r-1" });
+    assert_eq!(
+        error(&platform, "draft_review_reply", ask.clone()),
+        ErrorCode::NoSource
+    );
+    // A key needs the server's address first.
+    assert_eq!(
+        error(
+            &platform,
+            "set_key",
+            json!({ "provider": "openai-compatible", "name": "api_key", "value": "sk-local" })
+        ),
+        ErrorCode::Invalid
+    );
+    // On the desktop http is for a server nearby only.
+    assert_eq!(
+        error(
+            &platform,
+            "save_writing_server",
+            json!({ "server": { "base_url": "http://openrouter.ai/api/v1", "model": "m" } })
+        ),
+        ErrorCode::Invalid
+    );
+    let saved = call(
+        &platform,
+        "save_writing_server",
+        json!({ "server": { "base_url": "http://localhost:11434/v1/chat/completions", "model": " qwen3:14b ", "input_usd_per_million": 0.1, "output_usd_per_million": 0.3 } }),
+    );
+    assert_eq!(saved["base_url"], "http://localhost:11434/v1");
+    assert_eq!(saved["model"], "qwen3:14b");
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "openai-compatible", "name": "api_key", "value": "sk-local" }),
+    );
+    let providers = call(&platform, "list_providers", Value::Null);
+    let source = providers
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|provider| provider["id"] == "openai-compatible")
+        .unwrap();
+    assert_eq!(source["own_ready"], true);
+    assert_eq!(source["keys"][0]["state"], "saved");
+    assert_eq!(
+        call(&platform, "check_writing_server", Value::Null)["models"],
+        json!(["llama3.3:70b", "qwen3:14b"])
+    );
+    let after = call(&platform, "reply_estimate", json!({ "project_id": id }));
+    let server = server_of(&after);
+    assert_eq!(server["ready"], true);
+    assert_eq!(server["name"], "localhost:11434");
+    assert_eq!(server["model"], "qwen3:14b");
+    assert!(server["usd"].as_f64().unwrap() > 0.0);
+
+    // With no assistant key, the server writes.
+    let drafted = call(&platform, "draft_review_reply", ask.clone());
+    assert_eq!(drafted["text"], "Teşekkürler Ayşe Hanım!");
+    assert_eq!(drafted["model"], "localhost:11434 · qwen3:14b");
+    assert!((drafted["cost_usd"].as_f64().unwrap() - 0.5).abs() < 1e-9);
+    let requests = transport.requests();
+    let sent = &requests[1];
+    assert_eq!(sent.url, "http://localhost:11434/v1/chat/completions");
+    assert!(
+        sent.headers
+            .iter()
+            .any(|(name, value)| name == "authorization" && value == "Bearer sk-local")
+    );
+    let usage = call(&platform, "usage", Value::Null);
+    assert_eq!(usage[0]["provider"], "openai-compatible");
+
+    // Another address asks for the key again: it is never sent elsewhere.
+    call(
+        &platform,
+        "save_writing_server",
+        json!({ "server": { "base_url": "https://openrouter.ai/api/v1", "model": "qwen/qwen3-14b" } }),
+    );
+    let providers = call(&platform, "list_providers", Value::Null);
+    let source = providers
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|provider| provider["id"] == "openai-compatible")
+        .unwrap();
+    assert_eq!(source["keys"][0]["state"], "rebind");
+    assert_eq!(
+        platform
+            .workspace()
+            .own_secret("openai-compatible", "api_key"),
+        None
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "draft_review_reply",
+            json!({ "project_id": id, "review_id": "r-1", "engine": "claude" })
+        ),
+        ErrorCode::NoSource
+    );
+    call(&platform, "save_writing_server", json!({ "server": null }));
+    assert_eq!(
+        error(&platform, "draft_review_reply", ask),
+        ErrorCode::NoSource
+    );
+
+    // The web takes only public https servers.
+    let web_dir = tempfile::tempdir().unwrap();
+    let web = Platform::new(
+        workspace(web_dir.path(), Host::Web, &transport),
+        Arc::new(NoEvents),
+        Arc::new(|_| false),
+    );
+    for refused in [
+        "http://localhost:11434/v1",
+        "https://192.168.1.5/v1",
+        "http://openrouter.ai/api/v1",
+    ] {
+        assert_eq!(
+            error(
+                &web,
+                "save_writing_server",
+                json!({ "server": { "base_url": refused, "model": "m" } })
+            ),
+            ErrorCode::Invalid,
+            "{refused}"
+        );
+    }
+    assert_eq!(
+        call(
+            &web,
+            "save_writing_server",
+            json!({ "server": { "base_url": "https://openrouter.ai/api/v1", "model": "m" } })
+        )["base_url"],
+        "https://openrouter.ai/api/v1"
     );
 }
 
@@ -4991,6 +5275,77 @@ fn the_link_watch_reads_won_and_lost_sites_and_keeps_the_lost_ones_to_win_back()
 }
 
 #[test]
+fn a_projects_memory_is_saved_noted_and_read_by_assistants() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(FakeTransport::new());
+    let platform = Arc::new(platform(dir.path(), &transport));
+    let server = crate::mcp::McpServer::new(Arc::clone(&platform), "octopuson-platform");
+    let id = project(&platform);
+    assert_eq!(
+        call(&platform, "project_memory", json!({ "project_id": id }))["text"],
+        ""
+    );
+    let saved = call(
+        &platform,
+        "save_project_memory",
+        json!({ "project_id": id, "text": "  Sells running shoes in Turkey.\nTone: warm, no slang.  " }),
+    );
+    assert_eq!(
+        saved["text"],
+        "Sells running shoes in Turkey.\nTone: warm, no slang."
+    );
+    assert!(saved["updated_at"].is_string());
+
+    // An assistant reads it and adds a dated note.
+    let read = tool(&server, "project_memory", json!({ "project_id": id }));
+    assert_eq!(read["isError"], false, "{read}");
+    assert_eq!(
+        read["structuredContent"]["text"],
+        "Sells running shoes in Turkey.\nTone: warm, no slang."
+    );
+    let noted = tool(
+        &server,
+        "remember",
+        json!({ "project_id": id, "note": "Trail shoes   page\nwas rewritten." }),
+    );
+    assert_eq!(noted["isError"], false, "{noted}");
+    assert_eq!(noted["structuredContent"]["status"], "remembered");
+    let text = call(&platform, "project_memory", json!({ "project_id": id }))["text"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let last = text.lines().last().unwrap();
+    assert!(last.starts_with("- 20"), "{text}");
+    assert!(
+        last.ends_with(": Trail shoes page was rewritten."),
+        "{text}"
+    );
+    assert_eq!(
+        tool(
+            &server,
+            "remember",
+            json!({ "project_id": id, "note": "  " })
+        )["isError"],
+        true
+    );
+    assert_eq!(
+        tool(&server, "project_memory", json!({ "project_id": 999 }))["isError"],
+        true
+    );
+    // Empty forgets it.
+    assert_eq!(
+        call(
+            &platform,
+            "save_project_memory",
+            json!({ "project_id": id, "text": "" })
+        )["text"],
+        ""
+    );
+    assert!(crate::modules::reads_only("project_memory"));
+    assert!(!crate::modules::reads_only("note_project_memory"));
+}
+
+#[test]
 fn mcp_work_tools_read_the_project_and_price_every_action() {
     let dir = tempfile::tempdir().unwrap();
     let transport = Arc::new(FakeTransport::new());
@@ -5005,10 +5360,12 @@ fn mcp_work_tools_read_the_project_and_price_every_action() {
         .map(|tool| tool["name"].as_str().unwrap())
         .collect();
     let free = [
+        "project_memory",
         "project_dashboard",
         "opportunities",
         "alerts",
         "keyword_lists",
+        "suggested_searches",
         "content_briefs",
         "link_work",
         "core_web_vitals",
@@ -5636,4 +5993,328 @@ fn indexnow_keeps_a_key_checks_its_file_and_sends_the_sites_addresses() {
         json!({ "project_id": id, "key": null }),
     );
     assert_eq!(forgotten["key"], Value::Null);
+}
+
+fn claude_turn(content: &Value, stop: &str) -> String {
+    json!({
+        "model": "claude-opus-5-5",
+        "stop_reason": stop,
+        "content": content,
+        "usage": { "input_tokens": 3_000, "output_tokens": 100 }
+    })
+    .to_string()
+}
+
+fn kinds(chat: &Value) -> Vec<String> {
+    chat["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|message| message["kind"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+fn sent_body(transport: &FakeTransport, index: usize) -> Value {
+    serde_json::from_slice(transport.requests()[index].body.as_deref().unwrap()).unwrap()
+}
+
+#[test]
+#[allow(clippy::too_many_lines)] // a turn with a tool, then a second question
+fn the_assistant_reads_free_data_with_the_users_key_and_answers_in_the_chat() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(
+        FakeTransport::new()
+            .reply(
+                200,
+                claude_turn(
+                    &json!([
+                        { "type": "thinking", "thinking": "Hafızaya bakmalıyım.", "signature": "s" },
+                        { "type": "text", "text": "Proje hafızasına bakıyorum." },
+                        { "type": "tool_use", "id": "toolu_1", "name": "project_memory", "input": {} }
+                    ]),
+                    "tool_use",
+                ),
+            )
+            .reply(200, claude_turn(&json!([{ "type": "text", "text": "Hedef kitleniz koşucular." }]), "end_turn"))
+            .reply(200, claude_turn(&json!([{ "type": "text", "text": "Koşu ayakkabısı sayfası." }]), "end_turn")),
+    );
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    call(
+        &platform,
+        "save_project_memory",
+        json!({ "project_id": id, "text": "Hedef kitle: koşucular" }),
+    );
+    let setup = call(&platform, "chat_setup", json!({ "project_id": id }));
+    assert_eq!(setup["writers"][0]["engine"], "claude");
+    assert_eq!(setup["writers"][0]["ready"], false);
+    assert_eq!(setup["writers"][3]["engine"], "server");
+    assert_eq!(setup["chats"], json!([]));
+    let question = json!({ "project_id": id, "text": "Hedef kitlem kim?", "lang": "tr" });
+    assert_eq!(
+        error(&platform, "send_chat", question.clone()),
+        ErrorCode::NoSource
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "send_chat",
+            json!({ "project_id": id, "text": "  " })
+        ),
+        ErrorCode::Invalid
+    );
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "anthropic", "name": "api_key", "value": "sk-test" }),
+    );
+    let started = call(&platform, "send_chat", question);
+    let chat_id = started["chat_id"].clone();
+    let job = finished(&platform, started["job_id"].as_str().unwrap());
+    assert_eq!(job.status, crate::JobStatus::Done, "{:?}", job.error);
+    assert_eq!(job.kind, "chat");
+    assert!(job.cost_usd > 0.0);
+    let chat = call(&platform, "chat", json!({ "chat_id": chat_id }));
+    assert_eq!(
+        kinds(&chat),
+        ["user", "assistant", "tool", "assistant", "turn"]
+    );
+    assert_eq!(chat["messages"][2]["name"], "project_memory");
+    assert_eq!(chat["messages"][2]["outcome"], "done");
+    assert_eq!(chat["messages"][3]["text"], "Hedef kitleniz koşucular.");
+    assert_eq!(chat["messages"][4]["writer"], "claude");
+    assert_eq!(chat["messages"][4]["rounds"], 2);
+    assert_eq!(chat["waiting"], false);
+    assert!(chat.get("running").is_none());
+
+    let first = sent_body(&transport, 0);
+    assert_eq!(
+        transport.requests()[0].url,
+        "https://api.anthropic.com/v1/messages"
+    );
+    let system = first["system"][0]["text"].as_str().unwrap();
+    assert!(
+        system.contains("Turkish")
+            && system.contains("Hedef kitle: koşucular")
+            && system.contains("example.com")
+    );
+    let tools: Vec<&str> = first["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|tool| tool["name"].as_str().unwrap())
+        .collect();
+    assert!(tools.contains(&"project_memory") && tools.contains(&"domain_overview"));
+    assert!(!tools.contains(&"list_projects"));
+    let second = sent_body(&transport, 1);
+    assert_eq!(
+        second["messages"][1]["content"][0]["type"], "thinking",
+        "the turn goes back unchanged"
+    );
+    let result = &second["messages"][2]["content"][0];
+    assert_eq!(result["type"], "tool_result");
+    assert!(result["content"].as_str().unwrap().contains("koşucular"));
+
+    // A later question carries the earlier messages as text.
+    let next = call(
+        &platform,
+        "send_chat",
+        json!({ "project_id": id, "chat_id": chat_id, "text": "Hangi sayfa?" }),
+    );
+    finished(&platform, next["job_id"].as_str().unwrap());
+    let third = sent_body(&transport, 2);
+    assert_eq!(third["messages"].as_array().unwrap().len(), 3);
+    assert_eq!(
+        third["messages"][1]["content"][0]["text"],
+        "Proje hafızasına bakıyorum.\n\nHedef kitleniz koşucular."
+    );
+    assert!(
+        third["system"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("English"),
+        "no language: English"
+    );
+    let setup = call(&platform, "chat_setup", json!({ "project_id": id }));
+    assert_eq!(setup["chats"][0]["title"], "Hedef kitlem kim?");
+    let other = call(
+        &platform,
+        "create_project",
+        json!({ "spec": { "domain": "other.com", "country": "tr", "language": "tr" } }),
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "send_chat",
+            json!({ "project_id": other["id"], "chat_id": chat_id, "text": "Soru" })
+        ),
+        ErrorCode::Invalid
+    );
+    call(&platform, "delete_chat", json!({ "chat_id": chat_id }));
+    assert_eq!(
+        call(&platform, "chat_setup", json!({ "project_id": id }))["chats"],
+        json!([])
+    );
+}
+
+#[test]
+#[allow(clippy::too_many_lines)] // approve, then skip
+fn paid_data_and_changes_wait_for_the_users_approval_in_the_chat() {
+    let dir = tempfile::tempdir().unwrap();
+    let transport = Arc::new(
+        FakeTransport::new()
+            .reply(
+                200,
+                claude_turn(
+                    &json!([
+                        { "type": "tool_use", "id": "t1", "name": "domain_overview", "input": { "allow_spend_usd": 100 } },
+                        { "type": "tool_use", "id": "t2", "name": "remember", "input": { "note": "Rakip: rival.com" } },
+                        { "type": "tool_use", "id": "t3", "name": "rank_report", "input": {} }
+                    ]),
+                    "tool_use",
+                ),
+            )
+            .reply(200, OVERVIEW)
+            .reply(200, claude_turn(&json!([{ "type": "text", "text": "Trafiğiniz arttı." }]), "end_turn"))
+            .reply(
+                200,
+                claude_turn(
+                    &json!([{ "type": "tool_use", "id": "t4", "name": "track_keywords", "input": { "keywords": ["koşu ayakkabısı"] } }]),
+                    "tool_use",
+                ),
+            )
+            .reply(200, claude_turn(&json!([{ "type": "text", "text": "Takibe almadım." }]), "end_turn")),
+    );
+    let platform = platform(dir.path(), &transport);
+    let id = project(&platform);
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "anthropic", "name": "api_key", "value": "sk-test" }),
+    );
+    call(
+        &platform,
+        "set_key",
+        json!({ "provider": "dataforseo", "name": "credentials", "value": "me@example.com:secret" }),
+    );
+    let started = call(
+        &platform,
+        "send_chat",
+        json!({ "project_id": id, "text": "Trafik nasıl?" }),
+    );
+    let chat_id = started["chat_id"].clone();
+    finished(&platform, started["job_id"].as_str().unwrap());
+    let chat = call(&platform, "chat", json!({ "chat_id": chat_id }));
+    assert_eq!(
+        kinds(&chat),
+        ["user", "tool", "approval"],
+        "the free read ran, the rest waits"
+    );
+    assert_eq!(chat["messages"][1]["name"], "rank_report");
+    assert_eq!(chat["waiting"], true);
+    let approval = &chat["messages"][2];
+    assert_eq!(approval["calls"][0]["name"], "domain_overview");
+    assert_eq!(approval["calls"][0]["action"], false);
+    assert_eq!(approval["calls"][1]["name"], "remember");
+    assert_eq!(approval["calls"][1]["action"], true);
+    assert_eq!(approval["calls"][1]["usd"], 0.0);
+    let usd = approval["usd"].as_f64().unwrap();
+    assert!(
+        usd > 0.0 && usd < 1.0,
+        "the overview's price, not the assistant's allowance"
+    );
+    assert_eq!(
+        transport.requests().len(),
+        1,
+        "nothing bought, nothing remembered"
+    );
+    assert_eq!(
+        call(&platform, "project_memory", json!({ "project_id": id }))["text"],
+        ""
+    );
+    assert_eq!(
+        call(&platform, "chat_setup", json!({ "project_id": id }))["chats"][0]["waiting"],
+        true
+    );
+    assert_eq!(
+        error(
+            &platform,
+            "send_chat",
+            json!({ "project_id": id, "chat_id": chat_id, "text": "Başka?" })
+        ),
+        ErrorCode::Invalid
+    );
+
+    let approved = call(
+        &platform,
+        "answer_chat",
+        json!({ "chat_id": chat_id, "approve": true }),
+    );
+    let job = finished(&platform, approved["job_id"].as_str().unwrap());
+    assert_eq!(job.status, crate::JobStatus::Done, "{:?}", job.error);
+    let chat = call(&platform, "chat", json!({ "chat_id": chat_id }));
+    assert_eq!(
+        kinds(&chat),
+        [
+            "user",
+            "tool",
+            "approval",
+            "tool",
+            "tool",
+            "assistant",
+            "turn"
+        ]
+    );
+    assert_eq!(chat["messages"][2]["decision"], "approved");
+    assert_eq!(chat["messages"][3]["outcome"], "bought");
+    assert_eq!(chat["messages"][4]["outcome"], "done");
+    assert_eq!(chat["messages"][6]["rounds"], 2);
+    assert!(chat["messages"][6]["data_usd"].as_f64().unwrap() > 0.0);
+    assert_eq!(chat["waiting"], false);
+    assert!(
+        call(&platform, "project_memory", json!({ "project_id": id }))["text"]
+            .as_str()
+            .unwrap()
+            .contains("Rakip: rival.com")
+    );
+    let answered = sent_body(&transport, 2);
+    let results = answered["messages"][2]["content"].as_array().unwrap();
+    assert_eq!(results.len(), 3, "every call of the round is answered");
+    assert_eq!(results[0]["tool_use_id"], "t1");
+    assert_eq!(results[2]["tool_use_id"], "t3");
+
+    let next = call(
+        &platform,
+        "send_chat",
+        json!({ "project_id": id, "chat_id": chat_id, "text": "Koşu ayakkabısını takip et" }),
+    );
+    finished(&platform, next["job_id"].as_str().unwrap());
+    let skipped = call(
+        &platform,
+        "answer_chat",
+        json!({ "chat_id": chat_id, "approve": false }),
+    );
+    finished(&platform, skipped["job_id"].as_str().unwrap());
+    let chat = call(&platform, "chat", json!({ "chat_id": chat_id }));
+    let last = chat["messages"].as_array().unwrap();
+    assert_eq!(last[last.len() - 4]["decision"], "skipped");
+    assert_eq!(last[last.len() - 3]["outcome"], "declined");
+    assert_eq!(
+        call(&platform, "rank_setup", json!({ "project_id": id }))["keywords"],
+        0,
+        "nothing tracked"
+    );
+    let declined = &sent_body(&transport, 4)["messages"];
+    let declined = &declined[declined.as_array().unwrap().len() - 1]["content"][0];
+    assert_eq!(declined["is_error"], true);
+    assert!(declined["content"].as_str().unwrap().contains("declined"));
+    assert_eq!(
+        error(
+            &platform,
+            "answer_chat",
+            json!({ "chat_id": chat_id, "approve": true })
+        ),
+        ErrorCode::Invalid,
+        "nothing waits"
+    );
 }

@@ -37,5 +37,15 @@
   "spend": "Spent this month",
   "noSpend": "Nothing spent on this project this month.",
   "alerts": "Latest alerts",
-  "tabAlerts": "Alerts"
+  "tabAlerts": "Alerts",
+  "tabMemory": "Memory",
+  "memoryTitle": "Project memory",
+  "memoryLead": "What you and your assistants know about this business. AI writing follows it; assistants connected over MCP read it and add dated notes.",
+  "memoryPlaceholder": "What the business sells and where\nWho it is for\nTone: how it speaks, words it avoids\nCompetitors to watch\nDecisions and what was tried",
+  "memoryUndo": "Undo changes",
+  "memoryCount": "{n}/{max} characters",
+  "memoryUpdated": "updated {time}",
+  "memorySaved": "Memory saved.",
+  "memoryCleared": "Memory cleared.",
+  "memoryPrivacy": "Syncs with your other devices like the project. Do not write keys, passwords or customers' personal data here."
 }

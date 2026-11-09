@@ -34,6 +34,15 @@ describe("content", () => {
     ]);
   });
 
+  it("reads Markdown tables with or without a head", () => {
+    expect(markdownBlocks("Sonuç:\n| Kelime | Sıra |\n|---|:--:|\n| **spor** | 4 |\n| koşu | 12 |\nSon.")).toEqual([
+      { kind: "paragraph", level: 0, text: "Sonuç:" },
+      { kind: "table", level: 0, text: "", head: true, rows: [["Kelime", "Sıra"], ["**spor**", "4"], ["koşu", "12"]] },
+      { kind: "paragraph", level: 0, text: "Son." },
+    ]);
+    expect(markdownBlocks("| a | b |")).toEqual([{ kind: "table", level: 0, text: "", head: false, rows: [["a", "b"]] }]);
+  });
+
   it("counts words and writes a brief out", () => {
     expect(countWords("# Spor ayakkabı\n- hafif taban, 2026 — iyi")).toBe(6);
     const brief: ContentBrief = {

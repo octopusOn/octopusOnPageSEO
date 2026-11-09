@@ -10,6 +10,10 @@ Five skills that teach an AI assistant to work with the platform's MCP server:
 | `geo-visibility` | Measures and improves how AI answers (ChatGPT, Claude, Gemini, Perplexity, AI Overviews) mention the brand |
 | `seo-coach` | A weekly check-in that explains what changed and what to do next, in plain words |
 
+Each project has a memory (`project_memory`, free) of what the business is, its audience, tone and past
+decisions; the assistant reads it and, when the user agrees, adds dated notes with `remember`. AI writing in
+the program follows it too.
+
 Every skill asks the user before buying data: paid tools return the price first, and the assistant calls
 them again with `allow_spend_usd` only after a yes.
 

@@ -1,7 +1,7 @@
 // Sample opportunities and dashboard of the first sample project's shoe shop, for the interface
 // outside the program. Decisions taken on the page are kept until it is reloaded.
 
-import type { DatedValue, Effort, Opportunity, OpportunityList, OpportunityRule, OpportunityState, ProjectDashboard, ProjectRow } from "./types";
+import type { DatedValue, Effort, Opportunity, OpportunityList, OpportunityRule, OpportunityState, ProjectDashboard, ProjectMemory, ProjectRow } from "./types";
 import type { PageId } from "../lib/route";
 
 const SITE = "https://ornekmagaza.com";
@@ -107,6 +107,17 @@ function dashboard(project: ProjectRow): ProjectDashboard {
   };
 }
 
+/** The sample shop's memory, as its people and an assistant wrote it. */
+const memories = new Map<number, ProjectMemory>([
+  [
+    1,
+    {
+      text: "Örnek Mağaza: spor ve günlük ayakkabı satan çevrim içi mağaza; Türkiye'ye ücretsiz kargo, 30 gün iade.\nHedef kitle: 25–45 yaş, koşu ve yürüyüş yapanlar.\nÜslup: samimi, \"siz\" diye hitap; argo ve abartılı vaat yok.\nRakipler: rakipmagaza.com (fiyat), sporstore.com (çeşit).\n- " + day(12) + ": Kışlık bot kategori sayfası yeniden yazıldı; başlık ve SSS eklendi.\n- " + day(3) + ": \"spor ayakkabı\" için iki sayfa yarışıyor; ana sayfa kategoriye yönlendirilecek.",
+      updated_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    },
+  ],
+]);
+
 export function projectDemo(command: string, args: Record<string, unknown>, projects: ProjectRow[]): unknown {
   const projectId = Number(args.project_id);
   switch (command) {
@@ -122,6 +133,14 @@ export function projectDemo(command: string, args: Record<string, unknown>, proj
     case "project_dashboard": {
       const project = projects.find((row) => row.id === projectId);
       return project ? dashboard(project) : null;
+    }
+    case "project_memory":
+      return memories.get(projectId) ?? { text: "", updated_at: null };
+    case "save_project_memory": {
+      const text = String(args.text ?? "").trim();
+      const memory: ProjectMemory = text ? { text, updated_at: new Date().toISOString() } : { text: "", updated_at: null };
+      memories.set(projectId, memory);
+      return memory;
     }
     default:
       return undefined;

@@ -1013,7 +1013,7 @@ fn fold(text: &str) -> String {
 
 /// Text folded for brand matching: lowercase, Turkish and Latin accents dropped, without
 /// spaces or punctuation (`Örnek Mağaza` → `ornekmagaza`).
-fn compact(text: &str) -> String {
+pub(crate) fn compact(text: &str) -> String {
     text.to_lowercase()
         .chars()
         .filter_map(|ch| match ch {
@@ -1032,7 +1032,7 @@ fn compact(text: &str) -> String {
 }
 
 /// What counts as the brand: the project's brand names and its domain's name.
-fn brand_terms(project: &ProjectRow) -> Vec<String> {
+pub(crate) fn brand_terms(project: &ProjectRow) -> Vec<String> {
     let domain = project.domain.trim_start_matches("www.");
     let name = domain.split('.').next().unwrap_or(domain);
     let mut terms: Vec<String> = project
@@ -1048,7 +1048,8 @@ fn brand_terms(project: &ProjectRow) -> Vec<String> {
     terms
 }
 
-fn is_brand(query: &str, terms: &[String]) -> bool {
+/// Whether a query names the brand.
+pub(crate) fn is_brand(query: &str, terms: &[String]) -> bool {
     let query = compact(query);
     terms.iter().any(|term| query.contains(term.as_str()))
 }

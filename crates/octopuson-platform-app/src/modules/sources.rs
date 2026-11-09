@@ -7,6 +7,7 @@ use serde::Deserialize;
 use crate::AppError;
 use crate::router::{Context, NoArgs, Router};
 use crate::sources::{ProviderInfo, SourceUnits};
+use crate::writing_server::WritingServer;
 
 fn list_providers(context: &Context<'_>, _: NoArgs) -> Result<Vec<ProviderInfo>, AppError> {
     context.workspace.providers()
@@ -82,6 +83,35 @@ fn source_units(context: &Context<'_>, arguments: ProviderArg) -> Result<SourceU
     context.workspace.source_units(&arguments.provider)
 }
 
+#[derive(Debug, Deserialize)]
+struct SaveServer {
+    /// `None` forgets the server (its key stays, bound to its old address).
+    server: Option<WritingServer>,
+}
+
+/// Sets the OpenAI-compatible server AI writing can use; gives it back cleaned.
+fn save_writing_server(
+    context: &Context<'_>,
+    arguments: SaveServer,
+) -> Result<Option<WritingServer>, AppError> {
+    Ok(context
+        .workspace
+        .update_settings(|settings| settings.writing_server = arguments.server)?
+        .writing_server)
+}
+
+/// The models the writing server offers, asked for free.
+#[derive(Debug, serde::Serialize)]
+struct ServerModels {
+    models: Vec<String>,
+}
+
+fn check_writing_server(context: &Context<'_>, _: NoArgs) -> Result<ServerModels, AppError> {
+    Ok(ServerModels {
+        models: context.workspace.writing_server_models()?,
+    })
+}
+
 fn usage(context: &Context<'_>, _: NoArgs) -> Result<Vec<UsageRow>, AppError> {
     Ok(context.workspace.store()?.usage()?)
 }
@@ -90,6 +120,8 @@ fn usage(context: &Context<'_>, _: NoArgs) -> Result<Vec<UsageRow>, AppError> {
 pub fn register(router: &mut Router) {
     router.add("list_providers", list_providers);
     router.add("set_key", set_key);
+    router.add("save_writing_server", save_writing_server);
+    router.add("check_writing_server", check_writing_server);
     router.add("remove_key", remove_key);
     router.add("set_source_mode", set_source_mode);
     router.add("set_budget", set_budget);
