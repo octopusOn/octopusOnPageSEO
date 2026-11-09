@@ -22,7 +22,7 @@ The first release is built in milestones G1–G12:
 - **G8, AI visibility:** the project's questions asked to ChatGPT, Claude, Gemini, Perplexity and Google AI Mode, with mention and citation rates, share of voice against rivals, the sources cited, and LLM Mentions.
 - **G9, Search Console and Google Analytics:** queries, pages, devices and countries against the period before, organic sessions and key events by landing page, joined with rank tracking and the latest site audit.
 - **G10, reports:** white-label reports drawn from the modules' data, as a page, a PDF and an Excel workbook; on the web, read-only links and scheduled e-mails.
-- **G11, AI assistants and the command line:** an MCP server for Claude, ChatGPT, Cursor and other assistants (the desktop's `octopuson-platform mcp`, the web's `/mcp` with access tokens), five agent skills, and the `octopuson-platform` command.
+- **G11, AI assistants and the command line:** an MCP server for Claude, ChatGPT, Cursor and other assistants (the desktop's `octopuson-platform mcp`, the web's `/mcp` with sign-in or access tokens), five agent skills, and the `octopuson-platform` command.
 - **G12, release preparation:** the release workflow and its Linux web server archive, the server's deploy files, script and backups, the gateway's per-route holds and metered prices in the admin, the website's program page and the program's GitHub project files.
 
 Version 0.1.1 adds sync: a desktop signed in to the account keeps its projects the same as the account's web workspace ([Sync](#sync), [ADR 0078](adr/0078-platform-sync.md)).
@@ -651,7 +651,33 @@ Assistants that speak the Model Context Protocol read the workspace's data with 
 
 **Transports.**
 - **Desktop:** `octopuson-platform mcp` reads one JSON message per line on standard input and answers on standard output. Assistants start it from their MCP settings: `{"mcpServers":{"octopuson-platform":{"command":"octopuson-platform","args":["mcp"]}}}`, or `claude mcp add octopuson-platform -- octopuson-platform mcp`. It works on the desktop program's data folder; the program and the command take turns on the database (the store's lock), so both can run.
-- **Web:** `POST https://app.octopuson.com/mcp` (Streamable HTTP, answered as `application/json`; notifications get `202`). Each request carries `Authorization: Bearer opt_…`, a personal access token made under Settings → AI assistants. `GET` and `DELETE` answer `405`: the server keeps no MCP sessions and sends no event stream.
+- **Web:** `POST https://app.octopuson.com/mcp` (Streamable HTTP, answered as `application/json`; notifications get `202`). `GET` and `DELETE` answer `405`: the server keeps no MCP sessions and sends no event stream. Each request carries a bearer token:
+  - an access token from signing in (`opa_…`, below);
+  - or a personal access token (`opt_…`) made under Settings → AI assistants.
+
+**Signing in from an assistant (web, OAuth).** ChatGPT, Claude.ai, Cursor, Codex and Claude Code take only the address and sign in with the OctopusOn SEO account. The server is its own authorization server, following the MCP authorization spec (2025-11-25); see ADR 0089.
+- **Discovery.**
+  - `/.well-known/oauth-protected-resource` (also `/mcp` after it) names the resource `https://app.octopuson.com/mcp` and the scope `mcp`.
+  - `/.well-known/oauth-authorization-server` lists the endpoints:
+    - `/oauth/authorize`, `/oauth/token`;
+    - `/oauth/register` (RFC 7591);
+    - `/oauth/revoke` (RFC 7009).
+  - It also lists PKCE `S256` only, client ID metadata documents and the `iss` response parameter.
+  - A `401` from `/mcp` points at the first in `WWW-Authenticate` (`resource_metadata`, `scope`, `error="invalid_token"` for a token that cannot be used).
+  - These endpoints answer any origin (CORS `*`, no cookies).
+- **Clients.**
+  - **Registered** (`opc_…`). Return addresses may be https, loopback http on any port, or a program's own scheme. `none` means PKCE only; otherwise the client gets an `ops_…` secret for Basic or form authentication. Five registrations a minute per address and thirty in all.
+  - **Described.** The client id is the https address of a JSON description, read from public addresses only (5 s, 16 KB, kept an hour). Its `client_id` must be that address, and it must use `none`. The consent page shows its host as verified.
+- **Consent.** `/oauth/authorize` explains every mistake on a page of its own: an unknown client or return address, `response_type`, PKCE or `resource`. It never sends the browser on before the visitor chose, since anyone can register a return address. Only the code, or `access_denied` for **Cancel**, goes back, with `iss`. A visitor who is not signed in goes through the usual sign-in first.
+  - **The page.** It asks every time, in Turkish, English, German or Spanish, with the session's CSRF token. It shows the client, where it returns, the account and what it may do.
+- **Tokens.**
+  - **Code.** One use, 5 minutes, bound to the client, the return address, the challenge and the resource. A second use ends the connection it made.
+  - **Access token** `opa_…`: one hour.
+  - **Refresh token** `opr_…`: 30 days, replaced at every use; a replaced one coming back ends the connection.
+  - **Resource.** Only `https://app.octopuson.com/mcp` (or the server's own address); anything else gets `invalid_target`.
+  - **Storage.** `server.duckdb` keeps hashes only (`oauth_clients`, `oauth_grants`, `oauth_tokens`). Consent pages and codes in progress live in memory.
+- **Rights.** The same tools as a personal token, and the same spending rule. A connection stops when the account's OctopusOn SEO token is revoked on the account site.
+- **Connected assistants.** Settings → AI assistants lists them (`list_connected_assistants`), with **Disconnect** (`disconnect_assistant`). An account keeps at most 20; the one used longest ago goes first.
 
 **Access tokens (web).**
 - `opt_` and 32 random bytes; shown once when made. `server.duckdb` keeps only the SHA-256, the name, when it was made and last used.
@@ -773,7 +799,7 @@ A desktop signed in to an OctopusOn SEO account keeps its data the same as the a
 - **Scheduled work.** Rank checks, site audits, AI visibility runs and Search Console syncs run on the server for every account with a schedule, with the account's sealed token; see [Rank tracking](#rank-tracking), [Site audit](#site-audit), [AI visibility](#ai-visibility) and [Search Console](#search-console-and-google-analytics).
 - **Google.** Accounts connect Google with the server's own client and return to `/auth/google/callback`; the refresh token is sealed in the account's folder.
 - **Reports.** `/r/{token}` shows shared reports without a session; report e-mails go through `PLATFORM_SMTP_URL`. Chrome on the server prints the PDFs.
-- **AI assistants.** `/mcp` takes personal access tokens instead of sessions; see [AI assistants](#ai-assistants-mcp).
+- **AI assistants.** `/mcp` takes access tokens from signing in (OAuth, `/oauth/*`) or personal access tokens instead of sessions; see [AI assistants](#ai-assistants-mcp). The server's minute tick also removes expired sessions, tokens and connections.
 - **Crawls.** Server crawls reach public addresses only and are metered on the account; see [Site audit](#site-audit).
 - **Headers.** CSP with `frame-ancestors 'none'`, `nosniff`, `DENY` framing, `same-origin` referrers.
 

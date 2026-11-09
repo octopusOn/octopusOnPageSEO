@@ -102,13 +102,18 @@ pub fn tick(state: &AppState, now: i64) -> usize {
     due.len()
 }
 
-/// Runs [`tick`] every minute until the server stops.
+/// Runs [`tick`] every minute until the server stops, and removes expired sessions and tokens.
 pub async fn run(state: Arc<AppState>) {
     let mut interval = tokio::time::interval(TICK);
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         interval.tick().await;
         let worker = Arc::clone(&state);
-        let _ = tokio::task::spawn_blocking(move || tick(&worker, unix_now())).await;
+        let _ = tokio::task::spawn_blocking(move || {
+            let now = unix_now();
+            tick(&worker, now);
+            crate::oauth::tidy(&worker, now);
+        })
+        .await;
     }
 }

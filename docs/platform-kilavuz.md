@@ -498,8 +498,27 @@ Organik arama, backlink geçmişi, boşluk ve listeler yalnızca daha önce alı
 2. Asistanınızın MCP ayarlarına yapıştırın. Örneğin Claude Desktop'ta `claude_desktop_config.json` dosyasına, Claude Code'da gösterilen `claude mcp add …` komutuyla eklenir.
 3. Asistan bu programı `mcp` ile penceresiz başlatır; ayrıca bir şey kurmanız gerekmez. Aynı veri klasörünü kullanır ve program açıkken de çalışır.
 
-**Web'de (app.octopuson.com):**
-1. **Ayarlar → AI asistanları** bölümünde yeni anahtara bir ad verin (örn. "Claude Desktop") ve **Anahtar oluştur**'a basın.
+**Web'de (app.octopuson.com), oturum açarak (önerilen):** ChatGPT, Claude, Cursor, Codex ve Claude Code yalnızca adresle bağlanır, kopyalanacak anahtar yoktur.
+1. Asistana `https://app.octopuson.com/mcp` adresini verin:
+   - **ChatGPT ve Claude'da:** bu adresle özel bir bağlayıcı (connector) ekleyin.
+   - **Cursor ve Codex'te:** HTTP türünde bir MCP sunucusu olarak ekleyin.
+   - **Claude Code'da:** `claude mcp add --transport http octopuson-platform https://app.octopuson.com/mcp` komutunu çalıştırın, ardından Claude Code'da `/mcp` yazın.
+2. Asistan tarayıcıda bir sayfa açar. Oturum açık değilse önce OctopusOn SEO hesabınızla oturum açarsınız.
+3. Onay sayfası şunları gösterir:
+   - hangi asistanın bağlanmak istediğini (doğrulanmış adresi varsa ✓ ile);
+   - seçimden sonra hangi adrese ya da bu bilgisayardaki hangi programa dönüleceğini;
+   - asistanın neler yapabileceğini.
+
+   Bağlantıyı kendiniz başlattıysanız **İzin ver**'e basın. Ücretli veri yine yalnızca sohbette fiyatı onayladığınızda alınır.
+4. Bağlı asistanlar **Ayarlar → AI asistanları → Bağlı asistanlar** listesinde görünür: adı, adresi, ne zaman bağlandığı ve en son ne zaman kullandığı. **Bağlantıyı kes** bağlantıyı hemen kapatır.
+
+Bu girişin ayrıntıları:
+- **Oturum süresi.** Asistanın oturumu bir saatlik anahtarlarla sürer. Asistan bunları 30 güne kadar kendisi yeniler.
+- **Sınır.** En fazla 20 bağlantı tutulur; yenisi eklenince en uzun süredir kullanılmayan çıkar.
+- **Hesap erişimi.** my.octopuson.com'da programın erişimini kaldırırsanız tüm bağlantılar da durur.
+
+**Web'de, erişim anahtarıyla (oturum açamayan asistanlar için):**
+1. **Ayarlar → AI asistanları → Erişim anahtarları** bölümünde yeni anahtara bir ad verin (örn. "Claude Desktop") ve **Anahtar oluştur**'a basın.
 2. Anahtar yalnızca bir kez gösterilir. Hazır MCP ayarlarını hemen kopyalayın: adres `https://app.octopuson.com/mcp`, başlık `Authorization: Bearer opt_…`.
 3. Her asistana ayrı anahtar oluşturun; en fazla 10 anahtarınız olabilir. Kullanmadığınız anahtarı **İptal et** ile kapatın. my.octopuson.com'da programın erişimini kaldırırsanız tüm anahtarlar da çalışmaz.
 

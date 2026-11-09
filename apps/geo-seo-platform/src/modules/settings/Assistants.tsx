@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, Copy, KeyRound, Plus, Trash2 } from "lucide-react";
+import { BadgeCheck, Bot, Copy, KeyRound, Link2, Plus, Trash2, Unplug } from "lucide-react";
 import { Button, Field } from "@octopusseo/ui";
 import { api } from "../../api/client";
 import type { MadeAccessToken } from "../../api/types";
 import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { relativeTime } from "../../lib/format";
-import { claudeCodeCommand, desktopConfig, isoOf, mcpUrl, TOKEN_PLACEHOLDER, webConfig } from "./mcp";
+import { claudeCodeCommand, desktopConfig, isoOf, mcpUrl, signInCommand, signInConfig, TOKEN_PLACEHOLDER, webConfig } from "./mcp";
 
 /** A block of text to paste somewhere else, with its copy button. */
 function Snippet({ label, text }: { label: string; text: string }) {
@@ -33,6 +33,73 @@ function Snippet({ label, text }: { label: string; text: string }) {
       </div>
       <pre className="snippet-text">{text}</pre>
     </div>
+  );
+}
+
+/** Assistants that sign in with the account (OAuth): the address to give them, and the ones connected. */
+function SignIn({ url }: { url: string }) {
+  const { t, locale } = useI18n();
+  const { notify, fail } = useShell();
+  const queryClient = useQueryClient();
+  const connected = useQuery({ queryKey: ["connected-assistants"], queryFn: api.connectedAssistants });
+  const disconnect = useMutation({
+    mutationFn: (id: string) => api.disconnectAssistant(id),
+    onSuccess: () => {
+      notify(t("settings.disconnected"));
+      void queryClient.invalidateQueries({ queryKey: ["connected-assistants"] });
+    },
+    onError: (thrown) => fail(thrown),
+  });
+  const rows = connected.data ?? [];
+  return (
+    <>
+      <h3 className="settings-subtitle">{t("settings.signIn")}</h3>
+      <p className="faint small">{t("settings.signInHint")}</p>
+      <Snippet label={t("settings.mcpUrl")} text={url} />
+      <ul className="assistant-steps faint small">
+        <li>{t("settings.signInChat")}</li>
+        <li>{t("settings.signInPrograms")}</li>
+      </ul>
+      <Snippet label="Claude Code" text={signInCommand(url)} />
+      <Snippet label={t("settings.configFile")} text={signInConfig(url)} />
+      <h3 className="settings-subtitle">{t("settings.connected")}</h3>
+      {rows.length === 0 ? (
+        !connected.isLoading && <p className="faint small">{t("settings.noConnected")}</p>
+      ) : (
+        <ul className="token-list">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <Link2 size={15} aria-hidden="true" />
+              <span className="token-name">
+                <strong>{row.name}</strong>
+                <small className="faint">
+                  {row.verified ? (
+                    <span className="verified-host" title={t("settings.verifiedHost")}>
+                      <BadgeCheck size={12} aria-label={t("settings.verifiedHost")} /> {row.host}
+                    </span>
+                  ) : (
+                    row.host
+                  )}{" "}
+                  · {t("settings.connectedAt", { time: relativeTime(isoOf(row.created_at), locale) })} ·{" "}
+                  {row.last_used_at ? t("settings.tokenUsed", { time: relativeTime(isoOf(row.last_used_at), locale) }) : t("settings.tokenNeverUsed")}
+                </small>
+              </span>
+              <Button
+                small
+                className="ghost"
+                busy={disconnect.isPending && disconnect.variables === row.id}
+                onClick={() => {
+                  if (window.confirm(t("settings.disconnectConfirm", { name: row.name }))) disconnect.mutate(row.id);
+                }}
+              >
+                <Unplug size={14} />
+                {t("settings.disconnect")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -67,7 +134,6 @@ function Tokens({ url }: { url: string }) {
   const rows = tokens.data ?? [];
   return (
     <>
-      <Snippet label={t("settings.mcpUrl")} text={url} />
       <h3 className="settings-subtitle">{t("settings.tokens")}</h3>
       <p className="faint small">{t("settings.tokensHint")}</p>
       {rows.length === 0 ? (
@@ -131,7 +197,10 @@ export function Assistants({ web, command }: { web: boolean; command?: string })
       </h2>
       <p className="faint">{t("settings.assistantsIntro")}</p>
       {web ? (
-        <Tokens url={mcpUrl(window.location.origin)} />
+        <>
+          <SignIn url={mcpUrl(window.location.origin)} />
+          <Tokens url={mcpUrl(window.location.origin)} />
+        </>
       ) : (
         <>
           <p className="faint small">{t("settings.desktopHowTo")}</p>

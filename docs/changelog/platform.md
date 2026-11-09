@@ -6,6 +6,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- **Assistants sign in to the web version:** ChatGPT, Claude, Cursor, Codex and Claude Code connect to `https://app.octopuson.com/mcp` by signing in with your OctopusOn SEO account and allowing them on a consent page (OAuth), with no token to copy. Settings → AI assistants lists the connected assistants and disconnects them. Personal access tokens still work.
 - **Assistant chat:** an Assistant button opens a panel to ask about the open project. It answers with the AI you write with (your own Claude, ChatGPT or Gemini key, or your OpenAI-compatible server) and reads the program's data with the same tools as AI assistants over MCP. Reads are free; paid data and changes show a card with each price, and nothing runs until you approve. Chats stay on the device where they were made.
 - **Markdown tables** in AI answers and AI writing are shown as tables.
 - **Ahrefs and Semrush as data sources:** with your own Ahrefs (Lite or higher) or Semrush (Business with API units) key, Site Explorer, Keyword Explorer, Backlinks and the keyword gap can show that provider's data. A source picker sits beside the market; reports a source does not give offer to switch back to DataForSEO.

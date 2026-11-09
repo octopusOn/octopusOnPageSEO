@@ -6,6 +6,8 @@
 //! interface — the same one the desktop program shows — as static files. Every account's
 //! scheduled work (rank checks, audits, AI runs, Search Console syncs) runs from [`schedule`].
 //! Desktops signed in to the account keep their data the same as the web's through [`sync`].
+//! AI assistants use the tools at `/mcp` ([`mcp`]) with a personal access token or after
+//! signing in with the account ([`oauth`]).
 
 pub mod accounts;
 pub mod api;
@@ -13,6 +15,7 @@ pub mod auth;
 pub mod config;
 pub mod mailer;
 pub mod mcp;
+pub mod oauth;
 pub mod schedule;
 pub mod sealed;
 pub mod shares;
@@ -50,6 +53,10 @@ pub struct AppState {
     pub(crate) gateway: Arc<dyn HttpTransport>,
     /// Desktops' tokens met recently and their request counts.
     pub(crate) sync: sync::SyncGate,
+    /// Assistants' sign-ins in progress.
+    pub(crate) flows: oauth::Flows,
+    /// Reads the descriptions of assistants whose client id is an address.
+    pub(crate) documents: oauth::clients::Documents,
 }
 
 impl std::fmt::Debug for AppState {
@@ -95,7 +102,21 @@ impl AppState {
             pending: Mutex::new(HashMap::new()),
             gateway,
             sync: sync::SyncGate::default(),
+            flows: oauth::Flows::default(),
+            documents: oauth::clients::Documents::new(Arc::new(
+                octopuson_net::ApiClient::public_only(
+                    &octopuson_platform_app::app_name(),
+                    oauth::clients::DOCUMENT_TIMEOUT,
+                ),
+            )),
         })
+    }
+
+    /// The same, reading assistants' descriptions through `transport` instead (tests).
+    #[must_use]
+    pub fn with_documents(mut self, transport: Arc<dyn HttpTransport>) -> Self {
+        self.documents = oauth::clients::Documents::new(transport);
+        self
     }
 }
 
@@ -122,6 +143,9 @@ pub(crate) fn random_token(bytes: usize) -> String {
 // The Local SEO map reads its tiles, fonts and sprites from OpenFreeMap.
 const CONTENT_SECURITY: &str = "default-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 
+/// Largest body the OAuth endpoints read.
+const OAUTH_BODY: usize = 64 * 1024;
+
 /// The whole application.
 pub fn app(state: Arc<AppState>) -> Router {
     let ui = state.config.ui_dir.clone();
@@ -133,6 +157,42 @@ pub fn app(state: Arc<AppState>) -> Router {
         .route("/auth/google/callback", get(auth::google_callback))
         .route("/r/{token}", get(shares::shared))
         .route("/mcp", post(mcp::post).get(mcp::other).delete(mcp::other))
+        .route(
+            "/.well-known/oauth-protected-resource",
+            get(oauth::resource_metadata).options(oauth::preflight),
+        )
+        .route(
+            "/.well-known/oauth-protected-resource/mcp",
+            get(oauth::resource_metadata).options(oauth::preflight),
+        )
+        .route(
+            "/.well-known/oauth-authorization-server",
+            get(oauth::server_metadata).options(oauth::preflight),
+        )
+        .route(
+            "/oauth/register",
+            post(oauth::register)
+                .options(oauth::preflight)
+                .layer(DefaultBodyLimit::max(OAUTH_BODY)),
+        )
+        .route(
+            "/oauth/authorize",
+            get(oauth::authorize)
+                .post(oauth::decide)
+                .layer(DefaultBodyLimit::max(OAUTH_BODY)),
+        )
+        .route(
+            "/oauth/token",
+            post(oauth::token)
+                .options(oauth::preflight)
+                .layer(DefaultBodyLimit::max(OAUTH_BODY)),
+        )
+        .route(
+            "/oauth/revoke",
+            post(oauth::revoke)
+                .options(oauth::preflight)
+                .layer(DefaultBodyLimit::max(OAUTH_BODY)),
+        )
         .route("/api/session", get(api::session))
         .route("/api/call/{command}", post(api::call))
         .route("/api/events", get(api::events))

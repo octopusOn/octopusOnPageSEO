@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claudeCodeCommand, desktopConfig, isoOf, mcpUrl, webConfig } from "./mcp";
+import { claudeCodeCommand, desktopConfig, isoOf, mcpUrl, signInCommand, signInConfig, webConfig } from "./mcp";
 
 describe("assistant settings", () => {
   it("starts the desktop command over standard input and output", () => {
@@ -20,6 +20,12 @@ describe("assistant settings", () => {
       headers: { Authorization: "Bearer opt_abc" },
     });
     expect(claudeCodeCommand(url, "opt_abc")).toBe('claude mcp add --transport http octopuson-platform https://app.octopuson.com/mcp --header "Authorization: Bearer opt_abc"');
+  });
+
+  it("points assistants that sign in at the address alone", () => {
+    const url = mcpUrl("https://app.octopuson.com");
+    expect(JSON.parse(signInConfig(url))).toEqual({ mcpServers: { "octopuson-platform": { type: "http", url } } });
+    expect(signInCommand(url)).toBe("claude mcp add --transport http octopuson-platform https://app.octopuson.com/mcp");
   });
 
   it("reads Unix seconds", () => {

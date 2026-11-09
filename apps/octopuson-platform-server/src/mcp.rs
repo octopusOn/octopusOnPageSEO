@@ -1,22 +1,24 @@
 //! The MCP server of the web version (`POST /mcp`, Streamable HTTP with JSON answers) and the
-//! personal access tokens AI assistants use for it.
+//! personal access tokens AI assistants can use for it.
 //!
-//! A token stands for its account: the assistant calls the same tools the desktop's
-//! `octopuson-platform mcp` offers, on the account's workspace. The server keeps only each
-//! token's hash; the token is shown once, when made. Tokens stop working when revoked, and with
-//! the account's OctopusOn SEO token when that is revoked on the account site.
+//! An assistant comes with a personal access token (`opt_`, made under Settings) or with an
+//! access token from signing in ([`crate::oauth`], `opa_`). Either stands for its account: the
+//! assistant calls the same tools the desktop's `octopuson-platform mcp` offers, on the
+//! account's workspace. The server keeps only each token's hash; a personal token is shown
+//! once, when made. Tokens stop working when revoked, and with the account's OctopusOn SEO
+//! token when that is revoked on the account site.
 
 use std::sync::Arc;
 
 use axum::body::Bytes;
 use axum::extract::State;
-use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use octopuson_platform_app::mcp::{McpServer, NAME};
 use serde_json::{Value, json};
 
-use crate::auth::DEV_USER;
-use crate::{AppState, random_token, unix_now};
+use crate::auth::account_usable;
+use crate::{AppState, oauth, random_token, unix_now};
 
 /// Tokens an account may have at once.
 const MAX_TOKENS: usize = 10;
@@ -92,25 +94,42 @@ pub(crate) fn command(
     })
 }
 
-/// Why a request is turned away.
-type Refusal = (StatusCode, String);
-
-fn refusal(status: StatusCode, message: &str) -> Refusal {
-    (status, message.to_owned())
+/// Why a request is turned away; for a `401`, the `WWW-Authenticate` error (`invalid_token`
+/// when a token came but cannot be used).
+struct Refusal {
+    status: StatusCode,
+    message: String,
+    error: Option<&'static str>,
 }
 
-fn refused((status, message): Refusal) -> Response {
-    let mut response = (
+fn refusal(status: StatusCode, message: &str) -> Refusal {
+    Refusal {
         status,
+        message: message.to_owned(),
+        error: None,
+    }
+}
+
+fn bad_token(message: &str) -> Refusal {
+    Refusal {
+        error: Some("invalid_token"),
+        ..refusal(StatusCode::UNAUTHORIZED, message)
+    }
+}
+
+fn refused(state: &AppState, refusal: &Refusal) -> Response {
+    let mut response = (
+        refusal.status,
         [(header::CONTENT_TYPE, "application/json")],
-        json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32_001, "message": message } })
+        json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32_001, "message": refusal.message } })
             .to_string(),
     )
         .into_response();
-    if status == StatusCode::UNAUTHORIZED {
+    if refusal.status == StatusCode::UNAUTHORIZED {
+        // Where to find out how to sign in (RFC 9728), for assistants that can.
         response.headers_mut().insert(
             header::WWW_AUTHENTICATE,
-            HeaderValue::from_static("Bearer realm=\"octopuson-platform\""),
+            oauth::challenge(&state.config, refusal.error),
         );
     }
     response
@@ -123,40 +142,35 @@ fn account_of(state: &AppState, headers: &HeaderMap) -> Result<String, Refusal> 
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.strip_prefix("Bearer "))
         .map(str::trim)
-        .filter(|token| token.starts_with(PREFIX))
+        .filter(|token| token.starts_with(PREFIX) || token.starts_with(oauth::ACCESS_PREFIX))
         .ok_or_else(|| {
             refusal(
                 StatusCode::UNAUTHORIZED,
-                "send a personal access token: Authorization: Bearer opt_…",
+                "sign in from the assistant, or send a personal access token: Authorization: Bearer opt_…",
             )
         })?;
-    let user_id = state
-        .store
-        .access_token_user(token, unix_now())
-        .ok()
-        .flatten()
-        .ok_or_else(|| {
-            refusal(
-                StatusCode::UNAUTHORIZED,
-                "this access token is not valid; make a new one under Settings",
-            )
-        })?;
-    if user_id != DEV_USER || !state.config.dev_login {
-        let usable = state
-            .accounts
-            .get(&user_id)
-            .is_ok_and(|account| account.platform.workspace().account_token().is_some());
-        if !usable {
-            return Err(refusal(
-                StatusCode::UNAUTHORIZED,
-                "the OctopusOn SEO account of this token is signed out; sign in again",
-            ));
-        }
+    let user_id = if token.starts_with(PREFIX) {
+        state
+            .store
+            .access_token_user(token, unix_now())
+            .ok()
+            .flatten()
+            .ok_or_else(|| {
+                bad_token("this access token is not valid; make a new one under Settings")
+            })?
+    } else {
+        oauth::bearer_user(state, token)
+            .ok_or_else(|| bad_token("this sign-in expired or was ended; sign in again"))?
+    };
+    if !account_usable(state, &user_id) {
+        return Err(bad_token(
+            "the OctopusOn SEO account of this token is signed out; sign in again",
+        ));
     }
     Ok(user_id)
 }
 
-/// Answers MCP messages posted with a personal access token.
+/// Answers MCP messages posted with a personal or a sign-in access token.
 pub(crate) async fn post(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
@@ -168,13 +182,19 @@ pub(crate) async fn post(
         .and_then(|value| value.to_str().ok())
         && origin != state.config.public_url
     {
-        return refused(refusal(
-            StatusCode::FORBIDDEN,
-            "requests from other sites are refused",
-        ));
+        return refused(
+            &state,
+            &refusal(
+                StatusCode::FORBIDDEN,
+                "requests from other sites are refused",
+            ),
+        );
     }
     let Ok(text) = String::from_utf8(body.to_vec()) else {
-        return refused(refusal(StatusCode::BAD_REQUEST, "the body is not UTF-8"));
+        return refused(
+            &state,
+            &refusal(StatusCode::BAD_REQUEST, "the body is not UTF-8"),
+        );
     };
     let worker = Arc::clone(&state);
     let answered = tokio::task::spawn_blocking(move || {
@@ -182,7 +202,7 @@ pub(crate) async fn post(
         let account = worker
             .accounts
             .get(&user_id)
-            .map_err(|message| (StatusCode::FORBIDDEN, message))?;
+            .map_err(|message| refusal(StatusCode::FORBIDDEN, &message))?;
         let server = McpServer::new(Arc::clone(&account.platform), NAME);
         Ok::<_, Refusal>(server.handle_text(&text))
     })
@@ -195,7 +215,7 @@ pub(crate) async fn post(
         )
             .into_response(),
         Ok(Ok(None)) => StatusCode::ACCEPTED.into_response(),
-        Ok(Err(refusal)) => refused(refusal),
+        Ok(Err(refusal)) => refused(&state, &refusal),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }

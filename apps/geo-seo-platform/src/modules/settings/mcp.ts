@@ -19,6 +19,16 @@ export function webConfig(url: string, token: string): string {
   return JSON.stringify({ mcpServers: { [SERVER_NAME]: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
 }
 
+/** MCP settings for the web server without a token: the assistant signs in (OAuth) when it first connects. */
+export function signInConfig(url: string): string {
+  return JSON.stringify({ mcpServers: { [SERVER_NAME]: { type: "http", url } } }, null, 2);
+}
+
+/** The Claude Code command that adds the web server and signs in from the browser (`/mcp` in Claude Code). */
+export function signInCommand(url: string): string {
+  return `claude mcp add --transport http ${SERVER_NAME} ${url}`;
+}
+
 /** A program path as one shell word. */
 function shellWord(text: string): string {
   return /^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replace(/'/g, "'\\''")}'`;

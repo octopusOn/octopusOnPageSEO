@@ -1,5 +1,5 @@
 //! The server's own database: accounts that signed in, their sessions, and when each account's
-//! scheduled work is due next.
+//! scheduled work is due next. The OAuth tables are in [`crate::oauth::store`].
 //!
 //! A session is known by the SHA-256 of its cookie value only, so the database never holds
 //! something a browser could present.
@@ -107,12 +107,13 @@ impl ServerStore {
                 created_at BIGINT NOT NULL
             );",
         )?;
+        connection.execute_batch(crate::oauth::store::TABLES)?;
         Ok(Self {
             connection: Mutex::new(connection),
         })
     }
 
-    fn connection(&self) -> std::sync::MutexGuard<'_, Connection> {
+    pub(crate) fn connection(&self) -> std::sync::MutexGuard<'_, Connection> {
         self.connection
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

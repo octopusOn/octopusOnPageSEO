@@ -15,6 +15,8 @@ use crate::config::{Config, variables};
 use crate::sealed::SealedFile;
 use crate::{AppState, app};
 
+mod oauth;
+
 /// A gateway address nothing listens on: tests never reach a real one.
 const LOCAL_GATEWAY: &str = "http://127.0.0.1:9";
 

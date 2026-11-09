@@ -894,6 +894,20 @@ a {
   overflow-wrap: anywhere;
 }
 
+.assistant-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.verified-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--product);
+}
+
 /* ---------------------------------------------------------------- Narrow windows (web on phones) */
 
 @media (max-width: 900px) {

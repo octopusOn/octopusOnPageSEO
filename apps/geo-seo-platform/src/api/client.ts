@@ -3,6 +3,7 @@
 import { call } from "./transport";
 import type {
   AccessToken,
+  ConnectedAssistant,
   ChatSetup,
   ChatStarted,
   ChatView,
@@ -160,6 +161,8 @@ export const api = {
   accessTokens: () => call<AccessToken[]>("list_access_tokens"),
   createAccessToken: (name: string) => call<MadeAccessToken>("create_access_token", { name }),
   revokeAccessToken: (id: string) => call<null>("revoke_access_token", { id }),
+  connectedAssistants: () => call<ConnectedAssistant[]>("list_connected_assistants"),
+  disconnectAssistant: (id: string) => call<null>("disconnect_assistant", { id }),
   openUrl: (url: string) => call<Opened>("open_url", { url }),
 
   projects: () => call<ProjectRow[]>("list_projects"),

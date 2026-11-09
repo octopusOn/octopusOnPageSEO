@@ -16,7 +16,7 @@ use tokio_stream::wrappers::BroadcastStream;
 
 use crate::auth::{DEV_USER, csrf_matches, current};
 use crate::store::Session;
-use crate::{AppState, mcp, schedule, shares};
+use crate::{AppState, mcp, oauth, schedule, shares};
 
 /// The HTTP status of a failed command.
 pub fn status_of(code: ErrorCode) -> StatusCode {
@@ -50,7 +50,7 @@ fn signed_out(state: &AppState) -> Response {
 
 /// The session, when its account still has a token (the development account needs none).
 /// A token revoked on the account site ends every session of the account.
-fn signed_in(state: &AppState, headers: &HeaderMap) -> Option<Session> {
+pub(crate) fn signed_in(state: &AppState, headers: &HeaderMap) -> Option<Session> {
     let (_, session) = current(state, headers)?;
     if session.user_id == DEV_USER && state.config.dev_login {
         return Some(session);
@@ -115,7 +115,9 @@ pub(crate) async fn call(
         if !csrf_matches(&session, given.as_deref()) {
             return Err(Some(StatusCode::FORBIDDEN));
         }
-        if let Some(handled) = mcp::command(&worker, &session.user_id, &command, &arguments) {
+        let handled = mcp::command(&worker, &session.user_id, &command, &arguments)
+            .or_else(|| oauth::command(&worker, &session.user_id, &command, &arguments));
+        if let Some(handled) = handled {
             return Ok(handled.map_err(|(status, message)| CallError {
                 code: if status == StatusCode::NOT_FOUND {
                     ErrorCode::NotFound

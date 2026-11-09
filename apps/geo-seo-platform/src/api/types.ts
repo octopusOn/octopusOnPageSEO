@@ -67,6 +67,19 @@ export interface AccessToken {
   last_used_at: number | null;
 }
 
+/** An assistant connected by signing in (OAuth) to the web version's MCP server. */
+export interface ConnectedAssistant {
+  id: string;
+  name: string;
+  /** Where it returns after signing in, or its verified address. */
+  host: string;
+  /** Whether `host` was checked (the assistant is described at its own address). */
+  verified: boolean;
+  /** Unix seconds. */
+  created_at: number;
+  last_used_at: number | null;
+}
+
 /** A token just made: the only time it is shown. */
 export interface MadeAccessToken {
   token: string;

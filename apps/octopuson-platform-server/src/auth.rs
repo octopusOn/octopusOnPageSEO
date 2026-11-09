@@ -283,6 +283,18 @@ fn open_session(state: &AppState, user_id: &str, email: Option<&str>, next: &str
     response
 }
 
+/// Whether an account can still be used by assistants and scheduled work: it is signed in to
+/// OctopusOn SEO on this server (the development account always is, when offered).
+pub(crate) fn account_usable(state: &AppState, user_id: &str) -> bool {
+    if user_id == DEV_USER && state.config.dev_login {
+        return true;
+    }
+    state
+        .accounts
+        .get(user_id)
+        .is_ok_and(|account| account.platform.workspace().account_token().is_some())
+}
+
 /// Whether `given` is the session's CSRF token, compared in constant time.
 pub(crate) fn csrf_matches(session: &Session, given: Option<&str>) -> bool {
     let Some(given) = given else {
