@@ -38,6 +38,8 @@ pub enum ErrorCode {
     Unsupported,
     /// The OctopusOn SEO account cannot be used.
     Account,
+    /// The person's role in a shared workspace does not allow it (web teams).
+    Forbidden,
     /// Anything else.
     Internal,
 }

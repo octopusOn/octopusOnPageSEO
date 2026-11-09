@@ -7,7 +7,19 @@ import type { MadeAccessToken } from "../../api/types";
 import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { relativeTime } from "../../lib/format";
+import { allWorkspaces, workspaceLabel } from "../../lib/workspace";
 import { claudeCodeCommand, desktopConfig, isoOf, mcpUrl, signInCommand, signInConfig, TOKEN_PLACEHOLDER, webConfig } from "./mcp";
+
+/** The name of the workspace a token or connection works in, when it is not the person's own. */
+function useWorkspaceName(): (id: string | null | undefined) => string | null {
+  const { t } = useI18n();
+  const workspaces = allWorkspaces();
+  return (id) => {
+    if (!id) return null;
+    const found = workspaces.find((workspace) => workspace.id === id);
+    return found ? workspaceLabel(found, t) : t("teams.leftWorkspace");
+  };
+}
 
 /** A block of text to paste somewhere else, with its copy button. */
 function Snippet({ label, text }: { label: string; text: string }) {
@@ -51,6 +63,7 @@ function SignIn({ url }: { url: string }) {
     onError: (thrown) => fail(thrown),
   });
   const rows = connected.data ?? [];
+  const workspaceName = useWorkspaceName();
   return (
     <>
       <h3 className="settings-subtitle">{t("settings.signIn")}</h3>
@@ -80,7 +93,7 @@ function SignIn({ url }: { url: string }) {
                   ) : (
                     row.host
                   )}{" "}
-                  · {t("settings.connectedAt", { time: relativeTime(isoOf(row.created_at), locale) })} ·{" "}
+                  {workspaceName(row.workspace_id) && <> · {workspaceName(row.workspace_id)}</>} · {t("settings.connectedAt", { time: relativeTime(isoOf(row.created_at), locale) })} ·{" "}
                   {row.last_used_at ? t("settings.tokenUsed", { time: relativeTime(isoOf(row.last_used_at), locale) }) : t("settings.tokenNeverUsed")}
                 </small>
               </span>
@@ -110,10 +123,13 @@ function Tokens({ url }: { url: string }) {
   const queryClient = useQueryClient();
   const tokens = useQuery({ queryKey: ["access-tokens"], queryFn: api.accessTokens });
   const [name, setName] = useState("");
+  const workspaces = allWorkspaces();
+  const [workspace, setWorkspace] = useState<string>(workspaces[0]?.id ?? "");
+  const workspaceName = useWorkspaceName();
   const [made, setMade] = useState<MadeAccessToken | null>(null);
   const done = () => void queryClient.invalidateQueries({ queryKey: ["access-tokens"] });
   const create = useMutation({
-    mutationFn: () => api.createAccessToken(name.trim()),
+    mutationFn: () => api.createAccessToken(name.trim(), workspace && workspace !== workspaces[0]?.id ? workspace : undefined),
     onSuccess: (answer) => {
       setMade(answer);
       setName("");
@@ -146,6 +162,7 @@ function Tokens({ url }: { url: string }) {
               <span className="token-name">
                 <strong>{row.name}</strong>
                 <small className="faint">
+                  {workspaceName(row.workspace_id) && <>{workspaceName(row.workspace_id)} · </>}
                   {t("settings.tokenMade", { time: relativeTime(isoOf(row.created_at), locale) })} ·{" "}
                   {row.last_used_at ? t("settings.tokenUsed", { time: relativeTime(isoOf(row.last_used_at), locale) }) : t("settings.tokenNeverUsed")}
                 </small>
@@ -175,6 +192,17 @@ function Tokens({ url }: { url: string }) {
         <Field label={t("settings.tokenName")}>
           <input className="oc-input" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} placeholder={t("settings.tokenNamePlaceholder")} />
         </Field>
+        {workspaces.length > 1 && (
+          <Field label={t("teams.tokenWorkspace")}>
+            <select className="oc-input" value={workspace} onChange={(event) => setWorkspace(event.target.value)}>
+              {workspaces.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {workspaceLabel(option, t)} · {t(`teams.role_${option.role}`)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Button type="submit" small busy={create.isPending} disabled={!name.trim()}>
           <Plus size={14} />
           {t("settings.createToken")}

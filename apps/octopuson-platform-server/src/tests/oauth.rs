@@ -21,11 +21,11 @@ fn challenge() -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(Sha256::digest(VERIFIER.as_bytes()))
 }
 
-fn encode(text: &str) -> String {
+pub(super) fn encode(text: &str) -> String {
     url::form_urlencoded::byte_serialize(text.as_bytes()).collect()
 }
 
-fn form(
+pub(super) fn form(
     uri: &str,
     fields: &[(&str, &str)],
     headers: &[(header::HeaderName, &str)],
@@ -49,13 +49,13 @@ fn json_request(uri: &str, body: &Value, address: &str) -> Request<Body> {
         .unwrap()
 }
 
-async fn text_of(response: Response<Body>) -> String {
+pub(super) async fn text_of(response: Response<Body>) -> String {
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
     String::from_utf8(bytes.to_vec()).unwrap()
 }
 
 /// The value of a hidden field of the consent page.
-fn hidden(html: &str, name: &str) -> String {
+pub(super) fn hidden(html: &str, name: &str) -> String {
     let start = html.find(&format!("name=\"{name}\" value=\"")).unwrap() + name.len() + 15;
     html[start..].split('"').next().unwrap().to_owned()
 }
@@ -195,7 +195,7 @@ async fn mcp_status(state: &Arc<AppState>, token: &str) -> StatusCode {
 }
 
 /// A development session's cookie.
-async fn dev_cookie(state: &Arc<AppState>) -> String {
+pub(super) async fn dev_cookie(state: &Arc<AppState>) -> String {
     let response = send(state, get("/auth/dev?next=/", None)).await;
     let cookie = header_of(&response, header::SET_COOKIE)
         .into_iter()
@@ -865,6 +865,7 @@ fn connections_are_capped_and_tidied_away() {
         verified: false,
         scope: "mcp".to_owned(),
         resource: "http://localhost:8796/mcp".to_owned(),
+        workspace_id: None,
     };
     for n in 0..=MAX_GRANTS {
         let (access, refresh) = (format!("opa_{n}"), format!("opr_{n}"));
@@ -901,4 +902,81 @@ fn connections_are_capped_and_tidied_away() {
     assert!(store.oauth_client("opc_one").unwrap().is_some());
     store.drop_expired_oauth(1_000 + 90 * 24 * 3_600).unwrap();
     assert_eq!(store.oauth_client("opc_one").unwrap(), None);
+}
+
+#[tokio::test]
+async fn a_member_connects_an_assistant_to_a_shared_workspace() {
+    use crate::teams::permissions::Role;
+    use crate::teams::store::Member;
+
+    let dir = tempfile::tempdir().unwrap();
+    let state = state(dir.path(), &Arc::new(FakeTransport::new()), true);
+    // The development account is an editor in another account's workspace with one project.
+    let owner = state.accounts.get("u_owner").unwrap();
+    owner
+        .platform
+        .call(
+            "create_project",
+            json!({ "spec": { "domain": "ornekmagaza.com", "country": "tr", "language": "tr" } }),
+        )
+        .unwrap();
+    state.store.set_team_name("u_owner", "Ajans").unwrap();
+    let member = Member {
+        user_id: "dev-local".to_owned(),
+        email: Some("dev@localhost".to_owned()),
+        role: Role::Editor,
+        projects: Vec::new(),
+        joined_at: 1,
+    };
+    state
+        .store
+        .add_member("u_owner", &member, "u_owner")
+        .unwrap();
+    let cookie = dev_cookie(&state).await;
+    let client_id = public_client(&state).await;
+
+    let page = text_of(
+        send(
+            &state,
+            get(&authorize_uri(&client_id, BACK, ""), Some(&cookie)),
+        )
+        .await,
+    )
+    .await;
+    assert!(page.contains("Which workspace should it use?"), "{page}");
+    assert!(page.contains("value=\"dev-local\" checked> My own workspace"));
+    assert!(page.contains("value=\"u_owner\"> Ajans · Editor"));
+    let fields = [
+        ("request", hidden(&page, "request")),
+        ("csrf", hidden(&page, "csrf")),
+        ("workspace", "u_owner".to_owned()),
+        ("decision", "allow".to_owned()),
+    ];
+    let fields: Vec<(&str, &str)> = fields
+        .iter()
+        .map(|(key, value)| (*key, value.as_str()))
+        .collect();
+    let response = send(
+        &state,
+        form("/oauth/authorize", &fields, &[(header::COOKIE, &cookie)]),
+    )
+    .await;
+    let code = query_of(&header_of(&response, header::LOCATION)[0])["code"].clone();
+    let (_, tokens) = swap(&state, &client_id, &code).await;
+    let access = tokens["access_token"].as_str().unwrap();
+    let answer = json_of(send(&state, mcp_post(Some(access), None, &projects())).await).await;
+    assert_eq!(
+        answer["result"]["structuredContent"]["projects"][0]["domain"], "ornekmagaza.com",
+        "{answer}"
+    );
+    assert_eq!(
+        state.store.oauth_grants("dev-local").unwrap()[0]
+            .workspace_id
+            .as_deref(),
+        Some("u_owner")
+    );
+
+    // Leaving the team ends the connection made for it.
+    state.store.remove_member("u_owner", "dev-local").unwrap();
+    assert_eq!(mcp_status(&state, access).await, StatusCode::UNAUTHORIZED);
 }

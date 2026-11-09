@@ -85,6 +85,8 @@ struct Waiting {
 #[derive(Debug, Clone)]
 struct Code {
     user_id: String,
+    /// The workspace the connection works in when not the account's own.
+    workspace_id: Option<String>,
     client: Known,
     redirect_uri: String,
     challenge: String,
@@ -196,10 +198,11 @@ pub fn challenge(config: &Config, error: Option<&str>) -> HeaderValue {
     .unwrap_or_else(|_| HeaderValue::from_static("Bearer realm=\"octopuson-platform\""))
 }
 
-/// The account of a valid access token for `/mcp`.
-pub(crate) fn bearer_user(state: &AppState, token: &str) -> Option<String> {
+/// The account of a valid access token for `/mcp`, and the workspace it works in (`None`:
+/// the account's own).
+pub(crate) fn bearer_user(state: &AppState, token: &str) -> Option<(String, Option<String>)> {
     let bearer = state.store.oauth_bearer(token, unix_now()).ok().flatten()?;
-    resource_ok(&state.config, &bearer.resource).then_some(bearer.user_id)
+    resource_ok(&state.config, &bearer.resource).then_some((bearer.user_id, bearer.workspace_id))
 }
 
 /// Lets pages and programs on any site read the answer: these endpoints take no cookies.
@@ -414,10 +417,15 @@ pub(crate) async fn authorize(
         if found.is_ok() && !clients::is_document(&asked) {
             let _ = worker.store.touch_oauth_client(&asked, unix_now());
         }
-        (found, api::signed_in(&worker, &headers))
+        let session = api::signed_in(&worker, &headers);
+        let memberships = session
+            .as_ref()
+            .and_then(|session| worker.store.memberships(&session.user_id).ok())
+            .unwrap_or_default();
+        (found, session, memberships)
     })
     .await;
-    let Ok((found, session)) = found else {
+    let Ok((found, session, memberships)) = found else {
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     };
     let client = match found {
@@ -480,6 +488,22 @@ pub(crate) async fn authorize(
         _ => None,
     };
     let local = returns.as_ref().map(Return::shown).unwrap_or_default();
+    // With teams, the visitor chooses the workspace the assistant works in.
+    let team_texts = crate::teams::page::texts_of(texts.lang());
+    let mut workspaces = vec![(session.user_id.clone(), texts.own_workspace.to_owned())];
+    workspaces.extend(memberships.iter().map(|membership| {
+        (
+            membership.id.clone(),
+            format!(
+                "{} · {}",
+                team_texts.team(
+                    membership.name.as_deref(),
+                    membership.owner_email.as_deref()
+                ),
+                team_texts.role(membership.role)
+            ),
+        )
+    }));
     let shown = page::consent(
         texts,
         &page::Consent {
@@ -490,6 +514,7 @@ pub(crate) async fn authorize(
             email: session.email.as_deref(),
             request: &id,
             csrf: &session.csrf,
+            workspaces: &workspaces,
         },
     );
     keep(
@@ -550,6 +575,15 @@ pub(crate) async fn decide(
             "the account owner did not allow the connection",
         );
     }
+    let workspace_id = form
+        .get("workspace")
+        .filter(|workspace| **workspace != session.user_id)
+        .cloned();
+    if let Some(workspace) = &workspace_id
+        && crate::teams::access_to(&state, &session.user_id, workspace).is_none()
+    {
+        return page::failed(texts, StatusCode::FORBIDDEN, texts.expired, "");
+    }
     let code = random_token(32);
     if code.is_empty() {
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
@@ -559,6 +593,7 @@ pub(crate) async fn decide(
         session_hash(&code),
         Code {
             user_id: waiting.user_id,
+            workspace_id,
             client: waiting.client,
             redirect_uri: waiting.redirect_uri.clone(),
             challenge: waiting.challenge,
@@ -761,6 +796,7 @@ fn exchange(state: &AppState, client_id: &str, form: &HashMap<String, String>) -
         verified,
         scope: SCOPE.to_owned(),
         resource: found.resource,
+        workspace_id: found.workspace_id,
     };
     let tokens = Tokens {
         access: &access,

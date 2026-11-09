@@ -30,6 +30,8 @@ pub struct Session {
     pub email: Option<String>,
     /// Token pages send with every change, against cross-site requests.
     pub csrf: String,
+    /// The workspace it works in when not the account's own (its owner's account id).
+    pub workspace_id: Option<String>,
 }
 
 /// A personal access token as its owner sees it (never the token itself).
@@ -43,6 +45,8 @@ pub struct AccessToken {
     pub created_at: i64,
     /// Unix seconds.
     pub last_used_at: Option<i64>,
+    /// The workspace it works in when not the account's own.
+    pub workspace_id: Option<String>,
 }
 
 /// The server's database.
@@ -108,6 +112,7 @@ impl ServerStore {
             );",
         )?;
         connection.execute_batch(crate::oauth::store::TABLES)?;
+        connection.execute_batch(crate::teams::store::TABLES)?;
         Ok(Self {
             connection: Mutex::new(connection),
         })
@@ -137,6 +142,17 @@ impl ServerStore {
         Ok(())
     }
 
+    /// The e-mail an account last signed in with.
+    ///
+    /// # Errors
+    /// Database errors.
+    pub fn user_email(&self, user_id: &str) -> Result<Option<String>, StoreError> {
+        let connection = self.connection();
+        let mut statement = connection.prepare("SELECT email FROM users WHERE id = ?")?;
+        let mut rows = statement.query_map(params![user_id], |row| row.get(0))?;
+        Ok(rows.next().transpose()?.flatten())
+    }
+
     /// Opens a session for the cookie value `cookie`, valid until `expires_at`.
     ///
     /// # Errors
@@ -163,14 +179,15 @@ impl ServerStore {
     pub fn session(&self, cookie: &str, now: i64) -> Result<Option<Session>, StoreError> {
         let connection = self.connection();
         let mut statement = connection.prepare(
-            "SELECT s.user_id, u.email, s.csrf FROM sessions s LEFT JOIN users u ON u.id = s.user_id
-             WHERE s.hash = ? AND s.expires_at > ?",
+            "SELECT s.user_id, u.email, s.csrf, s.workspace_id FROM sessions s
+             LEFT JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ?",
         )?;
         let mut rows = statement.query_map(params![session_hash(cookie), now], |row| {
             Ok(Session {
                 user_id: row.get(0)?,
                 email: row.get(1)?,
                 csrf: row.get(2)?,
+                workspace_id: row.get(3)?,
             })
         })?;
         Ok(rows.next().transpose()?)
@@ -279,19 +296,22 @@ impl ServerStore {
         token: &str,
         user_id: &str,
         name: &str,
+        workspace_id: Option<&str>,
         now: i64,
     ) -> Result<AccessToken, StoreError> {
         let hash = session_hash(token);
         let id = hash[..12].to_owned();
         self.connection().execute(
-            "INSERT INTO access_tokens (hash, id, user_id, name, created_at) VALUES (?, ?, ?, ?, ?)",
-            params![hash, id, user_id, name, now],
+            "INSERT INTO access_tokens (hash, id, user_id, name, created_at, workspace_id)
+             VALUES (?, ?, ?, ?, ?, ?)",
+            params![hash, id, user_id, name, now, workspace_id],
         )?;
         Ok(AccessToken {
             id,
             name: name.to_owned(),
             created_at: now,
             last_used_at: None,
+            workspace_id: workspace_id.map(str::to_owned),
         })
     }
 
@@ -302,8 +322,8 @@ impl ServerStore {
     pub fn access_tokens(&self, user_id: &str) -> Result<Vec<AccessToken>, StoreError> {
         let connection = self.connection();
         let mut statement = connection.prepare(
-            "SELECT id, name, created_at, last_used_at FROM access_tokens WHERE user_id = ?
-             ORDER BY created_at DESC, id",
+            "SELECT id, name, created_at, last_used_at, workspace_id FROM access_tokens
+             WHERE user_id = ? ORDER BY created_at DESC, id",
         )?;
         let rows = statement.query_map(params![user_id], |row| {
             Ok(AccessToken {
@@ -311,6 +331,7 @@ impl ServerStore {
                 name: row.get(1)?,
                 created_at: row.get(2)?,
                 last_used_at: row.get(3)?,
+                workspace_id: row.get(4)?,
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
@@ -327,17 +348,23 @@ impl ServerStore {
         )? > 0)
     }
 
-    /// The account an access token belongs to, noting its use at `now`.
+    /// The account an access token belongs to and the workspace it works in (`None`: the
+    /// account's own), noting its use at `now`.
     ///
     /// # Errors
     /// Database errors.
-    pub fn access_token_user(&self, token: &str, now: i64) -> Result<Option<String>, StoreError> {
+    pub fn access_token_user(
+        &self,
+        token: &str,
+        now: i64,
+    ) -> Result<Option<(String, Option<String>)>, StoreError> {
         let connection = self.connection();
         let hash = session_hash(token);
-        let user: Option<String> = {
-            let mut statement =
-                connection.prepare("SELECT user_id FROM access_tokens WHERE hash = ?")?;
-            let mut rows = statement.query_map(params![hash], |row| row.get(0))?;
+        let user: Option<(String, Option<String>)> = {
+            let mut statement = connection
+                .prepare("SELECT user_id, workspace_id FROM access_tokens WHERE hash = ?")?;
+            let mut rows =
+                statement.query_map(params![hash], |row| Ok((row.get(0)?, row.get(1)?)))?;
             rows.next().transpose()?
         };
         if user.is_some() {

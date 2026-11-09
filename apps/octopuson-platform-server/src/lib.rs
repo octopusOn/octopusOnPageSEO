@@ -21,6 +21,7 @@ pub mod sealed;
 pub mod shares;
 pub mod store;
 pub mod sync;
+pub mod teams;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -57,6 +58,8 @@ pub struct AppState {
     pub(crate) flows: oauth::Flows,
     /// Reads the descriptions of assistants whose client id is an address.
     pub(crate) documents: oauth::clients::Documents,
+    /// Sends invitation e-mails, when the server sends e-mail.
+    pub(crate) mailer: Option<Arc<dyn octopuson_platform_app::mail::Mailer>>,
 }
 
 impl std::fmt::Debug for AppState {
@@ -82,12 +85,16 @@ impl AppState {
             config.master_key,
         );
         accounts = accounts.with_public_url(&config.public_url);
+        let mut mail: Option<Arc<dyn octopuson_platform_app::mail::Mailer>> = None;
         if let Some((url, from)) = &config.smtp {
             let host = url::Url::parse(&config.public_url)
                 .ok()
                 .and_then(|address| address.host_str().map(str::to_owned))
                 .unwrap_or_else(|| "localhost".to_owned());
-            accounts = accounts.with_mailer(Arc::new(mailer::SmtpMailer::new(url, from, &host)?));
+            let sender: Arc<dyn octopuson_platform_app::mail::Mailer> =
+                Arc::new(mailer::SmtpMailer::new(url, from, &host)?);
+            accounts = accounts.with_mailer(Arc::clone(&sender));
+            mail = Some(sender);
         }
         if let Some(client) = &config.google {
             accounts = accounts.with_google(octopuson_platform_app::GoogleWeb {
@@ -109,7 +116,15 @@ impl AppState {
                     oauth::clients::DOCUMENT_TIMEOUT,
                 ),
             )),
+            mailer: mail,
         })
+    }
+
+    /// Invitations go out through `mailer` (tests).
+    #[must_use]
+    pub fn with_mailer(mut self, mailer: Arc<dyn octopuson_platform_app::mail::Mailer>) -> Self {
+        self.mailer = Some(mailer);
+        self
     }
 
     /// The same, reading assistants' descriptions through `transport` instead (tests).
@@ -156,6 +171,12 @@ pub fn app(state: Arc<AppState>) -> Router {
         .route("/auth/logout", post(auth::logout))
         .route("/auth/google/callback", get(auth::google_callback))
         .route("/r/{token}", get(shares::shared))
+        .route(
+            "/invite/{token}",
+            get(teams::invitation_page)
+                .post(teams::invitation_answer)
+                .layer(DefaultBodyLimit::max(OAUTH_BODY)),
+        )
         .route("/mcp", post(mcp::post).get(mcp::other).delete(mcp::other))
         .route(
             "/.well-known/oauth-protected-resource",

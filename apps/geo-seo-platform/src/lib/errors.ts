@@ -29,6 +29,9 @@ export function explain(thrown: unknown, t: (key: string) => string): Explained 
     // A refused key may be the person's own, or OctopusOn's behind the credits.
     case "auth":
       return { message: error.message, page: "sources", action: "common.goToSources", support: { detail: error.message } };
+    // A shared workspace's role: the owner or an admin can change it.
+    case "forbidden":
+      return { message: t("common.errorForbidden") };
     // What the person typed, or a moment's wait, is theirs to fix.
     case "invalid":
     case "busy":

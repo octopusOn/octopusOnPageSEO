@@ -7,7 +7,9 @@ import type { PageId } from "../../lib/route";
 import { useSync } from "../../lib/sync";
 import { GROUPS, MODULES } from "../registry";
 import { AlertBell } from "../alerts/AlertBell";
+import { currentRole, pageAllowed } from "../../lib/workspace";
 import { ProjectSwitcher } from "./ProjectSwitcher";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 export function Sidebar({
   page,
@@ -49,14 +51,15 @@ export function Sidebar({
         </div>
         {/* The title bar holding the bell is hidden on narrow screens. */}
         {assistant && <div className="rail-assistant">{assistant}</div>}
-        <AlertBell className="rail-bell" />
+        {currentRole() !== "client" && <AlertBell className="rail-bell" />}
       </div>
+      <WorkspaceSwitcher />
       {project && <ProjectSwitcher project={project} projects={projects} onProject={onProject} onAll={() => onPage("dashboard")} />}
       <nav className="oc-nav" aria-label={t("common.product")}>
-        {GROUPS.map((group) => (
+        {GROUPS.filter((group) => MODULES.some((entry) => entry.group === group.id && pageAllowed(entry.id))).map((group) => (
           <div key={group.id} className="rail-group">
             {group.label && <div className="rail-group-label">{t(group.label)}</div>}
-            {MODULES.filter((entry) => entry.group === group.id).map((entry) => (
+            {MODULES.filter((entry) => entry.group === group.id && pageAllowed(entry.id)).map((entry) => (
               <button
                 key={entry.id}
                 type="button"

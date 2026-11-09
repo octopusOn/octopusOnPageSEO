@@ -56,6 +56,7 @@
   "errorBudget": "Das Monatsbudget dieser Quelle ist aufgebraucht. Sie können es auf der Seite Quellen ändern.",
   "errorQuota": "Nicht genug Guthaben. Laden Sie Credits auf oder prüfen Sie das Guthaben beim Anbieter.",
   "errorAccount": "Das OctopusOn-Konto ist nicht erreichbar. Erneuern Sie die Verbindung auf der Seite Quellen.",
+  "errorForbidden": "Ihre Rolle in diesem Arbeitsbereich erlaubt das nicht. Wenden Sie sich an den Inhaber oder einen Administrator.",
   "goToSources": "Zu den Quellen",
   "buyCredits": "Credits kaufen",
   "closeWhileRunning": "Es laufen noch Aufgaben; warten Sie oder stoppen Sie sie.",

@@ -43,8 +43,9 @@ serp_overview, backlinks, keyword_gap, ai_mentions) answer from kept data when i
 return the price (status needs_approval) and must be called again with allow_spend_usd at least that \
 price. Ask the user before spending, state the price, and never raise allow_spend_usd on your own. Snapshots keep a project's whole state at a moment: list_snapshots and compare_snapshots (where the work began against now, with a written summary) are free; take_snapshot buys its paid parts the same way.";
 
-/// What the tools call: the platform's commands.
-pub(crate) trait Commands {
+/// What the tools call: the platform's commands, or a gate in front of them (the web
+/// server's team roles).
+pub trait Commands: Send + Sync {
     /// Calls a command with JSON arguments.
     ///
     /// # Errors
@@ -146,9 +147,9 @@ pub(crate) fn call_tool(commands: &dyn Commands, name: &str, arguments: &Value) 
     tools::call(commands, name, arguments)
 }
 
-/// The MCP server of one platform.
+/// The MCP server of one platform, or of the commands a gate lets through.
 pub struct McpServer {
-    platform: Arc<Platform>,
+    commands: Arc<dyn Commands>,
     name: String,
 }
 
@@ -173,8 +174,14 @@ fn result(id: &Value, result: Value) -> Value {
 impl McpServer {
     /// A server over `platform`, naming itself `name` to clients.
     pub fn new(platform: Arc<Platform>, name: &str) -> Self {
+        Self::with_commands(platform, name)
+    }
+
+    /// A server whose tools call `commands`: the web server puts its team roles' gate in front
+    /// of the platform this way.
+    pub fn with_commands(commands: Arc<dyn Commands>, name: &str) -> Self {
         Self {
-            platform,
+            commands,
             name: name.to_owned(),
         }
     }
@@ -238,7 +245,7 @@ impl McpServer {
                     .get("arguments")
                     .cloned()
                     .unwrap_or_else(|| json!({}));
-                match tools::call(self.platform.as_ref(), name, &arguments) {
+                match tools::call(self.commands.as_ref(), name, &arguments) {
                     Some(answer) => result(&id, answer),
                     None => error(&id, code::INVALID_PARAMS, format!("unknown tool `{name}`")),
                 }

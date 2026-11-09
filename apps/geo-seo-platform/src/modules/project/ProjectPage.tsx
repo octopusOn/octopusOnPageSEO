@@ -17,6 +17,7 @@ import { Sparkline } from "../../lib/Sparkline";
 import { vitalText } from "../audit/measures";
 import { moduleOf } from "../registry";
 import { AlertsTab, RecentAlerts } from "../alerts/AlertsTab";
+import { currentRole } from "../../lib/workspace";
 import { MemoryTab } from "./Memory";
 import { MissingSources, OpportunitiesTab, OpportunityRow } from "./Opportunities";
 import { seriesChange, spendPage } from "./opportunity";
@@ -244,9 +245,9 @@ function Overview({ project }: { project: ProjectRow }) {
               <span className="faint">{t("opportunities.summary", { n: formatNumber(data.opportunities_open, locale), gain: formatNumber(Math.round(data.opportunities_gain), locale) })}</span>
             </div>
             <div className="report-actions">
-              <Button small onClick={() => go({ params: { ...params, tab: "opportunities" } })}>
+              {currentRole() !== "client" && <Button small onClick={() => go({ params: { ...params, tab: "opportunities" } })}>
                 {t("project.allOpportunities")}
-              </Button>
+              </Button>}
             </div>
           </header>
           {data.opportunities.length ? (
@@ -303,10 +304,10 @@ function Overview({ project }: { project: ProjectRow }) {
               <p className="faint small">{t("project.noSpend")}</p>
             )}
           </section>
-          <RecentAlerts project={project} />
+          {currentRole() !== "client" && <RecentAlerts project={project} />}
         </div>
       </div>
-      <MissingSourcesHint project={project} />
+      {currentRole() !== "client" && <MissingSourcesHint project={project} />}
     </div>
   );
 }
@@ -321,12 +322,14 @@ function MissingSourcesHint({ project }: { project: ProjectRow }) {
 export function ProjectPage({ project }: { project: ProjectRow }) {
   const { t } = useI18n();
   const { go, params } = useShell();
-  const tab: Tab = (TABS as readonly string[]).includes(params.tab ?? "") ? (params.tab as Tab) : "overview";
+  // A client sees the overview only: opportunities, alerts and memory are the team's own work.
+  const tabs: readonly Tab[] = currentRole() === "client" ? ["overview"] : TABS;
+  const tab: Tab = (tabs as readonly string[]).includes(params.tab ?? "") ? (params.tab as Tab) : "overview";
   const labels: Record<Tab, string> = { overview: t("project.tabOverview"), opportunities: t("project.tabOpportunities"), alerts: t("project.tabAlerts"), memory: t("project.tabMemory") };
   return (
     <div className="page-stack">
       <div className="oc-tabs" role="tablist" aria-label={t("common.navProject")}>
-        {TABS.map((entry) => (
+        {tabs.map((entry) => (
           <button key={entry} type="button" role="tab" aria-selected={tab === entry} className={`oc-tab ${tab === entry ? "active" : ""}`} onClick={() => go({ params: { ...params, tab: entry } })}>
             {labels[entry]}
           </button>

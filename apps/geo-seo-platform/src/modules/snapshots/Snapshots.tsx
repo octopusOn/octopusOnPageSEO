@@ -35,6 +35,7 @@ import { tableLabels } from "../../lib/tables";
 import { ENGINE_NAMES } from "../ai/ai";
 import { ReportDialog } from "../reports/ReportDialogs";
 import { chosenCompetitors, defaultPair, deltaText, finishedOf, formatKpi, HEADLINE_KPIS, pathOf, placesText, TABS, TIMELINE_NUMBERS, toggled, toneOf, type Tab } from "./snapshot";
+import { canSpend } from "../../lib/workspace";
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
@@ -811,15 +812,17 @@ export function Snapshots({ project }: { project: ProjectRow }) {
   const finished = finishedOf(data.snapshots);
   return (
     <div className="page-stack">
-      <SetupBar project={project} setup={data} running={running} onTake={() => setTaking(true)} />
+      {canSpend() && <SetupBar project={project} setup={data} running={running} onTake={() => setTaking(true)} />}
       {data.snapshots.length === 0 ? (
         <div className="oc-card">
           <Empty icon={<Camera size={28} />} title={t("snapshots.emptyTitle")}>
             <p>{t("snapshots.emptyText", { domain: project.domain })}</p>
-            <Button primary disabled={Boolean(running)} onClick={() => setTaking(true)}>
-              <Camera size={15} />
-              {t("snapshots.takeFirst")}
-            </Button>
+            {canSpend() && (
+              <Button primary disabled={Boolean(running)} onClick={() => setTaking(true)}>
+                <Camera size={15} />
+                {t("snapshots.takeFirst")}
+              </Button>
+            )}
           </Empty>
         </div>
       ) : (

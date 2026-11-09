@@ -56,6 +56,7 @@
   "errorBudget": "This source's monthly budget is used up. You can change it on the Sources page.",
   "errorQuota": "Not enough balance. Buy credits or check your provider balance.",
   "errorAccount": "The OctopusOn account cannot be reached. Renew the connection on the Sources page.",
+  "errorForbidden": "Your role in this workspace does not allow this. Ask the workspace's owner or an admin.",
   "goToSources": "Go to Sources",
   "buyCredits": "Buy credits",
   "closeWhileRunning": "Jobs are still running; wait for them or stop them.",

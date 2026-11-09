@@ -82,6 +82,8 @@ pub struct NewGrant {
     pub scope: String,
     /// The resource the tokens are for.
     pub resource: String,
+    /// The workspace it works in when not the account's own.
+    pub workspace_id: Option<String>,
 }
 
 /// A connection as its account sees it under Settings (never a token).
@@ -99,6 +101,8 @@ pub struct ConnectedAssistant {
     pub created_at: i64,
     /// Unix seconds.
     pub last_used_at: Option<i64>,
+    /// The workspace it works in when not the account's own.
+    pub workspace_id: Option<String>,
 }
 
 /// The connection behind a valid access token.
@@ -110,6 +114,8 @@ pub struct Bearer {
     pub grant_id: String,
     /// The resource the token is for.
     pub resource: String,
+    /// The workspace it works in when not the account's own.
+    pub workspace_id: Option<String>,
 }
 
 /// What a refresh token did.
@@ -233,8 +239,8 @@ impl ServerStore {
         let transaction = connection.transaction()?;
         transaction.execute(
             "INSERT INTO oauth_grants (id, user_id, client_id, client_name, client_host, verified,
-                scope, resource, refresh_hash, refresh_expires_at, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                scope, resource, refresh_hash, refresh_expires_at, created_at, workspace_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             params![
                 grant.id,
                 grant.user_id,
@@ -246,7 +252,8 @@ impl ServerStore {
                 grant.resource,
                 session_hash(tokens.refresh),
                 tokens.refresh_until,
-                now
+                now,
+                grant.workspace_id
             ],
         )?;
         transaction.execute(
@@ -276,7 +283,7 @@ impl ServerStore {
         let connection = self.connection();
         let bearer = {
             let mut statement = connection.prepare(
-                "SELECT g.user_id, g.id, g.resource FROM oauth_tokens t
+                "SELECT g.user_id, g.id, g.resource, g.workspace_id FROM oauth_tokens t
                  JOIN oauth_grants g ON g.id = t.grant_id
                  WHERE t.hash = ? AND t.expires_at > ?",
             )?;
@@ -285,6 +292,7 @@ impl ServerStore {
                     user_id: row.get(0)?,
                     grant_id: row.get(1)?,
                     resource: row.get(2)?,
+                    workspace_id: row.get(3)?,
                 })
             })?;
             rows.next().transpose()?
@@ -421,7 +429,7 @@ impl ServerStore {
     pub fn oauth_grants(&self, user_id: &str) -> Result<Vec<ConnectedAssistant>, StoreError> {
         let connection = self.connection();
         let mut statement = connection.prepare(
-            "SELECT id, client_name, client_host, verified, created_at, last_used_at
+            "SELECT id, client_name, client_host, verified, created_at, last_used_at, workspace_id
              FROM oauth_grants WHERE user_id = ? ORDER BY created_at DESC, id",
         )?;
         let rows = statement.query_map(params![user_id], |row| {
@@ -432,6 +440,7 @@ impl ServerStore {
                 verified: row.get(3)?,
                 created_at: row.get(4)?,
                 last_used_at: row.get(5)?,
+                workspace_id: row.get(6)?,
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)

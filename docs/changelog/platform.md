@@ -6,6 +6,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- **Teams on the web version:** invite people to your workspace as Admin, Editor, Viewer or Client from Settings → Team. A link bound to their e-mail works for 7 days, and it is e-mailed when the server sends e-mail. Members work in your projects with your credits and keys, within your budgets. A client sees only the projects you open to them, with their results and reports. A switcher in the sidebar moves between your own workspace and the ones shared with you, and an AI assistant can be connected to either.
 - **Assistants sign in to the web version:** ChatGPT, Claude, Cursor, Codex and Claude Code connect to `https://app.octopuson.com/mcp` by signing in with your OctopusOn SEO account and allowing them on a consent page (OAuth), with no token to copy. Settings → AI assistants lists the connected assistants and disconnects them. Personal access tokens still work.
 - **Assistant chat:** an Assistant button opens a panel to ask about the open project. It answers with the AI you write with (your own Claude, ChatGPT or Gemini key, or your OpenAI-compatible server) and reads the program's data with the same tools as AI assistants over MCP. Reads are free; paid data and changes show a card with each price, and nothing runs until you approve. Chats stay on the device where they were made.
 - **Markdown tables** in AI answers and AI writing are shown as tables.

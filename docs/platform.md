@@ -801,7 +801,40 @@ A desktop signed in to an OctopusOn SEO account keeps its data the same as the a
 - **Reports.** `/r/{token}` shows shared reports without a session; report e-mails go through `PLATFORM_SMTP_URL`. Chrome on the server prints the PDFs.
 - **AI assistants.** `/mcp` takes access tokens from signing in (OAuth, `/oauth/*`) or personal access tokens instead of sessions; see [AI assistants](#ai-assistants-mcp). The server's minute tick also removes expired sessions, tokens and connections.
 - **Crawls.** Server crawls reach public addresses only and are metered on the account; see [Site audit](#site-audit).
+- **Teams.** See [Teams](#teams).
 - **Headers.** CSP with `frame-ancestors 'none'`, `nosniff`, `DENY` framing, `same-origin` referrers.
+
+## Teams
+
+An account shares its web workspace with members (ADR 0090). The workspace is known by its owner's account id. Members work in the owner's projects with the owner's sources: paid data is paid with the owner's credits or keys, within the workspace's monthly budgets.
+
+- **Roles.** Every platform command has a class in `apps/octopuson-platform-server/src/teams/permissions.rs` (read, work, spend, admin or personal); a test keeps every command of the router in one, and a command without one is open to the owner only.
+
+  | Role | May |
+  |---|---|
+  | Owner | everything; only the owner makes or changes admins |
+  | Admin | read, work, spend, admin; manages members other than admins |
+  | Editor | read, work, spend |
+  | Viewer | read, on every project (report PDFs included) |
+  | Client | the read commands of `CLIENT`, on the projects opened to them |
+- **Clients.**
+  - **What they read.** Only project-scoped reads whose other ids the command checks against the project: the project dashboard, rank tracking, local SEO, site audit, AI visibility, Search Console, Core Web Vitals, snapshots and reports.
+  - **Lists.** `list_projects`, `list_jobs` and the event stream are cut down to their projects.
+  - **Left out.** Research reads by a domain or keyword (the kept answers are shared by every project), ids the command does not check, reads across every project, and the team's own notes (memory, opportunities, report recipients).
+- **One gate.** `teams::gate::Gate` wraps the platform for `/api/call` and for the MCP tools (`McpServer::with_commands`); refusals are `forbidden` (HTTP 403). The interface hides what a role would be refused; the server decides.
+- **The session's workspace.**
+  - **Stored per session.** A session works in one workspace (`sessions.workspace_id`), switched with `switch_workspace`.
+  - **What `/api/session` gives.** The current `workspace` (`id`, `name`, `role`, `personal`, `pages`) and every one in `workspaces`.
+  - **Checks.** The membership is checked at every request. When it ended, the session goes back to the account's own workspace.
+- **Invitations.**
+  - **Making one.** `invite_member` takes an e-mail address, a role and, for a client, projects. It answers with the link `/invite/<token>` (7 days, once, stored as a hash). With `PLATFORM_SMTP_URL` the link is also e-mailed in the inviter's language.
+  - **The invitation page.** It signs the visitor in, accepts only the account with that e-mail, and moves the session to the workspace.
+  - **Limits.** 20 members and 20 waiting invitations per workspace.
+- **Commands** (web only): `team`, `rename_team`, `invite_member`, `revoke_invitation`, `set_member_role`, `remove_member`, `leave_team`, `switch_workspace`.
+- **Removing a member.** Their sessions there go home, and their access tokens and assistant connections for that workspace are deleted.
+- **Assistants.** An access token or an assistant connection is made for one workspace (`workspace_id`); Settings and the consent page offer the choice.
+- **The desktop.** It syncs with the account's own workspace only.
+- **Trying it locally.** With `PLATFORM_DEV_LOGIN=1`, `/auth/dev?as=2` signs in as a second development account.
 
 ## Releasing
 

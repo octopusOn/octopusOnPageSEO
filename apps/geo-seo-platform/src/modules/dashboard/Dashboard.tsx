@@ -8,6 +8,7 @@ import { useI18n } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { explain } from "../../lib/errors";
 import { creditsOf, formatCredits } from "../../lib/format";
+import { canManage, canWork, currentRole, pageAllowed } from "../../lib/workspace";
 import { ProjectDialog } from "../projects/ProjectDialog";
 import { deltaText, toneOf } from "../snapshots/snapshot";
 
@@ -99,13 +100,17 @@ function ProjectCard({ project, progress, onEdit }: { project: ProjectRow; progr
         <Button primary small onClick={() => go({ page: "project", project: project.id })}>
           {t("projects.openDashboard")}
         </Button>
-        <Button small className="ghost" onClick={() => go({ page: "overview", project: project.id })}>
-          {t("projects.openOverview")}
-        </Button>
-        <Button small className="icon ghost" onClick={onEdit} aria-label={t("common.edit")} title={t("common.edit")}>
-          <Pencil size={15} />
-        </Button>
-        <Button
+        {pageAllowed("overview") && (
+          <Button small className="ghost" onClick={() => go({ page: "overview", project: project.id })}>
+            {t("projects.openOverview")}
+          </Button>
+        )}
+        {canWork() && (
+          <Button small className="icon ghost" onClick={onEdit} aria-label={t("common.edit")} title={t("common.edit")}>
+            <Pencil size={15} />
+          </Button>
+        )}
+        {canManage() && <Button
           small
           className="icon ghost"
           busy={remove.isPending}
@@ -116,7 +121,7 @@ function ProjectCard({ project, progress, onEdit }: { project: ProjectRow; progr
           }}
         >
           <Trash2 size={15} />
-        </Button>
+        </Button>}
       </footer>
     </article>
   );
@@ -126,18 +131,21 @@ export function Dashboard() {
   const { t } = useI18n();
   const { go } = useShell();
   const projects = useQuery({ queryKey: ["projects"], queryFn: api.projects });
-  const progress = useQuery({ queryKey: ["snapshot-progress"], queryFn: api.snapshotProgress });
+  // Progress covers every project: a client, who sees some of them, goes without it.
+  const progress = useQuery({ queryKey: ["snapshot-progress"], queryFn: api.snapshotProgress, enabled: currentRole() !== "client" });
   const [editing, setEditing] = useState<ProjectRow | "new" | null>(null);
   return (
     <div className="page-stack">
-      <AccountStrip />
+      {canManage() && <AccountStrip />}
       <section className="section">
         <div className="section-head">
           <h2>{t("projects.title")}</h2>
-          <Button primary onClick={() => setEditing("new")}>
-            <Plus size={16} />
-            {t("projects.new")}
-          </Button>
+          {canWork() && (
+            <Button primary onClick={() => setEditing("new")}>
+              <Plus size={16} />
+              {t("projects.new")}
+            </Button>
+          )}
         </div>
         {projects.isLoading && <Loading label={t("common.loading")} />}
         {projects.error && (
@@ -147,10 +155,12 @@ export function Dashboard() {
           <div className="oc-card">
             <Empty icon={<FolderPlus size={28} />} title={t("projects.emptyTitle")}>
               <p>{t("projects.emptyText")}</p>
-              <Button primary onClick={() => setEditing("new")}>
-                <Plus size={16} />
-                {t("projects.new")}
-              </Button>
+              {canWork() && (
+                <Button primary onClick={() => setEditing("new")}>
+                  <Plus size={16} />
+                  {t("projects.new")}
+                </Button>
+              )}
             </Empty>
           </div>
         )}

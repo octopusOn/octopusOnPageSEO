@@ -16,6 +16,7 @@ use crate::sealed::SealedFile;
 use crate::{AppState, app};
 
 mod oauth;
+mod teams;
 
 /// A gateway address nothing listens on: tests never reach a real one.
 const LOCAL_GATEWAY: &str = "http://127.0.0.1:9";
@@ -899,10 +900,17 @@ async fn assistants_use_the_tools_with_a_personal_access_token() {
 async fn an_account_has_at_most_ten_access_tokens() {
     let dir = tempfile::tempdir().unwrap();
     let state = state(dir.path(), &Arc::new(FakeTransport::new()), false);
+    let session = |user: &str| crate::store::Session {
+        user_id: user.to_owned(),
+        email: None,
+        csrf: String::new(),
+        workspace_id: None,
+    };
+    let (one, two) = (session("u_1"), session("u_2"));
     for n in 0..10 {
         let made = crate::mcp::command(
             &state,
-            "u_1",
+            &one,
             "create_access_token",
             &json!({ "name": format!("t{n}") }),
         )
@@ -912,7 +920,7 @@ async fn an_account_has_at_most_ten_access_tokens() {
     }
     let refused = crate::mcp::command(
         &state,
-        "u_1",
+        &one,
         "create_access_token",
         &json!({ "name": "one more" }),
     )
@@ -921,20 +929,15 @@ async fn an_account_has_at_most_ten_access_tokens() {
     assert_eq!(refused.0, StatusCode::CONFLICT);
     // Another account's tokens are its own.
     assert!(
-        crate::mcp::command(
-            &state,
-            "u_2",
-            "create_access_token",
-            &json!({ "name": "t" })
-        )
-        .unwrap()
-        .is_ok()
+        crate::mcp::command(&state, &two, "create_access_token", &json!({ "name": "t" }))
+            .unwrap()
+            .is_ok()
     );
-    let listed = crate::mcp::command(&state, "u_2", "list_access_tokens", &json!({}))
+    let listed = crate::mcp::command(&state, &two, "list_access_tokens", &json!({}))
         .unwrap()
         .unwrap();
     assert_eq!(listed.as_array().unwrap().len(), 1);
-    assert!(crate::mcp::command(&state, "u_1", "list_projects", &json!({})).is_none());
+    assert!(crate::mcp::command(&state, &one, "list_projects", &json!({})).is_none());
 }
 
 fn sync_request(token: Option<&str>, body: Vec<u8>) -> Request<Body> {

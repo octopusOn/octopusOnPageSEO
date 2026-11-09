@@ -38,6 +38,10 @@ pub struct Texts {
     pub invalid: &'static str,
     /// The account is not signed in to OctopusOn SEO on the server any more.
     pub signed_out: &'static str,
+    /// The question above the workspaces.
+    workspace_pick: &'static str,
+    /// The account's own workspace in that list.
+    pub own_workspace: &'static str,
 }
 
 const TR: Texts = Texts {
@@ -64,6 +68,8 @@ const TR: Texts = Texts {
     document: "Asistanın tanımı okunamadı: {reason}",
     invalid: "Asistanın isteği geçerli değil ({reason}). Asistanın yapımcısına bildirin.",
     signed_out: "Hesabınızın OctopusOn SEO oturumu kapanmış. Yeniden oturum açıp tekrar deneyin.",
+    workspace_pick: "Hangi çalışma alanını kullansın?",
+    own_workspace: "Kendi çalışma alanım",
 };
 
 const EN: Texts = Texts {
@@ -90,6 +96,8 @@ const EN: Texts = Texts {
     document: "The assistant's description could not be read: {reason}",
     invalid: "The assistant's request is not valid ({reason}). Tell the assistant's makers.",
     signed_out: "Your account is no longer signed in to OctopusOn SEO. Sign in again and retry.",
+    workspace_pick: "Which workspace should it use?",
+    own_workspace: "My own workspace",
 };
 
 const DE: Texts = Texts {
@@ -116,6 +124,8 @@ const DE: Texts = Texts {
     document: "Die Beschreibung des Assistenten konnte nicht gelesen werden: {reason}",
     invalid: "Die Anfrage des Assistenten ist ungültig ({reason}). Melden Sie es den Entwicklern des Assistenten.",
     signed_out: "Ihr Konto ist nicht mehr bei OctopusOn SEO angemeldet. Melden Sie sich erneut an und versuchen Sie es noch einmal.",
+    workspace_pick: "Welchen Arbeitsbereich soll er nutzen?",
+    own_workspace: "Mein eigener Arbeitsbereich",
 };
 
 const ES: Texts = Texts {
@@ -142,7 +152,16 @@ const ES: Texts = Texts {
     document: "No se pudo leer la descripción del asistente: {reason}",
     invalid: "La solicitud del asistente no es válida ({reason}). Avise a los creadores del asistente.",
     signed_out: "Su cuenta ya no tiene la sesión de OctopusOn SEO abierta. Vuelva a iniciar sesión e inténtelo de nuevo.",
+    workspace_pick: "¿Qué espacio de trabajo debe usar?",
+    own_workspace: "Mi propio espacio de trabajo",
 };
+
+impl Texts {
+    /// The language code.
+    pub const fn lang(&self) -> &'static str {
+        self.lang
+    }
+}
 
 /// The texts in the language the browser prefers most (English when none of ours).
 pub fn texts_for(headers: &HeaderMap) -> &'static Texts {
@@ -201,7 +220,7 @@ pub fn escape(text: &str) -> String {
 }
 
 /// A text with its placeholders filled, escaped.
-fn fill(text: &str, pairs: &[(&str, &str)]) -> String {
+pub fn fill(text: &str, pairs: &[(&str, &str)]) -> String {
     let mut filled = escape(text);
     for (key, value) in pairs {
         filled = filled.replace(
@@ -214,12 +233,16 @@ fn fill(text: &str, pairs: &[(&str, &str)]) -> String {
 
 const MARK: &str = r##"<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef1f6"/><stop offset="1" stop-color="#c3cad8"/></linearGradient><linearGradient id="s" x1="0" y1="1" x2="1" y2="0"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="url(#f)" d="M31.95 3.93 L46.21 12.70 L46.21 28.72 L60.73 37.39 L49.34 43.59 L34.02 34.57 L34.07 18.85 L20.96 10.63 Z"/><path fill="url(#s)" d="M31.95 3.93 L46.21 12.70 L46.21 28.72 L60.73 37.39 L49.34 43.59 L34.02 34.57 L34.07 18.85 L20.96 10.63 Z"/><path fill="url(#f)" d="M17.69 12.39 L29.83 19.80 L29.83 34.67 L13.65 44.25 L13.71 59.01 L1.81 51.66 L1.86 38.05 L17.69 28.47 Z"/><path fill="url(#s)" d="M17.69 12.39 L29.83 19.80 L29.83 34.67 L13.65 44.25 L13.71 59.01 L1.81 51.66 L1.86 38.05 L17.69 28.47 Z"/><path fill="url(#f)" d="M31.95 38.10 L48.48 47.98 L62.19 40.27 L62.19 51.66 L48.08 60.07 L31.90 50.80 L16.28 59.62 L16.33 47.27 Z"/><path fill="url(#s)" d="M31.95 38.10 L48.48 47.98 L62.19 40.27 L62.19 51.66 L48.08 60.07 L31.90 50.80 L16.28 59.62 L16.33 47.27 Z"/></svg>"##;
 
-const STYLE: &str = "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#fff;background:#0b1a3a linear-gradient(135deg,#24357a,#182559 50%,#0b1a3a)}main{width:100%;max-width:520px;padding:32px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.35);backdrop-filter:blur(24px)}.brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;font-weight:600;color:#cfe0ff}.mark{width:32px;height:32px}h1{margin:0 0 16px;font-size:24px;line-height:1.25}p{margin:0 0 12px;color:#dbe4ff}ul{margin:0 0 16px;padding-left:20px;color:#dbe4ff}li{margin:4px 0}.who{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:16px}.who p:last-child{margin:0}.warn{padding:10px 14px;border-radius:14px;background:rgba(255,196,87,.14);color:#ffe2a8}.ok{color:#7fe7f2}.small{font-size:14px;color:#b7c4e6}.actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}button{flex:1 1 140px;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:600;cursor:pointer;background:transparent;color:#fff}button.primary{background:#fff;color:#0b1a3a;border-color:#fff}button:focus-visible{outline:3px solid #7fe7f2;outline-offset:2px}strong{color:#fff;overflow-wrap:anywhere}";
+const STYLE: &str = "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#fff;background:#0b1a3a linear-gradient(135deg,#24357a,#182559 50%,#0b1a3a)}main{width:100%;max-width:520px;padding:32px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.35);backdrop-filter:blur(24px)}.brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;font-weight:600;color:#cfe0ff}.mark{width:32px;height:32px}h1{margin:0 0 16px;font-size:24px;line-height:1.25}p{margin:0 0 12px;color:#dbe4ff}ul{margin:0 0 16px;padding-left:20px;color:#dbe4ff}li{margin:4px 0}.who{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:16px}.who p:last-child{margin:0}.warn{padding:10px 14px;border-radius:14px;background:rgba(255,196,87,.14);color:#ffe2a8}.ok{color:#7fe7f2}.small{font-size:14px;color:#b7c4e6}.actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}button{flex:1 1 140px;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:600;cursor:pointer;background:transparent;color:#fff}button.primary{background:#fff;color:#0b1a3a;border-color:#fff}button:focus-visible{outline:3px solid #7fe7f2;outline-offset:2px}strong{color:#fff;overflow-wrap:anywhere}a.link{color:#7fe7f2;font-weight:600}.choices{border:0;margin:0 0 16px;padding:0}.choices legend{padding:0;margin-bottom:8px;color:#dbe4ff}.choices label{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid rgba(255,255,255,.2);cursor:pointer}.choices input{accent-color:#7fe7f2;width:18px;height:18px}";
 
 fn document(texts: &Texts, title: &str, body: &str) -> String {
+    document_of(texts.lang, title, body)
+}
+
+/// A whole page in the sign-in pages' frame and style (the invitation page uses it too).
+pub fn document_of(lang: &str, title: &str, body: &str) -> String {
     format!(
         "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><meta name=\"referrer\" content=\"no-referrer\"><title>{title} · OctopusOn GEO-SEO Platform</title><style>{STYLE}</style></head><body><main><div class=\"brand\">{MARK}<span>OctopusOn GEO-SEO Platform</span></div>{body}</main></body></html>",
-        lang = texts.lang,
         title = escape(title),
     )
 }
@@ -252,6 +275,9 @@ pub struct Consent<'a> {
     pub request: &'a str,
     /// The session's CSRF token.
     pub csrf: &'a str,
+    /// The workspaces the assistant may work in, as (id, label); a choice only with two or
+    /// more.
+    pub workspaces: &'a [(String, String)],
 }
 
 /// The consent page.
@@ -292,9 +318,27 @@ pub fn consent(texts: &Texts, consent: &Consent<'_>) -> Response {
         escape(texts.can_spend),
         escape(texts.later)
     );
+    let choices = if consent.workspaces.len() > 1 {
+        let mut options = String::new();
+        for (n, (id, label)) in consent.workspaces.iter().enumerate() {
+            let _ = write!(
+                options,
+                "<label><input type=\"radio\" name=\"workspace\" value=\"{}\"{}> {}</label>",
+                escape(id),
+                if n == 0 { " checked" } else { "" },
+                escape(label)
+            );
+        }
+        format!(
+            "<fieldset class=\"choices\"><legend>{}</legend>{options}</fieldset>",
+            escape(texts.workspace_pick)
+        )
+    } else {
+        String::new()
+    };
     let _ = write!(
         body,
-        "<form method=\"post\" action=\"/oauth/authorize\"><input type=\"hidden\" name=\"request\" value=\"{}\"><input type=\"hidden\" name=\"csrf\" value=\"{}\"><div class=\"actions\"><button type=\"submit\" name=\"decision\" value=\"deny\">{}</button><button class=\"primary\" type=\"submit\" name=\"decision\" value=\"allow\">{}</button></div></form>",
+        "<form method=\"post\" action=\"/oauth/authorize\"><input type=\"hidden\" name=\"request\" value=\"{}\"><input type=\"hidden\" name=\"csrf\" value=\"{}\">{choices}<div class=\"actions\"><button type=\"submit\" name=\"decision\" value=\"deny\">{}</button><button class=\"primary\" type=\"submit\" name=\"decision\" value=\"allow\">{}</button></div></form>",
         escape(consent.request),
         escape(consent.csrf),
         escape(texts.deny),

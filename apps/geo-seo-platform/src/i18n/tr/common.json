@@ -56,6 +56,7 @@
   "errorBudget": "Bu kaynağın aylık bütçesi doldu. Kaynaklar sayfasından bütçeyi değiştirebilirsiniz.",
   "errorQuota": "Bakiye yetersiz. Kredi yükleyin veya sağlayıcı bakiyenizi kontrol edin.",
   "errorAccount": "OctopusOn hesabına ulaşılamıyor. Bağlantıyı Kaynaklar sayfasından yenileyin.",
+  "errorForbidden": "Bu çalışma alanındaki rolünüz buna izin vermiyor. Çalışma alanının sahibine ya da bir yöneticiye başvurun.",
   "goToSources": "Kaynaklara git",
   "buyCredits": "Kredi yükle",
   "closeWhileRunning": "Süren işler var; bitmelerini bekleyin ya da durdurun.",

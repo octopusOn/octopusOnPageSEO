@@ -9,6 +9,8 @@ import { LANGUAGES, useI18n, type Lang } from "../../i18n";
 import { useShell } from "../../lib/context";
 import { Assistants } from "./Assistants";
 import { SyncCard } from "./SyncCard";
+import { TeamCard } from "./TeamCard";
+import { currentRole, inOwnWorkspace } from "../../lib/workspace";
 
 function Proxy({ settings }: { settings: SettingsData }) {
   const { t } = useI18n();
@@ -44,11 +46,12 @@ function Proxy({ settings }: { settings: SettingsData }) {
 export function Settings({ info }: { info: AppInfo | undefined }) {
   const { t, lang, setLang } = useI18n();
   const { mode } = useShell();
-  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings, enabled: currentRole() !== "client" });
   const web = info?.host === "web" || mode === "web";
   return (
     <div className="page-stack settings-page">
-      {mode !== "demo" && <SyncCard web={web} />}
+      {mode !== "demo" && inOwnWorkspace() && <SyncCard web={web} />}
+      {mode === "web" && <TeamCard />}
       <section className="oc-card">
         <h2 className="oc-card-title">{t("settings.language")}</h2>
         <Segmented<Lang>

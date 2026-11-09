@@ -9,6 +9,7 @@ import { useShell } from "./context";
 import { explain } from "./errors";
 import { formatCredits, formatNumber, formatUsd, relativeTime } from "./format";
 import { askedQuery, isEmptyQuery, pageRange, type ListQuery } from "./query";
+import { canSpend } from "./workspace";
 import { SOURCE_MODULES, SOURCE_NAMES, SourceCredit, useDataSource } from "./source";
 
 export const ROW_CHOICES = [100, 500, 1000] as const;
@@ -205,11 +206,12 @@ export function PaidFrame<T>({
               options={ROW_CHOICES.map((rows) => ({ value: String(rows), label: String(rows) }))}
             />
           )}
-          {estimate.data && !blocked && <CostLabel estimate={estimate.data} />}
-          <Button primary small busy={fetch.isPending} disabled={Boolean(blocked) || estimate.isLoading || Boolean(estimate.error)} onClick={() => fetch.mutate(Boolean(fetched))} title={blocked ?? undefined}>
+          {!canSpend() && <span className="faint small">{t("teams.cannotSpend")}</span>}
+          {canSpend() && estimate.data && !blocked && <CostLabel estimate={estimate.data} />}
+          {canSpend() && <Button primary small busy={fetch.isPending} disabled={Boolean(blocked) || estimate.isLoading || Boolean(estimate.error)} onClick={() => fetch.mutate(Boolean(fetched))} title={blocked ?? undefined}>
             {fetched && <RefreshCw size={14} />}
             {fetched ? t("overview.refresh") : t("overview.fetch")}
-          </Button>
+          </Button>}
         </div>
       </header>
       {blocked && (

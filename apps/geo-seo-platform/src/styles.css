@@ -901,6 +901,58 @@ a {
   padding-left: 18px;
 }
 
+.workspace-switch .rail-project small {
+  color: var(--product);
+}
+
+.team-member {
+  flex-wrap: wrap;
+}
+
+.team-member .oc-input {
+  width: auto;
+  min-width: 120px;
+}
+
+.team-projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.team-projects legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.team-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.team-invite {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: start;
+  gap: 10px 12px;
+}
+
+.team-invite .team-projects,
+.team-invite > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.team-made {
+  display: grid;
+  gap: 8px;
+}
+
 .verified-host {
   display: inline-flex;
   align-items: center;

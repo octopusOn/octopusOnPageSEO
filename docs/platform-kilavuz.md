@@ -574,7 +574,48 @@ Masaüstü programında OctopusOn SEO hesabınızı bağladığınızda projeler
 - **Dil:** Türkçe, English, Deutsch veya Español.
 - **Vekil sunucu (proxy):** yalnızca masaüstünde; istekleri bir vekil sunucudan geçirmek için.
 - **AI asistanları:** MCP ayarları ve web'de erişim anahtarları (bkz. 13. bölüm).
+- **Ekip (web):** ekip adı, üyeler, davetler ve ekipten ayrılma (bkz. 15b).
 - **Çıkış yap (web):** yalnızca o tarayıcının oturumunu kapatır. Planlanmış işler hesabınızla çalışmaya devam eder. Tamamen durdurmak için my.octopuson.com'da **Jetonlar** sayfasından programın erişimini kaldırın.
+
+## 15b. Ekip (web)
+
+Ajansınızdaki kişileri ya da müşterilerinizi web'deki çalışma alanınıza davet edebilirsiniz. Herkes kendi OctopusOn SEO hesabıyla oturum açar. Üyeler sizin projelerinizde çalışır; ücretli veri sizin krediniz ya da anahtarlarınızla, aylık bütçeleriniz içinde ödenir.
+
+**Roller:**
+
+| Rol | Neler yapabilir |
+|---|---|
+| Sahip | Her şey; yönetici atamak yalnızca sahipte. |
+| Yönetici | Kaynaklar, anahtarlar, bütçeler ve üyeler dahil her şey (diğer yöneticiler hariç). |
+| Editör | Projelerde çalışır, aylık bütçeler içinde ücretli veri alır. Kaynaklar sayfasını görmez. |
+| İzleyici | Bütün projeleri ve raporları görür, PDF indirir; bir şey değiştirmez ve harcamaz. |
+| Müşteri | Yalnızca kendisine açtığınız projelerin sonuçlarını ve raporlarını görür. |
+
+**Müşterinin gördükleri ve görmedikleri:**
+- **Gördükleri:** Proje paneli, Sıralama Takibi, Yerel SEO, Site Denetimi, AI Görünürlüğü, Search Console, Anlık Görüntüler ve Raporlar sayfaları.
+- **Görmedikleri:**
+  - araştırma sayfaları;
+  - fırsatlar, uyarılar ve proje hafızası;
+  - kaynaklar ve harcama.
+
+**Davet etmek:**
+1. **Ayarlar → Ekip** bölümünde isterseniz ekibe bir ad verin (örn. ajansınızın adı).
+2. **Birini davet edin** formuna e-posta adresini ve rolü yazın; Müşteri için göreceği projeleri işaretleyin. **Davet et**'e basın.
+3. Davet bağlantısını kopyalayıp gönderin. Sunucunun e-posta ayarı varsa bağlantı e-postayla da gider. Bağlantı 7 gün geçerlidir, bir kez kullanılır ve yalnızca o e-posta adresinin OctopusOn SEO hesabıyla kabul edilir.
+4. Davet edilen kişi bağlantıyı açar, oturum açar ve **Daveti kabul et**'e basar. Artık sizin çalışma alanınızda çalışır.
+
+**Üyeleri yönetmek:**
+- **Bekleyen davetler.** Listede görünür; **Geri al** ile iptal edilir.
+- **Rol değiştirmek.** Üyenin rolünü listeden değiştirip **Kaydet**'e basın; Müşteri'nin projelerini aynı yerden değiştirirsiniz.
+- **Çıkarmak.** **Çıkar** üyeyi hemen çıkarır. O alan için oluşturduğu erişim anahtarları ve asistan bağlantıları da sona erer.
+- **Sınır.** Bir çalışma alanında en çok 20 üye ve 20 bekleyen davet olabilir.
+
+**Üye olarak çalışmak:**
+- **Geçiş.** Kenar çubuğundaki **Çalışma alanı** seçicisinden kendi alanınızla üye olduğunuz alanlar arasında geçersiniz.
+- **İzinler.** Rolünüzün izin vermediği düğmeler görünmez ya da "Rolünüz veri satın alamaz" yazar.
+- **Ayrılmak.** **Ayarlar → Ekip → Ekipten ayrıl** ile ayrılırsınız.
+- **AI asistanları.** Asistanı bağlarken (onay sayfasında ya da erişim anahtarı oluştururken) hangi çalışma alanını kullanacağını seçersiniz. Asistan o alanda sizin rolünüzle çalışır.
+- **Masaüstü.** Masaüstü programı yalnızca kendi alanınızla eşitlenir.
 
 ## 16. Proje paneli, fırsatlar ve uyarılar
 

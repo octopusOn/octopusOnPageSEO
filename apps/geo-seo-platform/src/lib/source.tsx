@@ -10,6 +10,7 @@ import { api, type PaidModule } from "../api/client";
 import type { ProviderInfo } from "../api/types";
 import { useI18n } from "../i18n";
 import { useShell } from "./context";
+import { currentRole } from "./workspace";
 
 export type DataSource = "dataforseo" | "ahrefs" | "semrush";
 
@@ -63,7 +64,8 @@ export function usableSources(providers: readonly ProviderInfo[] | undefined): D
 /** The source chosen for the research pages, and the ones that can be chosen. */
 export function useDataSource(): { source: DataSource; usable: DataSource[]; choose: (next: DataSource) => void } {
   const { params, project, go } = useShell();
-  const providers = useQuery({ queryKey: ["providers"], queryFn: api.providers, staleTime: 60_000 });
+  // A client of a shared workspace does not see its sources: DataForSEO only.
+  const providers = useQuery({ queryKey: ["providers"], queryFn: api.providers, staleTime: 60_000, enabled: currentRole() !== "client" });
   const usable = usableSources(providers.data);
   const asked = DATA_SOURCES.includes(params.provider as DataSource) ? (params.provider as DataSource) : remembered(project?.id);
   // A source whose key was removed falls back to DataForSEO; while the list loads, the address is trusted.

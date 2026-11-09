@@ -56,6 +56,7 @@
   "errorBudget": "El presupuesto mensual de esta fuente se ha agotado. Puede cambiarlo en Fuentes.",
   "errorQuota": "Saldo insuficiente. Compre créditos o revise el saldo del proveedor.",
   "errorAccount": "No se puede acceder a la cuenta de OctopusOn. Renueve la conexión en Fuentes.",
+  "errorForbidden": "Su rol en este espacio de trabajo no lo permite. Pregunte al propietario o a un administrador.",
   "goToSources": "Ir a Fuentes",
   "buyCredits": "Comprar créditos",
   "closeWhileRunning": "Aún hay tareas en curso; espere o deténgalas.",

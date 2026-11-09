@@ -113,6 +113,7 @@ pub async fn run(state: Arc<AppState>) {
             let now = unix_now();
             tick(&worker, now);
             crate::oauth::tidy(&worker, now);
+            crate::teams::tidy(&worker, now);
         })
         .await;
     }

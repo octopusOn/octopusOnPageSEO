@@ -37,6 +37,17 @@ const MAX_PENDING: usize = 10_000;
 /// Account id of the development sign-in.
 pub const DEV_USER: &str = "dev-local";
 
+/// The development accounts (`/auth/dev?as=2` signs in as the second, to try teams).
+const DEV_USERS: [(&str, &str); 2] = [
+    (DEV_USER, "dev@localhost"),
+    ("dev-local-2", "dev2@localhost"),
+];
+
+/// Whether an account is one of the development sign-in's.
+pub fn is_dev_user(user_id: &str) -> bool {
+    DEV_USERS.iter().any(|(id, _)| *id == user_id)
+}
+
 /// A sign-in waiting for the account site.
 pub(crate) struct Pending {
     verifier: String,
@@ -286,7 +297,7 @@ fn open_session(state: &AppState, user_id: &str, email: Option<&str>, next: &str
 /// Whether an account can still be used by assistants and scheduled work: it is signed in to
 /// OctopusOn SEO on this server (the development account always is, when offered).
 pub(crate) fn account_usable(state: &AppState, user_id: &str) -> bool {
-    if user_id == DEV_USER && state.config.dev_login {
+    if is_dev_user(user_id) && state.config.dev_login {
         return true;
     }
     state
@@ -336,20 +347,28 @@ pub(crate) async fn logout(State(state): State<Arc<AppState>>, headers: HeaderMa
     response
 }
 
-/// Signs in as a local development account without the account site (loopback only).
+#[derive(Debug, Deserialize)]
+pub(crate) struct DevQuery {
+    next: Option<String>,
+    #[serde(rename = "as")]
+    who: Option<String>,
+}
+
+/// Signs in as a local development account without the account site (loopback only);
+/// `as=2` picks the second one.
 pub(crate) async fn dev_login(
     State(state): State<Arc<AppState>>,
-    Query(query): Query<LoginQuery>,
+    Query(query): Query<DevQuery>,
 ) -> Response {
     if !state.config.dev_login || !state.config.bind.ip().is_loopback() {
         return StatusCode::NOT_FOUND.into_response();
     }
-    open_session(
-        &state,
-        DEV_USER,
-        Some("dev@localhost"),
-        &safe_next(query.next.as_deref()),
-    )
+    let (user, email) = if query.who.as_deref() == Some("2") {
+        DEV_USERS[1]
+    } else {
+        DEV_USERS[0]
+    };
+    open_session(&state, user, Some(email), &safe_next(query.next.as_deref()))
 }
 
 #[derive(Debug, Deserialize)]
@@ -398,7 +417,21 @@ pub(crate) async fn google_callback(
     let (Some(code), Some(returned)) = (query.code, query.state) else {
         return google_failed(StatusCode::BAD_REQUEST, "Google sign-in did not finish.");
     };
-    let account = match state.accounts.get(&session.user_id) {
+    // Google is connected for the workspace the session works in, by someone who may.
+    let place = crate::teams::place_of(&state, &session.user_id, session.workspace_id.as_deref());
+    let workspace_id = match place {
+        Ok((workspace, access)) if access.role.may(crate::teams::permissions::Class::Admin) => {
+            workspace
+        }
+        Ok(_) => {
+            return google_failed(
+                StatusCode::FORBIDDEN,
+                "Your role in this workspace cannot connect Google.",
+            );
+        }
+        Err(error) => return google_failed(StatusCode::FORBIDDEN, &error.message),
+    };
+    let account = match state.accounts.get(&workspace_id) {
         Ok(account) => account,
         Err(message) => return google_failed(StatusCode::INTERNAL_SERVER_ERROR, &message),
     };

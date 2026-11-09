@@ -18,7 +18,8 @@ use octopuson_platform_app::mcp::{McpServer, NAME};
 use serde_json::{Value, json};
 
 use crate::auth::account_usable;
-use crate::{AppState, oauth, random_token, unix_now};
+use crate::store::Session;
+use crate::{AppState, oauth, random_token, teams, unix_now};
 
 /// Tokens an account may have at once.
 const MAX_TOKENS: usize = 10;
@@ -29,10 +30,11 @@ const PREFIX: &str = "opt_";
 /// Answers the token commands of the Settings page; `None` for any other command.
 pub(crate) fn command(
     state: &AppState,
-    user_id: &str,
+    session: &Session,
     command: &str,
     arguments: &Value,
 ) -> Option<Result<Value, (StatusCode, String)>> {
+    let user_id = session.user_id.as_str();
     let failed =
         |error: crate::store::StoreError| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string());
     Some(match command {
@@ -72,10 +74,23 @@ pub(crate) fn command(
                     "no randomness available".to_owned(),
                 )));
             }
+            // A token works in one workspace: the account's own, or one it is a member of.
+            let workspace = arguments
+                .get("workspace_id")
+                .and_then(Value::as_str)
+                .filter(|workspace| *workspace != user_id);
+            if let Some(workspace) = workspace
+                && teams::access_to(state, user_id, workspace).is_none()
+            {
+                return Some(Err((
+                    StatusCode::FORBIDDEN,
+                    "you are not a member of that workspace".to_owned(),
+                )));
+            }
             let token = format!("{PREFIX}{secret}");
             state
                 .store
-                .add_access_token(&token, user_id, &name, unix_now())
+                .add_access_token(&token, user_id, &name, workspace, unix_now())
                 .map(|row| json!({ "token": token, "access_token": row }))
                 .map_err(failed)
         }
@@ -135,8 +150,9 @@ fn refused(state: &AppState, refusal: &Refusal) -> Response {
     response
 }
 
-/// The account of the request's bearer token, while the account can still be used.
-fn account_of(state: &AppState, headers: &HeaderMap) -> Result<String, Refusal> {
+/// The account of the request's bearer token and the workspace it works in, while both can
+/// still be used.
+fn account_of(state: &AppState, headers: &HeaderMap) -> Result<(String, Option<String>), Refusal> {
     let token = headers
         .get(header::AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
@@ -149,7 +165,7 @@ fn account_of(state: &AppState, headers: &HeaderMap) -> Result<String, Refusal> 
                 "sign in from the assistant, or send a personal access token: Authorization: Bearer opt_…",
             )
         })?;
-    let user_id = if token.starts_with(PREFIX) {
+    let (user_id, workspace) = if token.starts_with(PREFIX) {
         state
             .store
             .access_token_user(token, unix_now())
@@ -167,7 +183,7 @@ fn account_of(state: &AppState, headers: &HeaderMap) -> Result<String, Refusal> 
             "the OctopusOn SEO account of this token is signed out; sign in again",
         ));
     }
-    Ok(user_id)
+    Ok((user_id, workspace))
 }
 
 /// Answers MCP messages posted with a personal or a sign-in access token.
@@ -198,12 +214,16 @@ pub(crate) async fn post(
     };
     let worker = Arc::clone(&state);
     let answered = tokio::task::spawn_blocking(move || {
-        let user_id = account_of(&worker, &headers)?;
+        let (user_id, workspace) = account_of(&worker, &headers)?;
+        // A member's tools go through the gate of their role, checked again at every request.
+        let (workspace, access) = teams::place_of(&worker, &user_id, workspace.as_deref())
+            .map_err(|error| refusal(StatusCode::FORBIDDEN, &error.message))?;
         let account = worker
             .accounts
-            .get(&user_id)
+            .get(&workspace)
             .map_err(|message| refusal(StatusCode::FORBIDDEN, &message))?;
-        let server = McpServer::new(Arc::clone(&account.platform), NAME);
+        let commands = teams::commands_for(Arc::clone(&account.platform), access);
+        let server = McpServer::with_commands(commands, NAME);
         Ok::<_, Refusal>(server.handle_text(&text))
     })
     .await;

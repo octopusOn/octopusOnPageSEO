@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CircleAlert, FolderPlus, Hourglass, LifeBuoy } from "lucide-react";
+import { CheckCircle2, CircleAlert, FolderPlus, Hourglass, LifeBuoy, Lock } from "lucide-react";
 import { Button, Empty } from "@octopusseo/ui";
 import { api } from "./api/client";
 import { watch, type Mode } from "./api/transport";
@@ -12,6 +12,7 @@ import { isRunning, mergeJob } from "./lib/jobs";
 import { refreshSpending } from "./lib/PaidFrame";
 import { ReportProblem } from "./lib/ReportProblem";
 import { useRoute } from "./lib/route";
+import { canSpend, currentRole, pageAllowed } from "./lib/workspace";
 import { Dashboard } from "./modules/dashboard/Dashboard";
 import { Backlinks } from "./modules/backlinks/Backlinks";
 import { Gap } from "./modules/gap/Gap";
@@ -176,7 +177,19 @@ export function App({ mode }: { mode: Mode }) {
   const shell: Shell = { mode, notify, fail, report: setReporting, go, params: route.params, project, jobs: jobList };
 
   let content: React.ReactNode;
-  if (!entry.ready) {
+  if (!pageAllowed(route.page)) {
+    // A page the person's role in this shared workspace does not show.
+    content = (
+      <div className="oc-card">
+        <Empty icon={<Lock size={28} />} title={t("teams.pageClosedTitle")}>
+          <p>{t("teams.pageClosedText")}</p>
+          <Button primary onClick={() => go({ page: "dashboard" })}>
+            {t("common.toDashboard")}
+          </Button>
+        </Empty>
+      </div>
+    );
+  } else if (!entry.ready) {
     content = (
       <div className="oc-card">
         <Empty icon={<Hourglass size={28} />} title={t("common.soonTitle")}>
@@ -243,7 +256,7 @@ export function App({ mode }: { mode: Mode }) {
           version={info.data?.version}
           onPage={(page) => go({ page, project: project?.id ?? null })}
           projects={projects.data ?? []}
-          assistant={project ? <AssistantButton open={assistant} onToggle={() => setAssistant((open) => !open)} /> : undefined}
+          assistant={project && canSpend() ? <AssistantButton open={assistant} onToggle={() => setAssistant((open) => !open)} /> : undefined}
           onProject={(id) => go({ page: entry.project ? route.page : "dashboard", project: id, params: route.params.tab ? { tab: route.params.tab } : {} })}
         />
         <main className="oc-work" id="main">
@@ -258,9 +271,9 @@ export function App({ mode }: { mode: Mode }) {
               )}
             </span>
             <div className="titlebar-tools">
-              {project && <AssistantButton open={assistant} onToggle={() => setAssistant((open) => !open)} />}
-              <GlobalSearch />
-              <AlertBell />
+              {project && canSpend() && <AssistantButton open={assistant} onToggle={() => setAssistant((open) => !open)} />}
+              {currentRole() !== "client" && <GlobalSearch />}
+              {currentRole() !== "client" && <AlertBell />}
             </div>
           </div>
           <div className="page-scroll" ref={scroller}>
@@ -307,7 +320,7 @@ export function App({ mode }: { mode: Mode }) {
             onFailed={(message) => notify(message, true)}
           />
         )}
-        {assistant && project && <AssistantPanel key={project.id} project={project} onClose={closeAssistant} />}
+        {assistant && project && canSpend() && <AssistantPanel key={project.id} project={project} onClose={closeAssistant} />}
         {mode === "desktop" && <SyncChoiceDialog />}
       </div>
     </ShellContext.Provider>

@@ -14,9 +14,10 @@ use serde_json::{Value, json};
 use tokio_stream::StreamExt as _;
 use tokio_stream::wrappers::BroadcastStream;
 
-use crate::auth::{DEV_USER, csrf_matches, current};
+use crate::auth::{csrf_matches, current, is_dev_user};
 use crate::store::Session;
-use crate::{AppState, mcp, oauth, schedule, shares};
+
+use crate::{AppState, mcp, oauth, schedule, shares, teams};
 
 /// The HTTP status of a failed command.
 pub fn status_of(code: ErrorCode) -> StatusCode {
@@ -29,7 +30,7 @@ pub fn status_of(code: ErrorCode) -> StatusCode {
         ErrorCode::RateLimited => StatusCode::TOO_MANY_REQUESTS,
         ErrorCode::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
         ErrorCode::Provider => StatusCode::BAD_GATEWAY,
-        ErrorCode::Unsupported => StatusCode::FORBIDDEN,
+        ErrorCode::Unsupported | ErrorCode::Forbidden => StatusCode::FORBIDDEN,
         ErrorCode::Internal => StatusCode::INTERNAL_SERVER_ERROR,
     }
 }
@@ -48,37 +49,69 @@ fn signed_out(state: &AppState) -> Response {
         .into_response()
 }
 
-/// The session, when its account still has a token (the development account needs none).
-/// A token revoked on the account site ends every session of the account.
-pub(crate) fn signed_in(state: &AppState, headers: &HeaderMap) -> Option<Session> {
-    let (_, session) = current(state, headers)?;
-    if session.user_id == DEV_USER && state.config.dev_login {
-        return Some(session);
+/// The session and its cookie value, when its account still has a token (the development
+/// accounts need none). A token revoked on the account site ends every session of the account.
+pub(crate) fn signed_in_with_cookie(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Option<(String, Session)> {
+    let (cookie, session) = current(state, headers)?;
+    if is_dev_user(&session.user_id) && state.config.dev_login {
+        return Some((cookie, session));
     }
     let account = state.accounts.get(&session.user_id).ok()?;
     if account.platform.workspace().account_token().is_none() {
         let _ = state.store.close_sessions_of(&session.user_id);
         return None;
     }
-    Some(session)
+    Some((cookie, session))
 }
 
-/// Who is signed in, and the token pages send with every change.
+/// The session, when its account still has a token.
+pub(crate) fn signed_in(state: &AppState, headers: &HeaderMap) -> Option<Session> {
+    signed_in_with_cookie(state, headers).map(|(_, session)| session)
+}
+
+/// Who is signed in, the token pages send with every change, and the workspace the session
+/// works in with the ones it may switch to.
 pub(crate) async fn session(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
     let worker = Arc::clone(&state);
-    let found = tokio::task::spawn_blocking(move || signed_in(&worker, &headers))
-        .await
-        .ok()
-        .flatten();
+    let found = tokio::task::spawn_blocking(move || {
+        let session = signed_in(&worker, &headers)?;
+        let workspaces = teams::session_info(&worker, &session);
+        Some((session, workspaces))
+    })
+    .await
+    .ok()
+    .flatten();
     match found {
-        Some(session) => Json(json!({
+        Some((session, workspaces)) => Json(json!({
             "signed_in": true,
             "email": session.email,
             "csrf": session.csrf,
             "portal_url": state.config.portal_url,
+            "workspace": workspaces["workspace"],
+            "workspaces": workspaces["workspaces"],
         }))
         .into_response(),
         None => signed_out(&state),
+    }
+}
+
+/// The status of a server-handled command's refusal, as a call error.
+fn call_error((status, message): (StatusCode, String)) -> CallError {
+    CallError {
+        code: if status == StatusCode::NOT_FOUND {
+            ErrorCode::NotFound
+        } else if status == StatusCode::FORBIDDEN {
+            ErrorCode::Forbidden
+        } else if status == StatusCode::BAD_REQUEST || status == StatusCode::CONFLICT {
+            ErrorCode::Invalid
+        } else {
+            ErrorCode::Internal
+        },
+        message,
+        retry_after: None,
     }
 }
 
@@ -109,35 +142,33 @@ pub(crate) async fn call(
     };
     let worker = Arc::clone(&state);
     let outcome = tokio::task::spawn_blocking(move || {
-        let Some(session) = signed_in(&worker, &headers) else {
+        let Some((cookie, session)) = signed_in_with_cookie(&worker, &headers) else {
             return Err(None);
         };
         if !csrf_matches(&session, given.as_deref()) {
             return Err(Some(StatusCode::FORBIDDEN));
         }
-        let handled = mcp::command(&worker, &session.user_id, &command, &arguments)
-            .or_else(|| oauth::command(&worker, &session.user_id, &command, &arguments));
+        // The account's own: its tokens, assistant connections and teams.
+        let handled = mcp::command(&worker, &session, &command, &arguments)
+            .or_else(|| oauth::command(&worker, &session.user_id, &command, &arguments))
+            .or_else(|| teams::command(&worker, &cookie, &session, &command, &arguments));
         if let Some(handled) = handled {
-            return Ok(handled.map_err(|(status, message)| CallError {
-                code: if status == StatusCode::NOT_FOUND {
-                    ErrorCode::NotFound
-                } else if status == StatusCode::BAD_REQUEST || status == StatusCode::CONFLICT {
-                    ErrorCode::Invalid
-                } else {
-                    ErrorCode::Internal
-                },
-                message,
-                retry_after: None,
-            }));
+            return Ok(handled.map_err(call_error));
         }
+        // Everything else runs in the session's workspace, as the person's role there allows.
+        let (workspace, access) = match teams::active(&worker, &cookie, &session) {
+            Ok(place) => place,
+            Err(error) => return Ok(Err(error)),
+        };
         let account = worker
             .accounts
-            .get(&session.user_id)
+            .get(&workspace)
             .map_err(|_| Some(StatusCode::FORBIDDEN))?;
-        let answer = account.platform.call(&command, arguments);
+        let commands = teams::commands_for(Arc::clone(&account.platform), access);
+        let answer = commands.call(&command, arguments);
         if let Ok(value) = &answer {
-            schedule::after_call(&worker, &session.user_id, &account.platform, &command);
-            shares::after_call(&worker, &session.user_id, &command, value);
+            schedule::after_call(&worker, &workspace, &account.platform, &command);
+            shares::after_call(&worker, &workspace, &command, value);
         }
         Ok(answer)
     })
@@ -161,21 +192,24 @@ fn failure(error: &CallError) -> Response {
     response
 }
 
-/// Job changes of the signed-in account, as server-sent `job` events.
+/// Job changes of the session's workspace, as server-sent `job` events (a client sees only
+/// the jobs of the projects opened to them).
 pub(crate) async fn events(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
     let worker = Arc::clone(&state);
     let account = tokio::task::spawn_blocking(move || {
-        let session = signed_in(&worker, &headers)?;
-        worker.accounts.get(&session.user_id).ok()
+        let (cookie, session) = signed_in_with_cookie(&worker, &headers)?;
+        let (workspace, access) = teams::active(&worker, &cookie, &session).ok()?;
+        Some((worker.accounts.get(&workspace).ok()?, access))
     })
     .await
     .ok()
     .flatten();
-    let Some(account) = account else {
+    let Some((account, access)) = account else {
         return signed_out(&state);
     };
-    let stream = BroadcastStream::new(account.subscribe()).filter_map(|item| {
+    let stream = BroadcastStream::new(account.subscribe()).filter_map(move |item| {
         item.ok()
+            .filter(|text| access.sees_job(text))
             .map(|text| Ok::<_, Infallible>(Event::default().event("job").data(&*text)))
     });
     Sse::new(stream)

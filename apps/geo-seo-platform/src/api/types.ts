@@ -20,6 +20,7 @@ export type ErrorCode =
   | "provider"
   | "unsupported"
   | "account"
+  | "forbidden"
   | "internal";
 
 export interface AppInfo {
@@ -65,6 +66,8 @@ export interface AccessToken {
   /** Unix seconds. */
   created_at: number;
   last_used_at: number | null;
+  /** The workspace it works in when not the account's own. */
+  workspace_id?: string | null;
 }
 
 /** An assistant connected by signing in (OAuth) to the web version's MCP server. */
@@ -78,6 +81,8 @@ export interface ConnectedAssistant {
   /** Unix seconds. */
   created_at: number;
   last_used_at: number | null;
+  /** The workspace it works in when not the account's own. */
+  workspace_id?: string | null;
 }
 
 /** A token just made: the only time it is shown. */
@@ -271,11 +276,73 @@ export interface Opened {
 }
 
 /** The web version's session. */
+/** A person's role in a workspace (web teams). */
+export type Role = "owner" | "admin" | "editor" | "viewer" | "client";
+
+/** A workspace someone can work in: their own, or one shared with them. */
+export interface WorkspaceInfo {
+  /** The owner's account id. */
+  id: string;
+  name: string | null;
+  owner_email: string | null;
+  role: Role;
+  personal: boolean;
+  /** The pages the role sees. */
+  pages: string[];
+}
+
 export interface WebSession {
   signed_in: boolean;
   email: string | null;
   csrf: string;
   portal_url: string;
+  /** The workspace the session works in. */
+  workspace?: WorkspaceInfo;
+  /** Every workspace it may switch to, its own first. */
+  workspaces?: WorkspaceInfo[];
+}
+
+/** A member of a shared workspace. */
+export interface TeamMember {
+  user_id: string;
+  email: string | null;
+  role: Role;
+  /** The projects a client sees. */
+  projects: number[];
+  /** Unix seconds. */
+  joined_at: number;
+}
+
+/** An invitation waiting to be taken. */
+export interface TeamInvitation {
+  id: string;
+  email: string;
+  role: Role;
+  projects: number[];
+  /** Unix seconds. */
+  created_at: number;
+  expires_at: number;
+}
+
+/** The workspace as Settings shows it; members and invitations only for those who manage it. */
+export interface TeamInfo {
+  id: string;
+  name: string | null;
+  owner_email: string | null;
+  role: Role;
+  personal: boolean;
+  max_members: number;
+  members?: TeamMember[];
+  invitations?: TeamInvitation[];
+  projects?: { id: number; name: string }[];
+}
+
+/** An invitation just made, with its link (shown here only). */
+export interface MadeInvitation {
+  invitation: TeamInvitation;
+  link: string;
+  /** Whether the server e-mailed it. */
+  mailed: boolean;
 }
 
 export type OverviewReport = "summary" | "history" | "keywords" | "pages" | "competitors" | "subdomains" | "compare" | "countries";
