@@ -23,6 +23,7 @@ import { DEFAULT_SETTINGS, getSettings, updateSettings } from "./settings.ts";
 import { noteProviderProblem, PROVIDER_PROBLEM_ACTION, recordSupportMessage, SUPPORT_ACTION, type SupportContext, supportEntries } from "./support.ts";
 import { addUser, testDb } from "./testing.ts";
 import { adjustWallet, auditEntries, overview, revokeAllTokens, searchUsers, setBanned, userDetail } from "./admin.ts";
+import { isTemplateApp, listTemplates, MAX_TEMPLATES, removeTemplate, saveTemplate } from "./templates.ts";
 import { createToken, listTokens, monthSpend, revokeToken, setTokenCap, verifyToken } from "./tokens.ts";
 import { chargedSince, marginReport, recordUsage, userUsage } from "./usage.ts";
 
@@ -100,7 +101,7 @@ describe("connector store", () => {
 describe("seeds", () => {
   it("adds missing connectors as drafts and keeps edited ones", async () => {
     const added = await seedConnectors(db);
-    expect(added).toEqual(["dataforseo", "yandex-search", "ahrefs", "semrush"]);
+    expect(added).toEqual(["dataforseo", "yandex-search", "ahrefs", "semrush", "anthropic"]);
     expect(await seedConnectors(db)).toEqual([]);
     expect((await getConnector(db, "serper"))?.name).toBe("Serper.dev");
     expect((await getConnector(db, "dataforseo"))?.status).toBe("draft");
@@ -298,5 +299,50 @@ describe("free tools", () => {
     const [latest] = await supportEntries(db, 1);
     expect(latest?.action).toBe(FREE_TOOLS_BUDGET_ACTION);
     expect(latest?.data).toEqual({ budgetMicros: 5_000_000, spentMicros: 4_990_000 });
+  });
+});
+
+describe("account templates", () => {
+  it("keeps templates per account and program, replacing one only when asked", async () => {
+    const owner = await addUser(db, "templates@example.com");
+    const other = await addUser(db, "other-templates@example.com");
+    expect(isTemplateApp("log-analyser")).toBe(true);
+    expect(isTemplateApp("keyword-miner")).toBe(false);
+
+    const saved = await saveTemplate(
+      db,
+      owner,
+      "log-analyser",
+      { name: " 410 pages ", description: "Gone pages", prompt: "Google ve Yandex'in 410 linkleri", query: "status:410\n  group:url" },
+      false,
+    );
+    expect(saved.ok && saved.template).toMatchObject({ name: "410 pages", query: "status:410 group:url", prompt: "Google ve Yandex'in 410 linkleri" });
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "410 pages", query: "status:410" }, false)).toMatchObject({ ok: false, reason: "exists" });
+    const replaced = await saveTemplate(db, owner, "log-analyser", { name: "410 pages", query: "status:410 sort:hits:desc" }, true);
+    expect(replaced.ok && replaced.template.query).toBe("status:410 sort:hits:desc");
+    expect(replaced.ok && replaced.template.description).toBe("");
+
+    await saveTemplate(db, owner, "log-analyser", { name: "A first", query: "bot:*" }, false);
+    expect((await listTemplates(db, owner, "log-analyser")).map((template) => template.name)).toEqual(["410 pages", "A first"]);
+    expect(await listTemplates(db, other, "log-analyser")).toEqual([]);
+
+    expect(await removeTemplate(db, owner, "log-analyser", "A first")).toBe(true);
+    expect(await removeTemplate(db, owner, "log-analyser", "A first")).toBe(false);
+    expect(await removeTemplate(db, other, "log-analyser", "410 pages")).toBe(false);
+    expect(await listTemplates(db, owner, "log-analyser")).toHaveLength(1);
+  });
+
+  it("refuses empty or oversized templates and more than the limit", async () => {
+    const owner = await addUser(db, "full-templates@example.com");
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "", query: "bot:*" }, false)).toMatchObject({ ok: false, reason: "invalid" });
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "x", query: "  " }, false)).toMatchObject({ ok: false, reason: "invalid" });
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "x".repeat(81), query: "bot:*" }, false)).toMatchObject({ ok: false, reason: "invalid" });
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "x", query: "bot:*", prompt: 5 }, false)).toMatchObject({ ok: true });
+    for (let index = 1; index < MAX_TEMPLATES; index += 1) {
+      await saveTemplate(db, owner, "log-analyser", { name: `t${index}`, query: "bot:*" }, false);
+    }
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "one more", query: "bot:*" }, false)).toMatchObject({ ok: false, reason: "too_many" });
+    // Replacing a kept one is still allowed at the limit.
+    expect(await saveTemplate(db, owner, "log-analyser", { name: "t1", query: "bot:googlebot*" }, true)).toMatchObject({ ok: true });
   });
 });

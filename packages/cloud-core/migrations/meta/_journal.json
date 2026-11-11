@@ -43,6 +43,13 @@
       "when": 1792694890887,
       "tag": "0005_answer_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794426016464,
+      "tag": "0006_account_templates",
+      "breakpoints": true
     }
   ]
 }

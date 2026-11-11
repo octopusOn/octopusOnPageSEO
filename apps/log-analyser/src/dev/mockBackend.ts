@@ -413,6 +413,54 @@ interface MockSaved {
   updated_at: string;
 }
 
+/** Templates kept in the demo account (ADR 0091). */
+const accountTemplates: { name: string; description: string; prompt: string; query: string; created_at: string; updated_at: string }[] = [
+  {
+    name: "AI botlarının 404'leri",
+    description: "YZ botlarının en çok istediği bulunamayan sayfalar",
+    prompt: "yapay zeka botlarının en çok 404 aldığı sayfalar",
+    query: "bot_category:ai-* status:404 group:url metric:hits,last_seen sort:hits:desc limit:500",
+    created_at: "2026-11-10T09:00:00Z",
+    updated_at: "2026-11-10T09:00:00Z",
+  },
+];
+
+/** A stand-in for Claude: a few words of a request become a template. */
+function mockTemplate(prompt: string) {
+  const text = prompt.toLocaleLowerCase("tr");
+  if (/satış|sales|ciro|revenue/.test(text)) {
+    return { kind: "unusable", understood: false, message: "The request cannot be answered from the logs; nothing was charged.", note: "Sunucu loglarında satış bilgisi yok; ziyaretleri ve bot isteklerini sorabilirsiniz." };
+  }
+  const rows: { field: string; op: string; value: string; values: string[]; min: string; max: string }[] = [];
+  const row = (field: string, op: string, patch: Partial<(typeof rows)[number]> = {}) => rows.push({ field, op, value: "", values: [], min: "", max: "", ...patch });
+  const bots = [...(/google/.test(text) ? ["googlebot*"] : []), ...(/yandex/.test(text) ? ["yandexbot"] : []), ...(/bing/.test(text) ? ["bingbot"] : [])];
+  if (bots.length > 0) row("bot", "eq", { values: bots });
+  else if (/yapay zeka|yapay zekâ|\bai\b|yz/.test(text)) row("bot_category", "eq", { values: ["ai-*"] });
+  const codes = text.match(/\b[1-5]\d\d\b/g) ?? [];
+  if (codes.length > 0) row("status", "eq", { values: [...new Set(codes)] });
+  else if (/hata|error/.test(text)) row("status", "eq", { values: ["4xx", "5xx"] });
+  if (/yavaş|slow/.test(text)) row("response_ms", "range", { min: "1000" });
+  const days = /son (\d+) gün|last (\d+) days/.exec(text);
+  if (days) row("date", "last_days", { value: days[1] ?? days[2] ?? "30" });
+  const title = prompt.length > 48 ? `${prompt.slice(0, 45)}…` : prompt;
+  return {
+    kind: "written",
+    template: {
+      title: title.charAt(0).toLocaleUpperCase("tr") + title.slice(1),
+      description: "Demo: Claude'un yerine birkaç anahtar kelimeden kurulan şablon.",
+      note: "",
+      mode: "and",
+      rows,
+      group: ["url"],
+      metrics: ["hits", "last_seen"],
+      sort: [{ column: "hits", direction: "desc" }],
+      limit: 500,
+    },
+    charge_usd: 0.0378,
+    available_usd: 3.2,
+  };
+}
+
 const savedQueries: MockSaved[] = [
   {
     name: "Googlebot 404 (haftalık)",
@@ -429,6 +477,36 @@ export function installMockBackend(): void {
     const args = (payload ?? {}) as Record<string, unknown>;
     await new Promise((resolve) => setTimeout(resolve, 120));
     switch (command) {
+      case "account_status":
+        return {
+          signed_in: true,
+          account: { email: "demo@octopuson.com", name: "Demo", balance_micros: 3_238_000, held_micros: 0, available_micros: 3_238_000, credit_unit_micros: 1000, low_balance: false, portal_url: "https://my.octopuson.com" },
+          error: null,
+          portal_url: "https://my.octopuson.com",
+          api: "https://api.octopuson.com",
+        };
+      case "ai_template_info":
+        return { available: true, model: "claude-opus-5-5", estimate_usd: 0.0567, max_usd: 0.3, max_prompt_chars: 600, credit_unit_micros: 1000 };
+      case "ai_log_template":
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        return mockTemplate(String(args.prompt ?? ""));
+      case "account_templates":
+        return [...accountTemplates].sort((a, b) => a.name.localeCompare(b.name));
+      case "save_account_template": {
+        const name = String(args.name).trim();
+        const index = accountTemplates.findIndex((entry) => entry.name === name);
+        if (index >= 0 && !args.overwrite) return { kind: "exists" };
+        const now = new Date().toISOString();
+        const entry = { name, description: String(args.description ?? "").trim(), prompt: String(args.prompt ?? ""), query: String(args.query).trim().replace(/\s+/g, " "), created_at: now, updated_at: now };
+        if (index >= 0) accountTemplates[index] = entry;
+        else accountTemplates.push(entry);
+        return { kind: "saved", template: entry };
+      }
+      case "remove_account_template": {
+        const index = accountTemplates.findIndex((entry) => entry.name === args.name);
+        if (index >= 0) accountTemplates.splice(index, 1);
+        return index >= 0;
+      }
       case "app_info":
         return { version: "0.1.0 (demo)", dataDir: "~/Library/Application Support/com.octopusSEO.octopusSEO-Log-Analyser", memoryLimitMb: 1024 };
       case "list_clients":

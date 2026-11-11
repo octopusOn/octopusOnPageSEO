@@ -14,6 +14,8 @@
 //! - [`CreditTransport`] wraps the app's transport: requests to a connector's upstream go to the
 //!   gateway instead, and the charges it reports are collected.
 //! - [`SourceMode`] and [`choose`] decide per source between the user's key and credits.
+//! - [`CloudClient::log_template`] has Claude write a Log Analyser report template on credits,
+//!   and [`CloudClient::templates`] reads the templates kept in the account (ADR 0091).
 //!
 //! The source clients do not change: in credit mode they get [`PLACEHOLDER_KEY`] as their key,
 //! and the gateway drops it and adds OctopusOn SEO's own.
@@ -23,6 +25,7 @@ mod connect;
 mod modes;
 mod session;
 mod store;
+mod templates;
 mod transport;
 
 #[cfg(test)]
@@ -36,6 +39,10 @@ pub use connect::{DEFAULT_PORTAL, SIGN_IN_TIMEOUT, sign_in_with_browser};
 pub use modes::{SourceMode, Via, choose, connector_for};
 pub use session::{AccountSession, AccountStatus};
 pub use store::{TokenStore, shared_dir};
+pub use templates::{
+    AccountTemplate, AiTemplateInfo, LogTemplate, LogTemplateAnswer, SavedTemplate, TemplateBot,
+    TemplateRow, TemplateSort,
+};
 pub use transport::{CreditTransport, matches_pattern};
 
 /// The gateway in production.

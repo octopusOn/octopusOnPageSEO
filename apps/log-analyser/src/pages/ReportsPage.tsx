@@ -1,18 +1,21 @@
 import { useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { Bookmark, ChevronDown, ChevronRight, Download, FileDown, FileUp, Play, Search, Trash2 } from "lucide-react";
+import { Bookmark, ChevronDown, ChevronRight, Cloud, Download, FileDown, FileUp, Play, Search, Trash2 } from "lucide-react";
 
 import { api } from "../api/commands";
-import type { CommandError, QueryPageResult, QuerySpec, SavedQueryInfo } from "../api/types";
+import type { AccountTemplate, CommandError, LogTemplate, QueryPageResult, QuerySpec, SavedQueryInfo } from "../api/types";
+import { AiTemplateBox } from "../components/AiTemplateBox";
 import { DataGrid } from "../components/DataGrid";
 import { FilterPanel } from "../components/FilterPanel";
 import { ConfirmDialog } from "../components/Modal";
 import { ResultOptions } from "../components/ResultOptions";
-import { SaveQueryDialog } from "../components/SaveQueryDialog";
+import { SaveQueryDialog, type SavedEntry, type SaveTarget } from "../components/SaveQueryDialog";
 import { useFilterForm } from "../components/useFilterForm";
 import { useToast } from "../components/Toasts";
 import { Button, Checkbox, ErrorBanner, Field, Select, TextInput } from "../components/ui";
+import { formFromTemplate } from "../lib/aiTemplate";
+import { formToText } from "../lib/filterForm";
 import { formatDuration, formatNumber } from "../lib/format";
 import {
   composeQuery,
@@ -56,6 +59,22 @@ export function ReportsPage({ site }: { site: string }) {
   const [loaded, setLoaded] = useStored<SavedQueryInfo | null>("report-saved", null);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
+  // Templates kept in the OctopusOn SEO account (ADR 0091), when signed in.
+  const account = useQuery({ queryKey: keys.account, queryFn: api.accountStatus, refetchInterval: 30_000, retry: false });
+  const signedIn = account.data?.signed_in === true;
+  const accountTemplates = useQuery({ queryKey: keys.accountTemplates, queryFn: api.accountTemplates, enabled: signedIn, retry: false });
+  // What the save dialog starts with after an AI template or an account template was opened.
+  const [draft, setDraft] = useState<{ name: string; description: string; prompt: string; target: SaveTarget } | null>(null);
+  const [removingAccount, setRemovingAccount] = useState<string | null>(null);
+  const removeAccountTemplate = useMutation<boolean, CommandError, string>({
+    mutationFn: (name) => api.removeAccountTemplate(name),
+    onSuccess: async (_, name) => {
+      if (draft?.name === name) setDraft(null);
+      await queryClient.invalidateQueries({ queryKey: keys.accountTemplates });
+    },
+    onError: (error) => notify("error", error.message),
+    onSettled: () => setRemovingAccount(null),
+  });
   const removeSaved = useMutation<void, CommandError, string>({
     mutationFn: (name) => api.removeSavedQuery(name),
     onSuccess: async (_, name) => {
@@ -86,6 +105,7 @@ export function ReportsPage({ site }: { site: string }) {
   const pick = (id: string) => {
     setSelected(id);
     setLoaded(null);
+    setDraft(null);
     const found = templates.data?.find((tpl) => tpl.id === id);
     if (found) run(found.query);
   };
@@ -94,11 +114,53 @@ export function ReportsPage({ site }: { site: string }) {
   const openSaved = (saved: SavedQueryInfo) => {
     setSelected(`saved:${saved.name}`);
     setLoaded(saved);
+    setDraft(null);
     setDate({ preset: "all" });
     setTraffic("all");
     setText(saved.query);
     setSubmitted(composeQuery({ preset: "all" }, "all", saved.query));
   };
+
+  // Account templates hold their dates and traffic filters too.
+  const openAccountTemplate = (template: AccountTemplate) => {
+    setSelected(`account:${template.name}`);
+    setLoaded(null);
+    setDraft({ name: template.name, description: template.description, prompt: template.prompt, target: "account" });
+    setDate({ preset: "all" });
+    setTraffic("all");
+    setText(template.query);
+    setSubmitted(composeQuery({ preset: "all" }, "all", template.query));
+  };
+
+  // A template Claude wrote fills the filter cards and runs; a date of its own replaces the picker's.
+  const applyTemplate = (template: LogTemplate, prompt: string) => {
+    const next = formFromTemplate(template);
+    const nextDate: DateFilter = template.rows.some((row) => row.field === "date") ? { preset: "all" } : date;
+    setDate(nextDate);
+    setShowForm(true);
+    changeForm(next);
+    setLoaded(null);
+    setDraft({ name: template.title, description: template.description, prompt, target: "account" });
+    setSubmitted(composeQuery(nextDate, traffic, formToText(next, kinds)));
+  };
+
+  const afterSave = (saved: SavedEntry) => {
+    notify("success", t("saved.saved", { name: saved.name }));
+    setSelected(`${saved.target === "account" ? "account" : "saved"}:${saved.name}`);
+    if (saved.target === "local") setLoaded({ name: saved.name, description: saved.description, query: saved.query, created_at: "", updated_at: "" });
+    else setDraft((current) => ({ name: saved.name, description: saved.description, prompt: current?.prompt ?? "", target: "account" }));
+    setDate({ preset: "all" });
+    setTraffic("all");
+    setText(saved.query);
+    setSubmitted(composeQuery({ preset: "all" }, "all", saved.query));
+  };
+
+  const filteredAccount = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return (accountTemplates.data ?? []).filter(
+      (template) => !needle || `${template.name} ${template.description} ${template.prompt}`.toLowerCase().includes(needle),
+    );
+  }, [accountTemplates.data, search]);
 
   const filteredSaved = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -223,6 +285,33 @@ export function ReportsPage({ site }: { site: string }) {
                   </span>
                 </div>
               ))}
+              {signedIn && (
+                <>
+                  <div className="list-heading">
+                    <Cloud size={12} />
+                    <span className="grow">{t("accountTemplates.title")}</span>
+                  </div>
+                  {accountTemplates.isError && <p className="muted small" style={{ padding: "2px 10px 6px" }}>{accountTemplates.error.message}</p>}
+                  {accountTemplates.data?.length === 0 && <p className="muted small" style={{ padding: "2px 10px 6px" }}>{t("accountTemplates.empty")}</p>}
+                  {filteredAccount.map((template) => (
+                    <div className="list-entry" key={template.name}>
+                      <button
+                        type="button"
+                        className={`list-item ${selected === `account:${template.name}` ? "active" : ""}`}
+                        onClick={() => openAccountTemplate(template)}
+                        title={advanced ? template.query : template.prompt || undefined}
+                      >
+                        <span className="title">{template.name}</span>
+                        <span className="desc">{template.description}</span>
+                        {advanced && <span className="desc mono">{template.query}</span>}
+                      </button>
+                      <span className="entry-actions">
+                        <Button variant="ghost" small title={t("saved.remove")} icon={<Trash2 size={13} />} onClick={() => setRemovingAccount(template.name)} />
+                      </span>
+                    </div>
+                  ))}
+                </>
+              )}
               <div className="list-heading">
                 <span className="grow">{t("saved.builtIn")}</span>
               </div>
@@ -287,6 +376,10 @@ export function ReportsPage({ site }: { site: string }) {
             </div>
             {showForm && (
               <div className="query-form" onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && run()}>
+                <section className="query-section">
+                  <h3 className="query-section-title">{t("ai.title")}</h3>
+                  <AiTemplateBox onApply={applyTemplate} onSave={() => setSaving(true)} />
+                </section>
                 <section className="query-section">
                   <h3 className="query-section-title">{t("panel.title")}</h3>
                   <FilterPanel
@@ -373,13 +466,23 @@ export function ReportsPage({ site }: { site: string }) {
       {saving && (
         <SaveQueryDialog
           query={composeQuery(date, traffic, text)}
-          initialName={loaded?.name ?? ""}
-          initialDescription={loaded?.description ?? ""}
-          onSaved={(saved) => {
-            notify("success", t("saved.saved", { name: saved.name }));
-            openSaved(saved);
-          }}
+          initialName={draft?.name ?? loaded?.name ?? ""}
+          initialDescription={draft?.description ?? loaded?.description ?? ""}
+          initialTarget={draft?.target ?? "local"}
+          prompt={draft?.prompt ?? ""}
+          accountAvailable={signedIn}
+          onSaved={afterSave}
           onClose={() => setSaving(false)}
+        />
+      )}
+      {removingAccount && (
+        <ConfirmDialog
+          title={t("saved.remove")}
+          message={t("accountTemplates.removeConfirm", { name: removingAccount })}
+          confirmLabel={t("common.delete")}
+          busy={removeAccountTemplate.isPending}
+          onConfirm={() => removeAccountTemplate.mutate(removingAccount)}
+          onClose={() => setRemovingAccount(null)}
         />
       )}
       {removing && (

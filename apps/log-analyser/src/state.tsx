@@ -37,6 +37,8 @@ export const keys = {
   formats: ["formats"] as const,
   appInfo: ["app-info"] as const,
   account: ["account"] as const,
+  aiInfo: ["ai-template-info"] as const,
+  accountTemplates: ["account-templates"] as const,
   bots: ["bots"] as const,
   customBots: ["custom-bots"] as const,
   geo: ["geo"] as const,

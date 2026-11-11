@@ -1,6 +1,6 @@
 // What a forwarded request costs us upstream, and what the user is charged for it.
 
-import type { Connector } from "./connector.ts";
+import type { Connector, TokenRates } from "./connector.ts";
 import { select, selectNumber } from "./jsonpath.ts";
 import { findRoute } from "./routes.ts";
 import { usdToMicros } from "./money.ts";
@@ -42,6 +42,60 @@ function units(table: Record<string, number>, report: string): number {
   return Object.hasOwn(table, report) ? table[report]! : 0;
 }
 
+/** Token counts of one sampling of a language model. */
+interface TokenUse {
+  model: string | null;
+  input: number;
+  output: number;
+  cacheWrite: number;
+  cacheRead: number;
+}
+
+const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0);
+
+function tokenUse(entry: Record<string, unknown>, model: string | null): TokenUse {
+  return {
+    model: typeof entry.model === "string" && entry.model ? entry.model : model,
+    input: count(entry.input_tokens),
+    output: count(entry.output_tokens),
+    cacheWrite: count(entry.cache_creation_input_tokens),
+    cacheRead: count(entry.cache_read_input_tokens),
+  };
+}
+
+/**
+ * The samplings an Anthropic Messages answer was billed for: each `usage.iterations` entry a
+ * model answered in (a declined attempt and the fallback model's answer alike), else the
+ * answer's totals under its `model`.
+ */
+export function tokenUses(body: unknown): TokenUse[] {
+  if (!body || typeof body !== "object") return [];
+  const answer = body as Record<string, unknown>;
+  const model = typeof answer.model === "string" ? answer.model : null;
+  const usage = answer.usage;
+  if (!usage || typeof usage !== "object") return [];
+  const iterations = (usage as Record<string, unknown>).iterations;
+  if (Array.isArray(iterations)) {
+    const sampled = iterations.filter(
+      (entry): entry is Record<string, unknown> =>
+        !!entry && typeof entry === "object" && ["message", "fallback_message"].includes(String((entry as Record<string, unknown>).type)),
+    );
+    if (sampled.length > 0) return sampled.map((entry) => tokenUse(entry, model));
+  }
+  return [tokenUse(usage as Record<string, unknown>, model)];
+}
+
+/** What samplings cost at per-million-token rates, in micro-dollars (fractions kept). */
+export function tokensMicros(uses: TokenUse[], models: Record<string, TokenRates>, fallback: TokenRates): number {
+  let micros = 0;
+  for (const use of uses) {
+    const rates = use.model && Object.hasOwn(models, use.model) ? models[use.model]! : fallback;
+    // USD per million tokens equals micro-dollars per token.
+    micros += use.input * rates.input + use.output * rates.output + use.cacheWrite * rates.cache_write + use.cacheRead * rates.cache_read;
+  }
+  return micros;
+}
+
 /** The upstream cost a response reports or implies, in micro-dollars. */
 export function upstreamCost(connector: Connector, body: unknown, reply: ReplyContext = {}): number {
   const cost = connector.pricing.cost;
@@ -64,6 +118,8 @@ export function upstreamCost(connector: Connector, body: unknown, reply: ReplyCo
       const lines = perLine > 0 && reply.raw ? csvDataLines(reply.raw) : 0;
       return usdToMicros((units(cost.units_per_request, report) + lines * perLine) * cost.usd_per_unit);
     }
+    case "tokens":
+      return Math.ceil(tokensMicros(tokenUses(body), cost.models, cost.default));
   }
 }
 

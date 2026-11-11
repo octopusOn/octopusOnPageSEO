@@ -140,7 +140,8 @@ function fullPrice(connector: Connector, defaultMarkup: number, upstreamMicros: 
 }
 
 /** Reserves credits for a request: its hold id, or the refusal to send. */
-async function reserve(
+/** Reserves credits for a request: the hold's id, or the refusal to send back. */
+export async function reserve(
   deps: ProxyDeps,
   owner: TokenOwner,
   connectorId: string,
@@ -266,6 +267,8 @@ export async function forward(
     return problem(503, "connector_unavailable", "This source is not available with OctopusOn SEO credits right now.");
   }
   const { connector, secrets } = loaded;
+  // Only the gateway's own endpoints use it (the AI templates): never a raw passthrough.
+  if (connector.server_only) return problem(403, "route_not_allowed", "This source is not open for forwarding.");
   const method = request.method.toUpperCase();
   const raw = url.pathname.slice(`/v1/p/${connectorId}`.length) || "/";
   const path = normalizePath(raw);

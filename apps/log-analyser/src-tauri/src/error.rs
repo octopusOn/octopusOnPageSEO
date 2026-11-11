@@ -20,7 +20,8 @@ use serde::Serialize;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CommandError {
-    /// `syntax`, `invalid-query`, `not-found`, `duplicate`, `busy`, `cancelled` or `error`.
+    /// `syntax`, `invalid-query`, `not-found`, `duplicate`, `busy`, `cancelled`, `signed-out`
+    /// (the account needs a sign-in), `unavailable` (the account service) or `error`.
     pub(crate) kind: &'static str,
     /// Human-readable message including causes.
     pub(crate) message: String,
@@ -52,6 +53,16 @@ impl CommandError {
             span: None,
             query: None,
         }
+    }
+
+    /// An error of the OctopusOn SEO account service.
+    pub(crate) fn cloud(error: &octopuson_cloud::CloudError) -> Self {
+        let kind = match error {
+            octopuson_cloud::CloudError::SignedOut => "signed-out",
+            octopuson_cloud::CloudError::Unavailable(_) => "unavailable",
+            _ => "error",
+        };
+        Self::new(kind, error)
     }
 
     pub(crate) fn internal(message: impl Into<String>) -> Self {

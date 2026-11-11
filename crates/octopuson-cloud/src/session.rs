@@ -30,7 +30,7 @@ pub struct AccountStatus {
 /// The shared account of one program.
 #[derive(Debug)]
 pub struct AccountSession {
-    tokens: TokenStore,
+    pub(crate) tokens: TokenStore,
     app: String,
     cancel: AtomicBool,
 }
@@ -55,7 +55,7 @@ impl AccountSession {
         }
     }
 
-    fn client<'a>(&self, transport: &'a dyn HttpTransport) -> CloudClient<'a> {
+    pub(crate) fn client<'a>(&self, transport: &'a dyn HttpTransport) -> CloudClient<'a> {
         CloudClient::new(transport, self.tokens.base(), self.app.clone())
     }
 

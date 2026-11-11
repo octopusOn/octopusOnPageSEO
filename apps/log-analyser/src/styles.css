@@ -1078,3 +1078,75 @@ code,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------------------------------------------------------------- AI templates (ADR 0091) */
+
+.ai-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ai-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ai-head svg,
+.ai-icon {
+  flex: none;
+  color: var(--product);
+}
+
+.ai-form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 6px 6px 6px var(--space-3);
+  background: var(--surface-1);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-md);
+}
+
+.ai-form:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.ai-form .ai-icon {
+  margin-top: 10px;
+}
+
+.ai-input.oc-textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.ai-input.oc-textarea:focus {
+  box-shadow: none;
+}
+
+.ai-result strong {
+  display: block;
+}
+
+@container (max-width: 520px) {
+  .ai-form {
+    flex-wrap: wrap;
+  }
+
+  .ai-form > .oc-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

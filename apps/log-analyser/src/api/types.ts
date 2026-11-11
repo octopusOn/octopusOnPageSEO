@@ -16,7 +16,7 @@ export interface Table {
 }
 
 export interface CommandError {
-  kind: "syntax" | "invalid-query" | "not-found" | "duplicate" | "busy" | "cancelled" | "invalid-input" | "error";
+  kind: "syntax" | "invalid-query" | "not-found" | "duplicate" | "busy" | "cancelled" | "invalid-input" | "signed-out" | "unavailable" | "error";
   message: string;
   span?: [number, number];
   query?: string;
@@ -428,3 +428,47 @@ export interface AccountStatus {
   portal_url: string;
   api: string;
 }
+
+/** Whether Claude can write templates on credits and about what one costs (ADR 0091). */
+export interface AiTemplateInfo {
+  available: boolean;
+  model: string;
+  /** A typical template in US dollars. */
+  estimate_usd: number | null;
+  /** The most one can cost (reserved while it is written). */
+  max_usd: number | null;
+  max_prompt_chars: number;
+  credit_unit_micros: number;
+}
+
+/** A template Claude wrote: the filter form, a name and what was assumed. */
+export interface LogTemplate {
+  title: string;
+  description: string;
+  note: string;
+  mode: string;
+  rows: { field: string; op: string; value: string; values: string[]; min: string; max: string }[];
+  group: string[];
+  metrics: string[];
+  sort: { column: string; direction: string }[];
+  /** 0 for no limit. */
+  limit: number;
+}
+
+/** How asking for a template went; only `written` is charged. */
+export type LogTemplateAnswer =
+  | { kind: "written"; template: LogTemplate; charge_usd: number; available_usd: number }
+  | { kind: "unusable"; understood: boolean; message: string; note: string }
+  | { kind: "no_credits"; available_usd: number; needed_usd: number };
+
+/** A template kept in the OctopusOn SEO account. */
+export interface AccountTemplate {
+  name: string;
+  description: string;
+  prompt: string;
+  query: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SavedTemplate = { kind: "saved"; template: AccountTemplate } | { kind: "exists" };

@@ -4,6 +4,10 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 
 import type {
   AccountStatus,
+  AccountTemplate,
+  AiTemplateInfo,
+  LogTemplateAnswer,
+  SavedTemplate,
   AnalysisTable,
   AppInfo,
   ArchiveReport,
@@ -66,6 +70,12 @@ export const api = {
   accountCancel: () => call<void>("account_cancel"),
   accountLogout: () => call<void>("account_logout"),
   accountOpen: (page: "credits" | "devices") => call<void>("account_open", { page }),
+  aiTemplateInfo: () => call<AiTemplateInfo>("ai_template_info"),
+  aiLogTemplate: (prompt: string, language: string) => call<LogTemplateAnswer>("ai_log_template", { prompt, language }),
+  accountTemplates: () => call<AccountTemplate[]>("account_templates"),
+  saveAccountTemplate: (name: string, description: string, prompt: string, query: string, overwrite: boolean) =>
+    call<SavedTemplate>("save_account_template", { name, description, prompt, query, overwrite }),
+  removeAccountTemplate: (name: string) => call<boolean>("remove_account_template", { name }),
 
   listClients: () => call<ClientInfo[]>("list_clients"),
   addClient: (name: string) => call<ClientInfo>("add_client", { name }),

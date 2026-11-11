@@ -51,6 +51,18 @@ export const injectSchema = z.object({
   secret: z.string().min(1),
 });
 
+/** US dollars per million tokens of a language model. */
+export const tokenRatesSchema = z.object({
+  input: z.number().nonnegative(),
+  output: z.number().nonnegative(),
+  /** Input tokens written to the provider's prompt cache. */
+  cache_write: z.number().nonnegative(),
+  /** Input tokens read from the provider's prompt cache. */
+  cache_read: z.number().nonnegative(),
+});
+
+export type TokenRates = z.infer<typeof tokenRatesSchema>;
+
 /** Where the upstream cost of a response comes from. */
 export const costSchema = z.discriminatedUnion("from", [
   /** A number of US dollars in the response, e.g. DataForSEO `$.cost`. */
@@ -83,6 +95,16 @@ export const costSchema = z.discriminatedUnion("from", [
     units_per_line: unitTable.default({}),
     units_per_request: unitTable.default({}),
     usd_per_unit: z.number().positive(),
+  }),
+  /**
+   * Language-model tokens in an Anthropic Messages answer (`model` and `usage`), priced per
+   * model; each sampling iteration in `usage.iterations` (a fallback model's answer too) at its
+   * own model's rates. A model the table does not name is priced at `default`.
+   */
+  z.object({
+    from: z.literal("tokens"),
+    models: z.record(z.string().min(1).max(100), tokenRatesSchema).default({}),
+    default: tokenRatesSchema,
   }),
 ]);
 
@@ -213,6 +235,11 @@ export const connectorSchema = z
       .optional(),
     /** Shown to users in the apps and the portal. */
     description: z.string().max(500).default(""),
+    /**
+     * Used only by the gateway's own endpoints (the AI templates, ADR 0091): the apps cannot
+     * forward requests to it and the catalog leaves it out.
+     */
+    server_only: z.boolean().default(false),
   })
   .superRefine((connector, context) => {
     if (connector.status === "active" && !connector.terms.confirmed) {
@@ -226,6 +253,10 @@ export const connectorSchema = z
       context.addIssue({ code: "custom", path: ["test"], message: "the test request needs a route with its method" });
     }
     const cost = connector.pricing.cost;
+    // A language model is offered through the gateway's own endpoints, never as a raw passthrough.
+    if (cost.from === "tokens" && !connector.server_only) {
+      context.addIssue({ code: "custom", path: ["server_only"], message: "a token-priced connector is used only by the gateway's own endpoints" });
+    }
     connector.routes.forEach((route, index) => {
       if (route.path === "/" && !route.query) {
         context.addIssue({ code: "custom", path: ["routes", index, "query"], message: "a route at the root needs query values" });
@@ -272,6 +303,7 @@ export interface CatalogEntry {
 /** The catalog entry of a usable connector (active, or in test for admins). */
 export function catalogEntry(connector: Connector, defaultMarkup: number): CatalogEntry | null {
   if (connector.status !== "active" && connector.status !== "test") return null;
+  if (connector.server_only) return null;
   return {
     id: connector.id,
     name: connector.name,

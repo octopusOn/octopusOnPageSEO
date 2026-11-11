@@ -23,7 +23,9 @@ import {
 } from "@octopusseo/cloud-core";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 
+import { logTemplate, logTemplateInfo } from "./ai/routes.ts";
 import { forward, problem, type ProxyDeps } from "./proxy.ts";
+import { templatesList, templatesRemove, templatesSave } from "./templates.ts";
 import { CLOSED_TOOLS, freeTools, type ToolsConfig } from "./tools/routes.ts";
 
 export interface AppDeps extends ProxyDeps {
@@ -152,6 +154,8 @@ export function createApp(deps: AppDeps): Hono<Env> {
   app.use("/v1/logout", signedIn);
   app.use("/v1/meter", signedIn);
   app.use("/v1/p/*", signedIn);
+  app.use("/v1/ai/*", signedIn);
+  app.use("/v1/templates/*", signedIn);
 
   app.get("/v1/me", async (c) => {
     const signedIn = c.get("owner");
@@ -227,6 +231,15 @@ export function createApp(deps: AppDeps): Hono<Env> {
     await revokeToken(db, userId, tokenId);
     return c.body(null, 204);
   });
+
+  // Report templates written by Claude from a request in plain words (ADR 0091).
+  app.get("/v1/ai/log-template", (c) => logTemplateInfo(deps, c.get("owner")));
+  app.post("/v1/ai/log-template", (c) => logTemplate(deps, c.get("owner"), c.req.raw, appName(c)));
+
+  // Templates kept in the account (ADR 0091).
+  app.get("/v1/templates/:app", (c) => templatesList(db, c.get("owner"), c.req.param("app")));
+  app.post("/v1/templates/:app", (c) => templatesSave(db, c.get("owner"), c.req.param("app"), c.req.raw));
+  app.post("/v1/templates/:app/remove", (c) => templatesRemove(db, c.get("owner"), c.req.param("app"), c.req.raw));
 
   app.on(["GET", "POST"], "/v1/p/:connector/*", (c) =>
     forward(deps, c.get("owner"), c.req.param("connector"), c.req.raw, appName(c)),

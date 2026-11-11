@@ -281,6 +281,43 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
       query: { type: "domain_rank", domain: "octopuson.com", database: "tr", export_columns: "Dn,Rk,Or,Ot,Oc" },
     },
   },
+  {
+    // The AI templates (ADR 0091): the gateway itself asks Claude to turn a request in plain words
+    // into a report template, checks the answer and charges only answers it can use. Never a raw
+    // passthrough: the apps cannot forward to it (`server_only`).
+    id: "anthropic",
+    name: "Claude (Anthropic)",
+    description: "Claude writes Log Analyser report templates from a request in plain words.",
+    upstream: "https://api.anthropic.com",
+    // The Anthropic SDK sends the key itself (as a bearer token); this names the secret.
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/v1/messages" }],
+    pricing: {
+      // US dollars per million tokens, Anthropic's list prices of 2026-11; a fallback model that
+      // answers a declined request is priced at its own rates. Check them before activating.
+      cost: {
+        from: "tokens",
+        models: {
+          "claude-opus-5-5": { input: 4, output: 20, cache_write: 5, cache_read: 0.2 },
+          "claude-opus-5": { input: 5, output: 25, cache_write: 6.25, cache_read: 0.5 },
+          "claude-opus-4-8": { input: 5, output: 25, cache_write: 6.25, cache_read: 0.5 },
+          "claude-sonnet-5-5": { input: 2, output: 10, cache_write: 2.5, cache_read: 0.1 },
+          "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_write: 0.125, cache_read: 0.01 },
+        },
+        default: { input: 5, output: 25, cache_write: 6.25, cache_read: 0.5 },
+      },
+      // 8,000 output tokens at most: about $0.20 with the markup.
+      hold_usd: 0.3,
+    },
+    limits: { rpm: 10, concurrency: 2, timeout_s: 120, max_body_kb: 64 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v1/messages", hours: 0 }] },
+    terms: {
+      confirmed: false,
+      note: "Anthropic's Commercial Terms: Claude answers inside our own feature (no raw access to the model). Confirm and add Anthropic as a data processor in the privacy text before activating.",
+    },
+    status: "draft",
+  },
 ];
 
 /**

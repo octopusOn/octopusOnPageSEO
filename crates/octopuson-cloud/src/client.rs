@@ -180,7 +180,7 @@ impl Catalog {
 /// The gateway's account API over the app's transport.
 pub struct CloudClient<'a> {
     transport: &'a dyn HttpTransport,
-    base: String,
+    pub(crate) base: String,
     app: String,
 }
 
@@ -194,12 +194,12 @@ impl std::fmt::Debug for CloudClient<'_> {
 }
 
 #[derive(Deserialize)]
-struct Problem {
-    error: Option<String>,
-    message: Option<String>,
+pub(crate) struct Problem {
+    pub(crate) error: Option<String>,
+    pub(crate) message: Option<String>,
 }
 
-fn problem(response: &HttpResponse) -> Problem {
+pub(crate) fn problem(response: &HttpResponse) -> Problem {
     serde_json::from_slice(&response.body).unwrap_or(Problem {
         error: None,
         message: None,
@@ -220,13 +220,13 @@ impl<'a> CloudClient<'a> {
         }
     }
 
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, CloudError> {
+    pub(crate) fn send(&self, request: HttpRequest) -> Result<HttpResponse, CloudError> {
         self.transport
             .send(&request.header("x-octopus-app", self.app.clone()))
             .map_err(|error| CloudError::Unavailable(error.to_string()))
     }
 
-    fn json<T: DeserializeOwned>(response: &HttpResponse) -> Result<T, CloudError> {
+    pub(crate) fn json<T: DeserializeOwned>(response: &HttpResponse) -> Result<T, CloudError> {
         if response.status == 401 {
             return Err(CloudError::SignedOut);
         }

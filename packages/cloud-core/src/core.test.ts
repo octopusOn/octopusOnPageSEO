@@ -4,7 +4,7 @@ import { catalogEntry, type ConnectorInput, connectorSchema, secretNames } from 
 import { digest, masterKey, newDeviceCode, newToken, normalizeUserCode, open, sameDigest, seal } from "./crypto.ts";
 import { parsePath, select, selectNumber } from "./jsonpath.ts";
 import { creditsToMicros, microsToCredits, usdToMicros } from "./money.ts";
-import { chargeFor, csvDataLines, holdFor, settle, textError } from "./pricing.ts";
+import { chargeFor, csvDataLines, holdFor, settle, textError, tokenUses, upstreamCost } from "./pricing.ts";
 import { providerBalance, testConnector } from "./probe.ts";
 import { matchesPattern, matchesQuery, normalizePath, routeAllowed, routePattern } from "./routes.ts";
 import { SEED_CONNECTORS } from "./seeds.ts";
@@ -287,7 +287,7 @@ describe("connector schema", () => {
 
   it("seeds valid drafts whose routes cover what the apps call", () => {
     const seeds = SEED_CONNECTORS.map((seed) => connectorSchema.parse(seed));
-    expect(seeds.map((seed) => seed.id)).toEqual(["dataforseo", "serpapi", "serper", "yandex-search", "wordstat", "ahrefs", "semrush"]);
+    expect(seeds.map((seed) => seed.id)).toEqual(["dataforseo", "serpapi", "serper", "yandex-search", "wordstat", "ahrefs", "semrush", "anthropic"]);
     for (const seed of seeds) {
       expect(seed.status).toBe("draft");
       expect(seed.terms.confirmed).toBe(false);
@@ -409,6 +409,45 @@ describe("pricing", () => {
     expect(holdFor(dataforseo)).toBe(500_000);
     expect(holdFor(dataforseo, "POST", "/v3/backlinks/summary/live")).toBe(500_000);
     expect(holdFor(dataforseo, "post", "/v3/ai_optimization/llm_mentions/search_mentions/live")).toBe(2_000_000);
+  });
+
+  it("prices language-model tokens per model and per sampling", () => {
+    const claude = seed("anthropic");
+    expect(claude.server_only).toBe(true);
+    // 2,000 input, 500 output, 1,000 written to and 3,000 read from the cache on Opus 5.5.
+    const answer = {
+      model: "claude-opus-5-5",
+      usage: { input_tokens: 2000, output_tokens: 500, cache_creation_input_tokens: 1000, cache_read_input_tokens: 3000 },
+    };
+    expect(upstreamCost(claude, answer)).toBe(2000 * 4 + 500 * 20 + 1000 * 5 + 3000 * 0.2);
+    expect(settle(claude, 0.35, 200, answer)).toEqual({ error: false, upstreamMicros: 23_600, chargeMicros: chargeFor(23_600, 0.35) });
+    // A declined attempt and the fallback model's answer, each at its own model's rates.
+    const fallback = {
+      model: "claude-opus-4-8",
+      usage: {
+        input_tokens: 3000,
+        output_tokens: 300,
+        iterations: [
+          { type: "message", model: "claude-opus-5-5", input_tokens: 1000, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+          { type: "compaction", input_tokens: 99_999, output_tokens: 99_999 },
+          { type: "fallback_message", model: "claude-opus-4-8", input_tokens: 2000, output_tokens: 200, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+        ],
+      },
+    };
+    expect(tokenUses(fallback).map((use) => use.model)).toEqual(["claude-opus-5-5", "claude-opus-4-8"]);
+    expect(upstreamCost(claude, fallback)).toBe(1000 * 4 + 100 * 20 + 2000 * 5 + 200 * 25);
+    // A model the table does not name is priced at the default rates; no usage costs nothing.
+    expect(upstreamCost(claude, { model: "claude-next", usage: { input_tokens: 1000, output_tokens: 0 } })).toBe(5000);
+    expect(upstreamCost(claude, { model: "claude-opus-5-5" })).toBe(0);
+    expect(holdFor(claude)).toBe(300_000);
+  });
+
+  it("keeps token-priced and server-only connectors away from the apps", () => {
+    const tokens = { from: "tokens", default: { input: 1, output: 1, cache_write: 1, cache_read: 1 } } as const;
+    expect(() => connector({ pricing: { cost: tokens, hold_usd: 0.1 } })).toThrow(/gateway's own endpoints/);
+    const hidden = connector({ pricing: { cost: tokens, hold_usd: 0.1 }, server_only: true, status: "active", terms: { confirmed: true } });
+    expect(catalogEntry(hidden, 0.35)).toBeNull();
+    expect(catalogEntry(connector({ status: "active", terms: { confirmed: true } }), 0.35)).not.toBeNull();
   });
 
   it("prices Serper credits, SerpApi searches and counted items", () => {

@@ -3,9 +3,9 @@ use octopuson_core::http::{HttpMethod, HttpRequest, HttpTransport};
 use octopuson_secrets::FileBackend;
 
 use crate::{
-    Catalog, CloudClient, CloudError, Connector, CreditTransport, DevicePoll, Metered, Route,
-    SourceMode, TokenStore, Via, api_base, choose, connector_for, matches_pattern,
-    sign_in_with_browser,
+    AccountTemplate, Catalog, CloudClient, CloudError, Connector, CreditTransport, DevicePoll,
+    LogTemplateAnswer, Metered, Route, SavedTemplate, SourceMode, TemplateBot, TokenStore, Via,
+    api_base, choose, connector_for, matches_pattern, sign_in_with_browser,
 };
 
 const BASE: &str = "https://api.octopuson.com";
@@ -559,4 +559,141 @@ fn notes_what_answers_from_the_gateways_cache_saved() {
     let saved = transport.take_saved_usd().unwrap();
     assert!((saved - 0.0189).abs() < 1e-9, "{saved}");
     assert_eq!(transport.take_saved_usd(), None);
+}
+
+#[test]
+fn asks_for_ai_templates_and_reads_every_outcome() {
+    let written = r#"{"template":{"title":"410 links","description":"Gone pages","note":"","mode":"and","rows":[{"field":"status","op":"eq","value":"","values":["410"],"min":"","max":""}],"group":["url"],"metrics":["hits"],"sort":[{"column":"hits","direction":"desc"}],"limit":500},"model":"claude-opus-5-5","charge_usd":0.0378,"available_usd":1.9}"#;
+    let transport = FakeTransport::new()
+        .reply(
+            200,
+            r#"{"available":true,"model":"claude-opus-5-5","estimate_usd":0.05,"max_usd":0.3,"max_prompt_chars":600,"credit_unit_micros":1000}"#,
+        )
+        .reply(200, written)
+        .reply(
+            422,
+            r#"{"error":"not_understood","message":"cannot be answered","note":"No sales in logs."}"#,
+        )
+        .reply(
+            402,
+            r#"{"error":"insufficient_credits","message":"x","available_usd":0.01,"needed_usd":0.3}"#,
+        )
+        .reply(503, r#"{"error":"connector_unavailable","message":"closed"}"#)
+        .reply(401, r#"{"error":"invalid_token"}"#);
+    let client = CloudClient::new(&transport, BASE, "log-analyser/0.2.0 macos");
+    let info = client.ai_template_info("oct_t").unwrap();
+    assert!(info.available);
+    assert_eq!(info.max_prompt_chars, 600);
+
+    let bots = [TemplateBot {
+        id: "yandexbot".to_owned(),
+        name: "YandexBot".to_owned(),
+        category: "search".to_owned(),
+    }];
+    let LogTemplateAnswer::Written {
+        template,
+        charge_usd,
+        ..
+    } = client
+        .log_template("oct_t", "410 links of Yandex", "en", &bots)
+        .unwrap()
+    else {
+        panic!("written");
+    };
+    assert_eq!(template.rows[0].values, ["410"]);
+    assert_eq!(template.limit, 500);
+    assert!((charge_usd - 0.0378).abs() < 1e-9);
+    let request = &transport.requests()[1];
+    assert!(request.url.ends_with("/v1/ai/log-template"));
+    assert!(request.timeout.is_some());
+    let body: serde_json::Value = serde_json::from_slice(request.body.as_deref().unwrap()).unwrap();
+    assert_eq!(body["bots"][0]["id"], "yandexbot");
+    assert_eq!(body["language"], "en");
+
+    assert_eq!(
+        client.log_template("oct_t", "my sales", "en", &[]).unwrap(),
+        LogTemplateAnswer::Unusable {
+            understood: false,
+            message: "cannot be answered".to_owned(),
+            note: "No sales in logs.".to_owned(),
+        }
+    );
+    assert_eq!(
+        client.log_template("oct_t", "410", "en", &[]).unwrap(),
+        LogTemplateAnswer::NoCredits {
+            available_usd: 0.01,
+            needed_usd: 0.3
+        }
+    );
+    assert_eq!(
+        client.log_template("oct_t", "410", "en", &[]),
+        Err(CloudError::Unavailable("closed".to_owned()))
+    );
+    assert_eq!(
+        client.log_template("oct_t", "410", "en", &[]),
+        Err(CloudError::SignedOut)
+    );
+}
+
+#[test]
+fn keeps_templates_in_the_account() {
+    let kept = r#"{"template":{"name":"410","description":"","prompt":"","query":"status:410","created_at":"2026-11-11T10:00:00.000Z","updated_at":"2026-11-11T10:00:00.000Z"}}"#;
+    let transport = FakeTransport::new()
+        .reply(200, r#"{"templates":[]}"#)
+        .reply(200, kept)
+        .reply(409, r#"{"error":"duplicate","message":"exists"}"#)
+        .reply(409, r#"{"error":"too_many","message":"full"}"#)
+        .reply(204, "")
+        .reply(404, r#"{"error":"not_found"}"#);
+    let client = CloudClient::new(&transport, BASE, "log-analyser/0.2.0 macos");
+    assert_eq!(
+        client.templates("oct_t", "log-analyser").unwrap(),
+        Vec::<AccountTemplate>::new()
+    );
+    let template = AccountTemplate {
+        name: "410".to_owned(),
+        description: String::new(),
+        prompt: String::new(),
+        query: "status:410".to_owned(),
+        created_at: String::new(),
+        updated_at: String::new(),
+    };
+    let SavedTemplate::Saved { template: saved } = client
+        .save_template("oct_t", "log-analyser", &template, false)
+        .unwrap()
+    else {
+        panic!("saved");
+    };
+    assert_eq!(saved.query, "status:410");
+    assert_eq!(
+        client
+            .save_template("oct_t", "log-analyser", &template, false)
+            .unwrap(),
+        SavedTemplate::Exists
+    );
+    assert_eq!(
+        client.save_template("oct_t", "log-analyser", &template, false),
+        Err(CloudError::Unavailable("full".to_owned()))
+    );
+    assert!(
+        client
+            .remove_template("oct_t", "log-analyser", "410")
+            .unwrap()
+    );
+    assert!(
+        !client
+            .remove_template("oct_t", "log-analyser", "410")
+            .unwrap()
+    );
+    let requests = transport.requests();
+    assert_eq!(requests[0].method, HttpMethod::Get);
+    assert!(requests[0].url.ends_with("/v1/templates/log-analyser"));
+    let body: serde_json::Value =
+        serde_json::from_slice(requests[1].body.as_deref().unwrap()).unwrap();
+    assert_eq!(body["overwrite"], false);
+    assert!(
+        requests[4]
+            .url
+            .ends_with("/v1/templates/log-analyser/remove")
+    );
 }

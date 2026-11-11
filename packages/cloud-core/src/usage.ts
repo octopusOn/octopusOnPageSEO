@@ -20,6 +20,23 @@ export async function chargedSince(db: Db, userId: string, since: Date): Promise
   return Number(row?.total ?? 0);
 }
 
+/** A user's requests to a connector answered with `status` and charged nothing, since a moment. */
+export async function unchargedSince(db: Db, userId: string, connectorId: string, status: number, since: Date): Promise<number> {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(usageEvents)
+    .where(
+      and(
+        eq(usageEvents.userId, userId),
+        eq(usageEvents.connectorId, connectorId),
+        eq(usageEvents.status, status),
+        eq(usageEvents.chargedMicros, 0),
+        gte(usageEvents.createdAt, since),
+      ),
+    );
+  return row?.count ?? 0;
+}
+
 /** A user's requests and charges per connector since a moment. */
 export async function userUsage(db: Db, userId: string, since: Date) {
   const rows = await db

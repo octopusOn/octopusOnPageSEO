@@ -14,6 +14,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -351,6 +352,30 @@ export const meterEvents = pgTable(
     createdAt: created(),
   },
   (table) => [index("meter_user_sku_time").on(table.userId, table.sku, table.createdAt)],
+);
+
+// ------------------------------------------------------------------ Templates
+
+/** Report templates a person keeps in their account, by program (ADR 0091). */
+export const accountTemplates = pgTable(
+  "account_templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The program the template is for (`log-analyser`). */
+    app: text("app").notNull(),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    /** The request in plain words the template was written from; empty when written by hand. */
+    prompt: text("prompt").notNull().default(""),
+    /** The program's query text. */
+    query: text("query").notNull(),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (table) => [uniqueIndex("account_templates_user_app_name").on(table.userId, table.app, table.name)],
 );
 
 // ------------------------------------------------------------------ Orders and invoices

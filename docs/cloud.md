@@ -11,7 +11,8 @@ People who don't want their own provider accounts can buy credits in TL at `my.o
                  │
  programs ──▶ apps/gateway  api.octopuson.com  (Hono: catalog, balance, device and one-click
                                                 sign-in, /v1/p/<connector>/… forwarding,
-                                                /v1/meter for server work)
+                                                /v1/meter for server work, AI templates
+                                                and account templates)
 ```
 
 Both apps share the database and `OCTOPUS_MASTER_KEY`, which seals our provider credentials and device tokens.
@@ -159,6 +160,11 @@ Things to know about the master key:
 **Payments by bank transfer.** `PAYMENT_PROVIDER=transfer` with `TRANSFER_HOLDER`, `TRANSFER_IBAN`, optionally `TRANSFER_BANK` and `TRANSFER_CURRENCY` (`TRY`, or `USD` for a dollar account: the order's lira at its rate, rounded up to the cent) sells credits without a card processor. The buyer confirms an amount as usual and gets the bank details with the order's reference (`OCT…`) to write in the description; the order waits. When the money arrives, Admin → Orders → **Transfer received** marks it paid, adds its credits once and hands the invoice to Paraşüt (payment type EFT/HAVALE) or to the accountant; **Cancel** closes a transfer that will not come. `PAYONEER_LINK` (a Payoneer payment link, from Payoneer → Receive → Request a payment) adds Payoneer beside the bank, or alone: the buyer opens the link and pays the order's dollars by card, bank or PayPal with the reference in the description, and **Payoneer payment received** marks the order paid, recorded as a Payoneer sale. `EMAIL_VERIFICATION=off` lets accounts in without confirming their address, while no SMTP server is set up.
 
 After changing a settings file, restart the service that reads it: `systemctl restart octopuson-portal` (and `octopuson-gateway` for `cloud.env`).
+
+**AI templates and account templates (ADR 0091).**
+- **Writing a template.** `POST /v1/ai/log-template { prompt, language, bots }` has Claude Opus 5.5 write a Log Analyser report template. The gateway asks Claude itself through the server-only connector `anthropic`; the apps cannot forward to it. It checks the answer against the filter form's rules and charges the tokens used, at the `tokens` rates plus the markup, only when the answer is usable. `GET /v1/ai/log-template` says whether it is open and about what one costs.
+- **Activating it.** The connector is seeded as a draft (`account-cli.sh seed`). Activate it in the admin panel once `api_key` (an Anthropic API key) is entered and the terms are confirmed.
+- **Account templates.** `GET` and `POST /v1/templates/log-analyser`, plus `POST …/remove`, list, keep and forget the account's templates (migration `0006_account_templates`). They are free.
 
 ### Updating
 

@@ -1,19 +1,36 @@
-// Saving the current query under a name; asks before replacing an existing one.
+// Saving the current query under a name, on this computer or in the OctopusOn SEO account (ADR
+// 0091); asks before replacing an existing one.
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "../api/commands";
-import type { CommandError, SavedQueryInfo } from "../api/types";
+import type { CommandError } from "../api/types";
 import { useI18n } from "../i18n";
 import { keys } from "../state";
 import { Modal } from "./Modal";
-import { Button, ErrorBanner, Field, TextInput } from "./ui";
+import { Button, ErrorBanner, Field, Segmented, TextInput } from "./ui";
+
+/** Where a query is kept: this computer's saved queries or the account's templates. */
+export type SaveTarget = "local" | "account";
+
+export interface SavedEntry {
+  target: SaveTarget;
+  name: string;
+  description: string;
+  query: string;
+}
+
+/** Thrown inside the mutation when a name is taken and replacing was not confirmed. */
+const EXISTS: CommandError = { kind: "duplicate", message: "exists" };
 
 export function SaveQueryDialog({
   query,
   initialName,
   initialDescription,
+  initialTarget = "local",
+  prompt = "",
+  accountAvailable,
   onSaved,
   onClose,
 }: {
@@ -21,20 +38,34 @@ export function SaveQueryDialog({
   query: string;
   initialName: string;
   initialDescription: string;
-  onSaved: (saved: SavedQueryInfo) => void;
+  initialTarget?: SaveTarget;
+  /** The request in plain words the query was written from, kept with account templates. */
+  prompt?: string;
+  /** Signed in to the account: the account is offered as a place to keep it. */
+  accountAvailable: boolean;
+  onSaved: (saved: SavedEntry) => void;
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription);
+  const [target, setTarget] = useState<SaveTarget>(accountAvailable ? initialTarget : "local");
   const [confirmReplace, setConfirmReplace] = useState(false);
 
-  const save = useMutation<SavedQueryInfo, CommandError, boolean>({
-    // Re-saving the query that is open updates it without asking.
-    mutationFn: (overwrite) => api.saveQuery(name, description, query, overwrite || name.trim() === initialName.trim()),
+  const save = useMutation<SavedEntry, CommandError, boolean>({
+    mutationFn: async (overwrite) => {
+      if (target === "account") {
+        const kept = await api.saveAccountTemplate(name, description, prompt, query, overwrite);
+        if (kept.kind === "exists") throw EXISTS;
+        return { target, name: kept.template.name, description: kept.template.description, query: kept.template.query };
+      }
+      // Re-saving the query that is open updates it without asking.
+      const saved = await api.saveQuery(name, description, query, overwrite || name.trim() === initialName.trim());
+      return { target, name: saved.name, description: saved.description, query: saved.query };
+    },
     onSuccess: async (saved) => {
-      await queryClient.invalidateQueries({ queryKey: keys.saved });
+      await queryClient.invalidateQueries({ queryKey: saved.target === "account" ? keys.accountTemplates : keys.saved });
       onSaved(saved);
       onClose();
     },
@@ -63,10 +94,26 @@ export function SaveQueryDialog({
         </>
       }
     >
+      {accountAvailable && (
+        <Field label={t("saved.where")}>
+          <Segmented<SaveTarget>
+            value={target}
+            onChange={(next) => {
+              setTarget(next);
+              setConfirmReplace(false);
+            }}
+            options={[
+              { value: "local", label: t("saved.whereLocal") },
+              { value: "account", label: t("saved.whereAccount") },
+            ]}
+          />
+        </Field>
+      )}
       <Field label={t("saved.name")}>
         <TextInput
           autoFocus
           value={name}
+          maxLength={80}
           onChange={(e) => {
             setName(e.target.value);
             setConfirmReplace(false);
@@ -75,12 +122,14 @@ export function SaveQueryDialog({
         />
       </Field>
       <Field label={t("saved.description")}>
-        <TextInput value={description} onChange={(e) => setDescription(e.target.value)} />
+        <TextInput value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} />
       </Field>
       <Field label={t("saved.preview")}>
         <pre className="query-preview">{empty ? "–" : query}</pre>
       </Field>
-      <p className="muted small">{empty ? t("saved.emptyQuery") : t("saved.presetsNote")}</p>
+      <p className="muted small">
+        {empty ? t("saved.emptyQuery") : target === "account" ? t("saved.accountNote") : t("saved.presetsNote")}
+      </p>
       {confirmReplace && <div className="oc-banner info">{t("saved.exists", { name: name.trim() })}</div>}
       <ErrorBanner error={save.error?.kind === "duplicate" ? null : save.error} />
     </Modal>

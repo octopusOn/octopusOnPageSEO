@@ -4,11 +4,18 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use octopuson_cloud::{AccountSession, AccountStatus};
+use octopuson_cloud::{
+    AccountSession, AccountStatus, AccountTemplate, AiTemplateInfo, LogTemplateAnswer,
+    SavedTemplate, TemplateBot,
+};
 use octopuson_net::ApiClient;
 use tauri::State;
 
 use crate::error::{CommandError, CommandResult};
+use crate::state::AppState;
+
+/// The program's name for templates kept in the account.
+const TEMPLATE_APP: &str = "log-analyser";
 
 /// The shared account of this program.
 pub(crate) struct AccountState(Result<Arc<AccountSession>, String>);
@@ -110,6 +117,97 @@ pub(crate) async fn account_open(
         } else {
             Err(CommandError::internal("cannot open the browser"))
         }
+    })
+    .await
+}
+
+/// Whether Claude can write templates on credits and about what one costs.
+#[tauri::command]
+pub(crate) async fn ai_template_info(
+    state: State<'_, AccountState>,
+) -> CommandResult<AiTemplateInfo> {
+    blocking(&state, |session, transport| {
+        session
+            .ai_template_info(transport)
+            .map_err(|error| CommandError::cloud(&error))
+    })
+    .await
+}
+
+/// Has Claude write a report template from `prompt`; the bot catalog goes along so it knows the
+/// ids. Charged on the account only when the answer is a template.
+#[tauri::command]
+pub(crate) async fn ai_log_template(
+    state: State<'_, AccountState>,
+    app: State<'_, AppState>,
+    prompt: String,
+    language: String,
+) -> CommandResult<LogTemplateAnswer> {
+    let bots: Vec<TemplateBot> = octopuson_log_app::bots::list_bots(&app.workspace, None)
+        .into_iter()
+        .map(|bot| TemplateBot {
+            id: bot.id.to_owned(),
+            name: bot.name.to_owned(),
+            category: bot.category.to_owned(),
+        })
+        .collect();
+    blocking(&state, move |session, transport| {
+        session
+            .log_template(transport, &prompt, &language, &bots)
+            .map_err(|error| CommandError::cloud(&error))
+    })
+    .await
+}
+
+/// The templates kept in the account.
+#[tauri::command]
+pub(crate) async fn account_templates(
+    state: State<'_, AccountState>,
+) -> CommandResult<Vec<AccountTemplate>> {
+    blocking(&state, |session, transport| {
+        session
+            .templates(transport, TEMPLATE_APP)
+            .map_err(|error| CommandError::cloud(&error))
+    })
+    .await
+}
+
+/// Keeps a template in the account; one of the same name is replaced only with `overwrite`.
+#[tauri::command]
+pub(crate) async fn save_account_template(
+    state: State<'_, AccountState>,
+    name: String,
+    description: String,
+    prompt: String,
+    query: String,
+    overwrite: bool,
+) -> CommandResult<SavedTemplate> {
+    let template = AccountTemplate {
+        name,
+        description,
+        prompt,
+        query,
+        created_at: String::new(),
+        updated_at: String::new(),
+    };
+    blocking(&state, move |session, transport| {
+        session
+            .save_template(transport, TEMPLATE_APP, &template, overwrite)
+            .map_err(|error| CommandError::cloud(&error))
+    })
+    .await
+}
+
+/// Forgets a template kept in the account; `false` when there was none of that name.
+#[tauri::command]
+pub(crate) async fn remove_account_template(
+    state: State<'_, AccountState>,
+    name: String,
+) -> CommandResult<bool> {
+    blocking(&state, move |session, transport| {
+        session
+            .remove_template(transport, TEMPLATE_APP, &name)
+            .map_err(|error| CommandError::cloud(&error))
     })
     .await
 }
