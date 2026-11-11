@@ -5,7 +5,6 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 
 import type { AstExpr, AstLiteral, AstPredicate, Cell, Column, ColumnKind, QueryAst } from "../api/types";
-import { tokenize } from "../lib/queryBuilder";
 
 const SITE = "acme.com";
 const DAYS = 41;
@@ -285,21 +284,54 @@ const FIELDS: [string, "text" | "integer" | "date" | "boolean"][] = [
 const unquote = (value: string) =>
   value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1).replace(/\\(["\\])/g, "$1") : value;
 
-/** Approximates the Rust parser for flat queries, enough to demo the filter form. */
+/** Splits query text into terms, `(`, `)` and `-`, keeping quoted values whole. */
+function lex(text: string): string[] {
+  const tokens: string[] = [];
+  let current = "";
+  let quoted = false;
+  const flush = () => {
+    if (current) tokens.push(current);
+    current = "";
+  };
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index]!;
+    if (quoted) {
+      current += char;
+      if (char === "\\" && index + 1 < text.length) current += text[++index]!;
+      else if (char === '"') quoted = false;
+    } else if (char === '"') {
+      quoted = true;
+      current += char;
+    } else if (/\s/.test(char)) {
+      flush();
+    } else if (char === "(" || char === ")") {
+      flush();
+      tokens.push(char);
+    } else if (char === "-" && !current) {
+      tokens.push("-");
+    } else {
+      current += char;
+    }
+  }
+  flush();
+  return tokens;
+}
+
+/** Approximates the Rust parser (OR, AND, `-`, parentheses), enough to demo the filter form. */
 function mockParse(text: string): QueryAst {
   const query: QueryAst = { filter: null, group: [], metrics: [], sort: [], limit: null };
-  const conditions: AstExpr[] = [];
-  let or = false;
   const kind = (field: string) => FIELDS.find(([name]) => name === field)?.[1];
   const literal = (field: string, value: string): AstLiteral =>
     kind(field) === "integer" ? { integer: Number(value) } : kind(field) === "date" ? { date: value } : { text: value };
-  for (let token of tokenize(text.replace(/^\(|\)(?=\s|$)/g, ""))) {
-    if (token === "OR") {
-      or = true;
-      continue;
-    }
-    const negated = token.startsWith("-");
-    if (negated) token = token.slice(1);
+  const tokens = lex(text);
+  let position = 0;
+  const combine = (operator: "and" | "or", parts: AstExpr[]): AstExpr | null => {
+    const flat = parts.flatMap((part) => (operator in part ? (part as Record<string, AstExpr[]>)[operator]! : [part]));
+    if (flat.length === 0) return null;
+    if (flat.length === 1) return flat[0]!;
+    return operator === "and" ? { and: flat } : { or: flat };
+  };
+  const term = (token: string): AstExpr | null => {
     const colon = token.indexOf(":");
     if (colon < 0) throw { kind: "syntax", message: `unexpected ${token}` };
     const field = token.slice(0, colon);
@@ -327,12 +359,49 @@ function mockParse(text: string): QueryAst {
       } else if (kind(field) === "boolean") predicate = { one_of: [{ boolean: value === "true" }] };
       else if (raw.includes("*")) predicate = { glob: raw };
       else predicate = { one_of: value.split(",").map((v) => literal(field, unquote(v))) };
-      const condition: AstExpr = { condition: { field, predicate } };
-      conditions.push(negated ? { not: condition } : condition);
+      return { condition: { field, predicate } };
     }
+    return null;
+  };
+  const unary = (): AstExpr | null => {
+    const token = tokens[position++]!;
+    if (token === "-" || token === "NOT") {
+      const inner = unary();
+      return inner ? { not: inner } : null;
+    }
+    if (token === "(") {
+      const inner = or();
+      if (tokens[position] !== ")") throw { kind: "syntax", message: "unbalanced parenthesis" };
+      position += 1;
+      return inner;
+    }
+    if (token === ")") throw { kind: "syntax", message: "unbalanced parenthesis" };
+    return term(token);
+  };
+  const and = (): AstExpr | null => {
+    const parts: AstExpr[] = [];
+    while (position < tokens.length && tokens[position] !== ")" && tokens[position] !== "OR") {
+      if (tokens[position] === "AND") {
+        position += 1;
+        continue;
+      }
+      const part = unary();
+      if (part) parts.push(part);
+    }
+    return combine("and", parts);
+  };
+  function or(): AstExpr | null {
+    const parts: AstExpr[] = [];
+    for (;;) {
+      const part = and();
+      if (part) parts.push(part);
+      if (tokens[position] !== "OR") break;
+      position += 1;
+    }
+    return combine("or", parts);
   }
-  if (conditions.length === 1) query.filter = conditions[0]!;
-  else if (conditions.length > 1) query.filter = or ? { or: conditions } : { and: conditions };
+  query.filter = or();
+  if (position < tokens.length) throw { kind: "syntax", message: "unbalanced parenthesis" };
   return query;
 }
 
@@ -460,6 +529,8 @@ export function installMockBackend(): void {
           verification: [["verified", 315379], ["spoofed", 29106], ["unverified", 254]],
           url: Array.from({ length: 30 }, (_, i) => [i % 2 ? `/products/item-${i * 7}` : `/blog/post-${i}`, 400 - i * 9] as [string, number]),
           method: [["GET", 398112], ["HEAD", 1500], ["POST", 388]],
+          host: [["acme.com", 301220], ["www.acme.com", 98780]],
+          directory: [["/blog/", 160220], ["/products/", 140110], ["/", 52100], ["/assets/", 30410], ["/wp-admin/", 1210]],
         };
         // Like the backend: case-insensitive containment where `*` matches any text.
         const escaped = String(args.search ?? "").trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&");

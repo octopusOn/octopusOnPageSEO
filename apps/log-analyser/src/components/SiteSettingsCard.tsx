@@ -3,27 +3,34 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Save, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus, Save, SlidersHorizontal, Trash2 } from "lucide-react";
 
 import { api } from "../api/commands";
 import type { CommandError, SiteSettings } from "../api/types";
 import { useI18n } from "../i18n";
 import type { MessageKey } from "../i18n/en";
 import { useStored } from "../lib/storage";
+import { editRule, EMPTY_RULE, parseRule, RULE_KINDS, type RuleKind, type UrlRule } from "../lib/urlRules";
 import { keys } from "../state";
 import { useToast } from "./Toasts";
 import { Button, Card, Checkbox, ErrorBanner, Field, Segmented, Spinner } from "./ui";
+import { ValuePicker } from "./ValuePicker";
 
 const CATEGORIES = ["search", "ai-training", "ai-search", "ai-assistant", "ads", "seo", "social", "monitoring", "other"];
 
-/** Editable form of the settings: lists as one entry per line. */
+/** File extensions offered for "file extension" rules. */
+const EXTENSIONS = ["css", "js", "png", "jpg", "jpeg", "gif", "svg", "webp", "ico", "woff", "woff2", "ttf", "pdf", "xml", "json", "txt", "map", "mp4"];
+/** Session parameters commonly removed from URLs. */
+const SESSION_PARAMETERS = ["sid", "sessionid", "jsessionid", "phpsessid", "cfid", "cftoken"];
+
+/** Editable form of the settings: URL patterns as plain rules, parameters as chips. */
 interface Draft {
   host: string;
   traffic: SiteSettings["traffic"];
   categories: string[];
-  include: string;
-  exclude: string;
-  strip: string;
+  include: UrlRule[];
+  exclude: UrlRule[];
+  strip: string[];
   stripTracking: boolean;
 }
 
@@ -31,25 +38,22 @@ const toDraft = (settings: SiteSettings): Draft => ({
   host: settings.host ?? "",
   traffic: settings.traffic,
   categories: settings.bot_categories,
-  include: settings.include_urls.join("\n"),
-  exclude: settings.exclude_urls.join("\n"),
-  strip: settings.strip_parameters.join("\n"),
+  include: settings.include_urls.map(parseRule),
+  exclude: settings.exclude_urls.map(parseRule),
+  strip: settings.strip_parameters,
   stripTracking: settings.strip_tracking_parameters,
 });
 
-const lines = (text: string) =>
-  text
-    .split(/\r?\n|,/)
-    .map((line) => line.trim())
-    .filter(Boolean);
+const patterns = (rules: UrlRule[]) => rules.map((rule) => rule.raw.trim()).filter(Boolean);
 
 const fromDraft = (draft: Draft): SiteSettings => ({
   host: draft.host.trim() || null,
   traffic: draft.traffic,
   bot_categories: draft.traffic === "bots" ? draft.categories : [],
-  include_urls: draft.include.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
-  exclude_urls: draft.exclude.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
-  strip_parameters: lines(draft.strip),
+  include_urls: patterns(draft.include),
+  exclude_urls: patterns(draft.exclude),
+  // A chip may hold a pasted list (`sid, ref`).
+  strip_parameters: draft.strip.flatMap((value) => value.split(",")).map((value) => value.trim()).filter(Boolean),
   strip_tracking_parameters: draft.stripTracking,
 });
 
@@ -144,36 +148,29 @@ export function SiteSettingsCard({ site }: { site: string }) {
             </Field>
           )}
           <div className="grid-2">
-            <Field label={t("settingsCard.include")}>
-              <textarea
-                className="oc-input mono"
-                rows={3}
-                value={draft.include}
-                placeholder={"^/blog/\n^/products/"}
-                onChange={(e) => set({ include: e.target.value })}
-              />
-            </Field>
-            <Field label={t("settingsCard.exclude")}>
-              <textarea
-                className="oc-input mono"
-                rows={3}
-                value={draft.exclude}
-                placeholder={"^/wp-admin/\n\\.(css|js)$"}
-                onChange={(e) => set({ exclude: e.target.value })}
-              />
-            </Field>
+            <div className="oc-field">
+              <span>{t("settingsCard.include")}</span>
+              <UrlRuleList rules={draft.include} onChange={(include) => set({ include })} />
+            </div>
+            <div className="oc-field">
+              <span>{t("settingsCard.exclude")}</span>
+              <UrlRuleList rules={draft.exclude} onChange={(exclude) => set({ exclude })} />
+            </div>
           </div>
           <small className="oc-field-hint">{t("settingsCard.patternsHint")}</small>
           <div className="grid-2">
-            <Field label={t("settingsCard.strip")}>
-              <textarea
-                className="oc-input mono"
-                rows={2}
-                value={draft.strip}
-                placeholder={"sid\njsessionid"}
-                onChange={(e) => set({ strip: e.target.value })}
+            <div className="oc-field">
+              <span>{t("settingsCard.strip")}</span>
+              <ValuePicker
+                mode="multi"
+                values={draft.strip}
+                onChange={(strip) => set({ strip })}
+                suggestions={SESSION_PARAMETERS.map((value) => ({ value }))}
+                freeTextHint={t("settingsCard.stripHint")}
+                monospace
+                placeholder="sid"
               />
-            </Field>
+            </div>
             <Field label={t("settingsCard.tracking")}>
               <Checkbox checked={draft.stripTracking} onChange={(stripTracking) => set({ stripTracking })}>
                 {t("settingsCard.trackingLabel")}
@@ -201,5 +198,55 @@ export function SiteSettingsCard({ site }: { site: string }) {
         </div>
       )}
     </Card>
+  );
+}
+
+/** URL rules as rows: what to compare ("starts with", "file extension", …) and the value. */
+function UrlRuleList({ rules, onChange }: { rules: UrlRule[]; onChange: (rules: UrlRule[]) => void }) {
+  const { t } = useI18n();
+  const update = (index: number, rule: UrlRule) => onChange(rules.map((current, i) => (i === index ? rule : current)));
+  const changeKind = (rule: UrlRule, kind: RuleKind) =>
+    // An expression starts from the rule's current one; typed text carries over otherwise.
+    kind === "regex" ? { ...rule, kind, value: rule.raw, exts: [] } : editRule(rule, { kind, value: rule.kind === "regex" ? "" : rule.value });
+  return (
+    <div className="rules">
+      {rules.length === 0 && <span className="muted small">{t("settingsCard.noRules")}</span>}
+      {rules.map((rule, index) => (
+        // Rules have no identity beyond their position; that is enough for plain inputs.
+        <div className="rule-row" key={index}>
+          <select className="oc-select" value={rule.kind} onChange={(e) => update(index, changeKind(rule, e.target.value as RuleKind))}>
+            {RULE_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {t(`rule.${kind}` as MessageKey)}
+              </option>
+            ))}
+          </select>
+          {rule.kind === "ext" ? (
+            <ValuePicker
+              mode="multi"
+              values={rule.exts}
+              onChange={(exts) => update(index, editRule(rule, { exts }))}
+              suggestions={EXTENSIONS.map((value) => ({ value }))}
+              placeholder="css, js, png…"
+            />
+          ) : (
+            <input
+              className="oc-input mono"
+              value={rule.value}
+              placeholder={rule.kind === "regex" ? "^/(en|de)/" : "/blog/"}
+              onChange={(e) =>
+                update(index, rule.kind === "regex" ? { ...rule, value: e.target.value, raw: e.target.value } : editRule(rule, { value: e.target.value }))
+              }
+            />
+          )}
+          <Button variant="ghost" small title={t("settingsCard.removeRule")} icon={<Trash2 size={14} />} onClick={() => onChange(rules.filter((_, i) => i !== index))} />
+        </div>
+      ))}
+      <div>
+        <Button small variant="ghost" icon={<Plus size={14} />} onClick={() => onChange([...rules, EMPTY_RULE])}>
+          {t("settingsCard.addRule")}
+        </Button>
+      </div>
+    </div>
   );
 }

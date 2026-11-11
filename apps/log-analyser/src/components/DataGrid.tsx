@@ -8,6 +8,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import type { Cell, Column } from "../api/types";
 import { formatCell } from "../lib/format";
 import { useI18n } from "../i18n";
+import { columnLabel } from "../i18n/labels";
 import type { MessageKey } from "../i18n/en";
 import { Badge } from "./ui";
 
@@ -128,9 +129,9 @@ export function DataGrid({ columns, rows, hasMore, loadingMore, onLoadMore, sort
               className={`cell ${numeric(column) ? "num" : ""}`}
               style={{ width: widths[index] }}
               onClick={() => toggleSort(column)}
-              title={column.name}
+              title={columnLabel(t, column.name) === column.name ? column.name : `${columnLabel(t, column.name)} · ${column.name}`}
             >
-              {column.name}
+              <span className="cell-label">{columnLabel(t, column.name)}</span>
               {activeSort?.column === column.name &&
                 (activeSort.direction === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
             </div>

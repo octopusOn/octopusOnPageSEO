@@ -31,6 +31,11 @@ export interface FilterRow {
   min: string;
   /** Upper bound of `range` (inclusive), empty for none. */
   max: string;
+  /**
+   * Edited as an advanced condition: stays in that list even when a filter card could show
+   * it. Only the screen uses it; the query text does not change.
+   */
+  advanced?: boolean;
 }
 
 export interface FilterForm {
@@ -84,6 +89,10 @@ export function quoteValue(value: string): string {
 
 /** Whether `text` is a whole number, the only value integer fields accept. */
 export const isInteger = (text: string) => /^\d+$/.test(text.trim());
+/** A whole status class such as `4xx`, accepted next to codes in `status` value lists. */
+export const isStatusClass = (text: string) => /^[1-5]xx$/.test(text.trim());
+/** Values a `status` list accepts: codes and whole classes. */
+export const isStatusValue = (text: string) => isInteger(text) || isStatusClass(text);
 const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text.trim());
 
 /** Query text of one row; empty when the row is incomplete or invalid. */
@@ -96,9 +105,18 @@ export function rowToText(row: FilterRow, kind: FieldKind): string {
     case "eq":
     case "neq": {
       const items = row.values.map((item) => item.trim()).filter((item) => item.length > 0);
-      if (items.length === 0 || (ordered && !items.every(valid))) return "";
+      const accepted = field === "status" ? isStatusValue : valid;
+      if (items.length === 0 || (ordered && !items.every(accepted))) return "";
       let text: string;
-      if (!ordered && items.some((item) => item.includes("*"))) {
+      if (field === "status" && items.some(isStatusClass)) {
+        // A class is a condition of its own (`status:4xx`); the codes share one list.
+        const codes = items.filter((item) => !isStatusClass(item));
+        const parts = [
+          ...items.filter(isStatusClass).map((item) => `${field}:${item}`),
+          ...(codes.length > 0 ? [`${field}:${codes.join(",")}`] : []),
+        ];
+        text = parts.length > 1 ? `(${parts.join(" OR ")})` : parts[0]!;
+      } else if (!ordered && items.some((item) => item.includes("*"))) {
         // `*` patterns cannot share a value list, so every value becomes its own condition.
         const parts = items.map((item) => `${field}:${quoteValue(item)}`);
         text = parts.length > 1 ? `(${parts.join(" OR ")})` : parts[0]!;
@@ -215,11 +233,15 @@ function predicateRow(field: string, predicate: AstPredicate): FilterRow {
   }
 }
 
-/** Values of a condition, or of an OR of conditions, on a single text field. */
+/**
+ * Values of a condition, or of an OR of conditions, on a single field: text values and
+ * patterns, or status codes and classes (`4xx`).
+ */
 function fieldValues(expr: AstExpr): { field: string; values: string[] } | null {
   if ("condition" in expr) {
     const { field, predicate } = expr.condition;
     if ("glob" in predicate) return { field, values: [predicate.glob] };
+    if ("status_class" in predicate) return { field, values: [`${predicate.status_class}xx`] };
     if ("one_of" in predicate && !predicate.one_of.some((literal) => "boolean" in literal)) {
       return { field, values: predicate.one_of.map(literalText) };
     }

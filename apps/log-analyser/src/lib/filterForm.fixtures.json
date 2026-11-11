@@ -615,5 +615,300 @@
       "sort": [],
       "limit": null
     }
+  },
+  {
+    "name": "filter cards: status classes with codes, exclusions, ranges and flags",
+    "text": "(status:4xx OR status:5xx) -(status:3xx OR status:200) -status:4xx response_ms:500..2000 bytes:>=1048576 params:false bot:googlebot-smartphone,bingbot -url:/admin* bot_category:ai-*",
+    "form": {
+      "mode": "and",
+      "rows": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "",
+          "values": [
+            "4xx",
+            "5xx"
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "",
+          "values": [
+            "3xx",
+            "200"
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "",
+          "values": [
+            "4xx"
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "field": "response_ms",
+          "op": "range",
+          "value": "",
+          "values": [],
+          "min": "500",
+          "max": "2000"
+        },
+        {
+          "field": "bytes",
+          "op": "range",
+          "value": "",
+          "values": [],
+          "min": "1048576",
+          "max": ""
+        },
+        {
+          "field": "params",
+          "op": "is",
+          "value": "false",
+          "values": [],
+          "min": "",
+          "max": ""
+        },
+        {
+          "field": "bot",
+          "op": "eq",
+          "value": "",
+          "values": [
+            "googlebot-smartphone",
+            "bingbot"
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "field": "url",
+          "op": "neq",
+          "value": "",
+          "values": [
+            "/admin*"
+          ],
+          "min": "",
+          "max": ""
+        },
+        {
+          "field": "bot_category",
+          "op": "starts",
+          "value": "ai-",
+          "values": [],
+          "min": "",
+          "max": ""
+        }
+      ],
+      "group": [],
+      "metrics": [],
+      "sort": [],
+      "limit": ""
+    },
+    "query": {
+      "filter": {
+        "and": [
+          {
+            "or": [
+              {
+                "condition": {
+                  "field": "status",
+                  "predicate": {
+                    "status_class": 4
+                  }
+                }
+              },
+              {
+                "condition": {
+                  "field": "status",
+                  "predicate": {
+                    "status_class": 5
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "not": {
+              "or": [
+                {
+                  "condition": {
+                    "field": "status",
+                    "predicate": {
+                      "status_class": 3
+                    }
+                  }
+                },
+                {
+                  "condition": {
+                    "field": "status",
+                    "predicate": {
+                      "one_of": [
+                        {
+                          "integer": 200
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "condition": {
+                "field": "status",
+                "predicate": {
+                  "status_class": 4
+                }
+              }
+            }
+          },
+          {
+            "condition": {
+              "field": "response_ms",
+              "predicate": {
+                "between": [
+                  {
+                    "integer": 500
+                  },
+                  {
+                    "integer": 2000
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "condition": {
+              "field": "bytes",
+              "predicate": {
+                "compare": [
+                  "ge",
+                  {
+                    "integer": 1048576
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "condition": {
+              "field": "params",
+              "predicate": {
+                "one_of": [
+                  {
+                    "boolean": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "condition": {
+              "field": "bot",
+              "predicate": {
+                "one_of": [
+                  {
+                    "text": "googlebot-smartphone"
+                  },
+                  {
+                    "text": "bingbot"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "not": {
+              "condition": {
+                "field": "url",
+                "predicate": {
+                  "glob": "/admin*"
+                }
+              }
+            }
+          },
+          {
+            "condition": {
+              "field": "bot_category",
+              "predicate": {
+                "glob": "ai-*"
+              }
+            }
+          }
+        ]
+      },
+      "group": [],
+      "metrics": [],
+      "sort": [],
+      "limit": null
+    }
+  },
+  {
+    "name": "a status class and codes as one list",
+    "text": "(status:4xx OR status:301,302)",
+    "form": {
+      "mode": "and",
+      "rows": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "",
+          "values": [
+            "4xx",
+            "301",
+            "302"
+          ],
+          "min": "",
+          "max": ""
+        }
+      ],
+      "group": [],
+      "metrics": [],
+      "sort": [],
+      "limit": ""
+    },
+    "query": {
+      "filter": {
+        "or": [
+          {
+            "condition": {
+              "field": "status",
+              "predicate": {
+                "status_class": 4
+              }
+            }
+          },
+          {
+            "condition": {
+              "field": "status",
+              "predicate": {
+                "one_of": [
+                  {
+                    "integer": 301
+                  },
+                  {
+                    "integer": 302
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "group": [],
+      "metrics": [],
+      "sort": [],
+      "limit": null
+    }
   }
 ]

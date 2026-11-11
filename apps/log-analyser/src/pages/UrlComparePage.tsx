@@ -7,6 +7,8 @@ import { api } from "../api/commands";
 import type { AnalysisTable, CommandError, QueryMode, UrlListReport } from "../api/types";
 import { DataGrid } from "../components/DataGrid";
 import { useToast } from "../components/Toasts";
+import { useSuggestions } from "../components/useSuggestions";
+import { ValuePicker } from "../components/ValuePicker";
 import { Button, Card, Checkbox, ErrorBanner, Field, Kpi, Segmented, Select, TextInput } from "../components/ui";
 import { formatNumber } from "../lib/format";
 import { TRAFFIC_PRESETS, type TrafficPreset } from "../lib/queryBuilder";
@@ -27,6 +29,7 @@ export function UrlComparePage({ site }: { site: string }) {
   const [ignoreCase, setIgnoreCase] = useStored("urls-case", false);
   const [host, setHost] = useState("");
   const [presence, setPresence] = useState<Presence>("all");
+  const hosts = useSuggestions(site, "host", null);
 
   const compare = useMutation<AnalysisTable<UrlListReport>, CommandError>({
     mutationFn: () =>
@@ -134,9 +137,20 @@ export function UrlComparePage({ site }: { site: string }) {
                 ))}
               </Select>
             </Field>
-            <Field label={t("urls.host")}>
-              <TextInput value={host} placeholder="www.example.com" onChange={(e) => setHost(e.target.value)} />
-            </Field>
+            <div className="oc-field host-field">
+              <span>{t("urls.host")}</span>
+              <ValuePicker
+                mode="single"
+                values={[host]}
+                onChange={([value = ""]) => setHost(value)}
+                suggestions={hosts.suggestions}
+                loading={hosts.loading}
+                onSearch={hosts.setSearch}
+                onOpen={hosts.open}
+                monospace
+                placeholder={t("urls.hostAll")}
+              />
+            </div>
           </div>
           <div className="row">
             <Checkbox checked={trailingSlash} onChange={setTrailingSlash}>

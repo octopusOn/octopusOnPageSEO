@@ -6,13 +6,15 @@ import { CalendarRange, Download } from "lucide-react";
 import { api } from "../api/commands";
 import type { AnalysisTable, CommandError, PeriodReport } from "../api/types";
 import { DataGrid } from "../components/DataGrid";
-import { FilterBuilder } from "../components/FilterBuilder";
+import { FilterPanel } from "../components/FilterPanel";
 import { useFilterForm } from "../components/useFilterForm";
 import { useToast } from "../components/Toasts";
-import { Button, Card, ErrorBanner, Field, Kpi, Select, TextInput } from "../components/ui";
+import { Button, Card, Checkbox, ErrorBanner, Field, Kpi, Select, TextInput } from "../components/ui";
 import { formatNumber } from "../lib/format";
 import { TRAFFIC_PRESETS, joinQuery, type TrafficPreset } from "../lib/queryBuilder";
+import { useStored } from "../lib/storage";
 import { useI18n } from "../i18n";
+import { label } from "../i18n/labels";
 import { keys } from "../state";
 
 const GROUPS = ["url", "directory", "path", "bot", "bot_category", "status", "status_class", "ua", "host"];
@@ -42,6 +44,7 @@ export function PeriodsPage({ site }: { site: string }) {
   const [traffic, setTraffic] = useState<TrafficPreset>("search-verified");
   const [filter, setFilter] = useState("");
   const { form, changeForm, schema, kinds } = useFilterForm(filter, setFilter);
+  const [advanced, setAdvanced] = useStored("query-advanced", false);
 
   // Default: the last 30 days of stored data against the 30 days before.
   useEffect(() => {
@@ -107,7 +110,7 @@ export function PeriodsPage({ site }: { site: string }) {
               <Select value={group} onChange={(e) => setGroup(e.target.value)}>
                 {GROUPS.map((g) => (
                   <option key={g} value={g}>
-                    {g}
+                    {label(t, "field", g)}
                   </option>
                 ))}
               </Select>
@@ -132,9 +135,9 @@ export function PeriodsPage({ site }: { site: string }) {
               {t("periods.run")}
             </Button>
           </div>
-          <div className="oc-field">
-            <span>{t("periods.filter")}</span>
-            <FilterBuilder
+          <section className="query-section">
+            <h3 className="query-section-title">{t("periods.filter")}</h3>
+            <FilterPanel
               form={form}
               schema={schema}
               kinds={kinds}
@@ -142,11 +145,21 @@ export function PeriodsPage({ site }: { site: string }) {
               onReset={() => setFilter("")}
               site={site}
               context={joinQuery(TRAFFIC_PRESETS[traffic], after.from && after.to ? `date:${after.from}..${after.to}` : null) || null}
+              advanced={advanced}
+              onAdvanced={() => setAdvanced(true)}
+              dates={false}
             />
+          </section>
+          {advanced && (
+            <Field label={t("builder.text")}>
+              <TextInput className="oc-input mono" value={filter} placeholder="status:4xx" onChange={(e) => setFilter(e.target.value)} />
+            </Field>
+          )}
+          <div className="row end">
+            <Checkbox checked={advanced} onChange={setAdvanced}>
+              {t("panel.advancedMode")}
+            </Checkbox>
           </div>
-          <Field label={t("builder.text")}>
-            <TextInput className="oc-input mono" value={filter} placeholder="status:4xx" onChange={(e) => setFilter(e.target.value)} />
-          </Field>
           <ErrorBanner error={compare.error} />
         </div>
       </Card>

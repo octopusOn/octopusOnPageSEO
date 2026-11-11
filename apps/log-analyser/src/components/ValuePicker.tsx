@@ -35,6 +35,8 @@ interface Props {
   /** Values are long technical strings (URLs, user agents). */
   monospace?: boolean;
   placeholder?: string;
+  /** Chip text of values without a suggestion label, e.g. a plain description of a pattern. */
+  describe?: (value: string) => string | undefined;
 }
 
 export function ValuePicker({
@@ -50,6 +52,7 @@ export function ValuePicker({
   freeTextHint,
   monospace,
   placeholder,
+  describe,
 }: Props) {
   const { t, locale } = useI18n();
   const root = useRef<HTMLDivElement>(null);
@@ -76,10 +79,14 @@ export function ValuePicker({
   }, [open]);
 
   const typed = text.trim();
+  // Without `onSearch` the suggestions are a fixed list, narrowed here by what is typed.
+  const needle = typed.toLowerCase();
+  const shown =
+    onSearch || !needle ? suggestions : suggestions.filter((s) => `${s.value} ${s.label ?? ""}`.toLowerCase().includes(needle));
   const freeText = allowCustom && mode === "multi";
   const showCustom = freeText && typed.length > 0 && !suggestions.some((s) => s.value === typed) && !values.includes(typed);
   const customLabel = typed.includes("*") && !isValid ? t("picker.addPattern", { value: typed }) : t("picker.add", { value: typed });
-  const options: Suggestion[] = showCustom ? [{ value: typed, label: customLabel }, ...suggestions] : suggestions;
+  const options: Suggestion[] = showCustom ? [{ value: typed, label: customLabel }, ...shown] : shown;
 
   const openMenu = () => {
     if (!open) {
@@ -175,7 +182,7 @@ export function ValuePicker({
               key={value}
               title={isValid && !isValid(value) ? t("picker.invalid", { value }) : value}
             >
-              <span className={monospace ? "mono" : undefined}>{labelOf(value, suggestions)}</span>
+              <span className={monospace && !describe?.(value) ? "mono" : undefined}>{labelOf(value, suggestions, describe)}</span>
               <button type="button" onClick={() => onChange(values.filter((v) => v !== value))}>
                 <X size={12} />
               </button>
@@ -219,7 +226,7 @@ export function ValuePicker({
       </div>
       {open && (options.length > 0 || loading || freeText) && (
         <div className="picker-menu" role="listbox">
-          {!showCustom && suggestions.some((s) => s.hits !== undefined) && <div className="picker-hint">{t("picker.hint")}</div>}
+          {!showCustom && shown.some((s) => s.hits !== undefined) && <div className="picker-hint">{t("picker.hint")}</div>}
           {options.map((option, index) => {
             const selected = values.includes(option.value);
             const custom = showCustom && index === 0;
@@ -282,6 +289,6 @@ function afterPointerRelease(release: () => void) {
   const fallback = window.setTimeout(done, 1500);
 }
 
-function labelOf(value: string, suggestions: Suggestion[]): string {
-  return suggestions.find((s) => s.value === value)?.label ?? value;
+function labelOf(value: string, suggestions: Suggestion[], describe?: (value: string) => string | undefined): string {
+  return suggestions.find((s) => s.value === value)?.label ?? describe?.(value) ?? value;
 }

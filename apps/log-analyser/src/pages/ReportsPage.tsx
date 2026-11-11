@@ -6,12 +6,13 @@ import { Bookmark, ChevronDown, ChevronRight, Download, FileDown, FileUp, Play, 
 import { api } from "../api/commands";
 import type { CommandError, QueryPageResult, QuerySpec, SavedQueryInfo } from "../api/types";
 import { DataGrid } from "../components/DataGrid";
-import { FilterBuilder } from "../components/FilterBuilder";
+import { FilterPanel } from "../components/FilterPanel";
 import { ConfirmDialog } from "../components/Modal";
+import { ResultOptions } from "../components/ResultOptions";
 import { SaveQueryDialog } from "../components/SaveQueryDialog";
 import { useFilterForm } from "../components/useFilterForm";
 import { useToast } from "../components/Toasts";
-import { Button, ErrorBanner, Field, Select, TextInput } from "../components/ui";
+import { Button, Checkbox, ErrorBanner, Field, Select, TextInput } from "../components/ui";
 import { formatDuration, formatNumber } from "../lib/format";
 import {
   composeQuery,
@@ -39,6 +40,8 @@ export function ReportsPage({ site }: { site: string }) {
   const [traffic, setTraffic] = useStored<TrafficPreset>("report-traffic", "all");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useStored("report-form-open", true);
+  // Advanced mode shows the query text and generic conditions (regex, `*` patterns, OR).
+  const [advanced, setAdvanced] = useStored("query-advanced", false);
   // Editing the query (form or text) turns a template into a custom query.
   const editText = (next: string) => {
     setText(next);
@@ -209,11 +212,11 @@ export function ReportsPage({ site }: { site: string }) {
                     type="button"
                     className={`list-item ${selected === `saved:${saved.name}` ? "active" : ""}`}
                     onClick={() => openSaved(saved)}
-                    title={saved.query}
+                    title={advanced ? saved.query : undefined}
                   >
                     <span className="title">{saved.name}</span>
                     <span className="desc">{saved.description}</span>
-                    <span className="desc mono">{saved.query}</span>
+                    {advanced && <span className="desc mono">{saved.query}</span>}
                   </button>
                   <span className="entry-actions">
                     <Button variant="ghost" small title={t("saved.remove")} icon={<Trash2 size={13} />} onClick={() => setRemoving(saved.name)} />
@@ -236,7 +239,7 @@ export function ReportsPage({ site }: { site: string }) {
                   type="button"
                   className={`list-item ${selected === tpl.id ? "active" : ""}`}
                   onClick={() => pick(tpl.id)}
-                  title={tpl.query}
+                  title={advanced ? tpl.query : undefined}
                 >
                   <span className="title">{tpl.title}</span>
                   <span className="desc">{tpl.description}</span>
@@ -283,24 +286,34 @@ export function ReportsPage({ site }: { site: string }) {
               </button>
             </div>
             {showForm && (
-              <div onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && run()}>
-                <FilterBuilder
-                  form={form}
-                  schema={schema}
-                  kinds={kinds}
-                  onChange={changeForm}
-                  onReset={() => editText("")}
-                  directives
-                  site={site}
-                  context={composeQuery(date, traffic, "") || null}
-                />
+              <div className="query-form" onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && run()}>
+                <section className="query-section">
+                  <h3 className="query-section-title">{t("panel.title")}</h3>
+                  <FilterPanel
+                    form={form}
+                    schema={schema}
+                    kinds={kinds}
+                    onChange={changeForm}
+                    onReset={() => editText("")}
+                    site={site}
+                    context={composeQuery(date, traffic, "") || null}
+                    advanced={advanced}
+                    onAdvanced={() => setAdvanced(true)}
+                  />
+                </section>
+                {form && schema && (
+                  <section className="query-section">
+                    <h3 className="query-section-title">{t("results.title")}</h3>
+                    <ResultOptions form={form} schema={schema} onChange={changeForm} />
+                  </section>
+                )}
               </div>
             )}
-            <div className="oc-field">
-              <span>{t("builder.text")}</span>
-              <div className="row">
+            {advanced && (
+              <div className="oc-field">
+                <span>{t("builder.text")}</span>
                 <textarea
-                  className="oc-textarea grow"
+                  className="oc-textarea mono"
                   rows={2}
                   value={text}
                   placeholder={t("reports.queryPlaceholder")}
@@ -310,18 +323,22 @@ export function ReportsPage({ site }: { site: string }) {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run();
                   }}
                 />
-                <div className="stack">
-                  <Button variant="primary" icon={<Play size={15} />} busy={results.isFetching && !results.isFetchingNextPage} onClick={() => run()}>
-                    {t("reports.run")}
-                  </Button>
-                  <Button icon={<Download size={15} />} busy={exporting} disabled={submitted === null} onClick={exportResults}>
-                    {t("reports.export")}
-                  </Button>
-                  <Button icon={<Bookmark size={15} />} onClick={() => setSaving(true)}>
-                    {t("saved.save")}
-                  </Button>
-                </div>
               </div>
+            )}
+            <div className="query-actions">
+              <Button variant="primary" icon={<Play size={15} />} busy={results.isFetching && !results.isFetchingNextPage} onClick={() => run()}>
+                {t("reports.run")}
+              </Button>
+              <Button icon={<Download size={15} />} busy={exporting} disabled={submitted === null} onClick={exportResults}>
+                {t("reports.export")}
+              </Button>
+              <Button icon={<Bookmark size={15} />} onClick={() => setSaving(true)}>
+                {t("saved.save")}
+              </Button>
+              <span className="grow" />
+              <Checkbox checked={advanced} onChange={setAdvanced}>
+                {t("panel.advancedMode")}
+              </Checkbox>
             </div>
           </div>
           <ErrorBanner error={results.error} />
