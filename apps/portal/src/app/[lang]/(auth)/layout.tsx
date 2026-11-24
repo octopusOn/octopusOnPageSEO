@@ -14,9 +14,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <div className="auth-box">
         <div className="oc-brand auth-brand">
           <BrandMark />
-          <div className="oc-brand-name">
-            OctopusOn <span>SEO</span>
-          </div>
+          <div className="oc-brand-name">OctopusOn</div>
         </div>
         <div className="oc-card auth-card">{children}</div>
         <nav className="auth-legal">

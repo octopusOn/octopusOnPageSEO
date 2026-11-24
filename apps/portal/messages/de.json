@@ -57,10 +57,10 @@
     "support": "Support"
   },
   "auth": {
-    "signInTitle": "Bei OctopusOn SEO anmelden",
-    "signInLead": "Ihre Credits und verbundenen Programme in einem Konto.",
-    "signUpTitle": "OctopusOn SEO Konto erstellen",
-    "signUpLead": "Mit Ihren eigenen Schlüsseln sind die Programme kostenlos. Das Konto dient dazu, kostenpflichtige Quellen mit OctopusOn SEO Credits zu nutzen.",
+    "signInTitle": "Bei OctopusOn anmelden",
+    "signInLead": "Ein gemeinsames Guthaben für SEO-Tools, OctoAgentBrowser, OctoPDF, OctoMind und alle OctopusOn-Apps.",
+    "signUpTitle": "OctopusOn Konto erstellen",
+    "signUpLead": "Mit lokalen Modellen und eigenen API-Schlüsseln bleiben alle Apps kostenlos. Mit einem Konto nutzen Sie ein gemeinsames Credit-Guthaben in jeder OctopusOn-App.",
     "email": "E-Mail",
     "password": "Passwort",
     "passwordHint": "Mindestens 10 Zeichen.",
@@ -100,15 +100,15 @@
     "spent30": "In 30 Tagen ausgegeben",
     "requests30": "Anfragen in 30 Tagen",
     "credits": "Credits",
-    "noCredits": "Sie haben noch keine Credits. Kaufen Sie welche, damit die Programme kostenpflichtige Quellen über Ihr OctopusOn SEO Konto nutzen können.",
-    "lowBalance": "Ihr Guthaben ist niedrig. Wenn die Credits aufgebraucht sind, wechseln die Programme zu Ihrem eigenen Schlüssel oder zur nächsten Quelle.",
+    "noCredits": "Sie haben noch keine Credits. Laden Sie einmal Guthaben auf und nutzen Sie es frei in SEO-Tools, OctoAgentBrowser AI Chat, OctoPDF, OctoMind und allen OctopusOn-Apps.",
+    "lowBalance": "Ihr Guthaben ist niedrig. Wenn die Credits aufgebraucht sind, wechseln die Programme zu Ihrem eigenen Schlüssel oder kostenlosen lokalen Modellen.",
     "buy": "Credits kaufen",
     "byApp": "Nach Programm (letzte 30 Tage)",
     "bySource": "Nach Quelle (letzte 30 Tage)",
     "recent": "Letzte Anfragen",
-    "empty": "Noch keine Anfragen mit Credits. Öffnen Sie in einem Programm Quellen → OctopusOn SEO Konto → Konto verbinden.",
-    "howTitle": "So nutzen Sie Credits in den Programmen",
-    "how": "Öffnen Sie in OctopusOn SERP Checker oder OctopusOn SEO Keyword Research Quellen → OctopusOn SEO Konto → Konto verbinden und bestätigen Sie den Code auf der Seite, die sich öffnet. Wählen Sie dann für eine kostenpflichtige Quelle „Credits“. Mit Ihren eigenen Schlüsseln bleibt alles kostenlos."
+    "empty": "Noch keine Anfragen mit Credits. Verbinden Sie Ihr my.octopuson.com-Konto in einer beliebigen OctopusOn-App.",
+    "howTitle": "So nutzen Sie Credits in allen OctopusOn-Apps",
+    "how": "Klicken Sie in OctoAgentBrowser, OctoPDF, OctoMind oder einem OctopusOn SEO-Tool auf „my.octopuson.com verbinden“. Eine Verbindung teilt Ihr Guthaben auf diesem Computer für alle OctopusOn-Apps; eigene API-Schlüssel und lokales Ollama bleiben immer kostenlos."
   },
   "table": {
     "source": "Quelle",
@@ -133,7 +133,7 @@
   },
   "buy": {
     "title": "Credits kaufen",
-    "lead": "Mit Credits nutzen Sie kostenpflichtige Quellen (Suchergebnisse, Suchvolumen, Backlinks) über OctopusOn SEO. Credits gelten nur in OctopusOn SEO Programmen; sie sind nicht übertragbar und nicht auszahlbar.",
+    "lead": "Mit Credits nutzen Sie SEO-Datenquellen (SERPs, Suchvolumen, Backlinks) und Cloud-KI-Modelle (Claude, GPT, Gemini, DeepSeek, octopuson-auto) in allen OctopusOn-Apps aus einem gemeinsamen Guthaben. Credits gelten nur in OctopusOn-Apps; sie sind nicht übertragbar und nicht auszahlbar.",
     "vatIncluded": "inkl. MwSt.",
     "approx": "etwa",
     "rateNote": "Credits werden zum USD-Kurs der türkischen Zentralbank zum Zahlungszeitpunkt plus {buffer} % Kursaufschlag berechnet.",
@@ -482,9 +482,9 @@
     }
   },
   "mail": {
-    "verifySubject": "Bestätigen Sie Ihr OctopusOn SEO Konto",
+    "verifySubject": "Bestätigen Sie Ihr OctopusOn Konto",
     "verifyBody": "Öffnen Sie diesen Link, um Ihr Konto zu bestätigen:\n{url}\n\nWenn Sie dieses Konto nicht erstellt haben, ignorieren Sie diese E-Mail.",
-    "resetSubject": "OctopusOn SEO Passwort zurücksetzen",
+    "resetSubject": "OctopusOn Passwort zurücksetzen",
     "resetBody": "Öffnen Sie diesen Link, um Ihr Passwort zurückzusetzen (1 Stunde gültig):\n{url}\n\nWenn Sie das nicht angefordert haben, ignorieren Sie diese E-Mail."
   }
 }

@@ -40,9 +40,7 @@ export async function Shell({ user, children }: { user: SessionUser; children: R
         <div className="oc-brand">
           <BrandMark />
           <div>
-            <div className="oc-brand-name">
-              OctopusOn <span>SEO</span>
-            </div>
+            <div className="oc-brand-name">OctopusOn</div>
             <div className="oc-brand-product">{t.nav.account}</div>
           </div>
         </div>

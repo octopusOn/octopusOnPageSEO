@@ -133,7 +133,7 @@
   },
   "buy": {
     "title": "Buy credits",
-    "lead": "Credits let you use paid sources (SERPs, volumes, backlinks) through OctopusOn SEO. Credits work only in OctopusOn SEO programs; they cannot be transferred or cashed out.",
+    "lead": "Credits power paid SEO data sources (SERPs, volumes, backlinks) and cloud AI models (Claude, GPT, Gemini, DeepSeek, octopuson-auto) across every OctopusOn app from one shared balance. Credits work only inside OctopusOn apps; they cannot be transferred or cashed out.",
     "vatIncluded": "VAT included",
     "approx": "about",
     "rateNote": "Credits are priced at the Central Bank of Turkey's USD rate at payment time plus a {buffer}% exchange margin.",
@@ -482,9 +482,9 @@
     }
   },
   "mail": {
-    "verifySubject": "Verify your OctopusOn SEO account",
+    "verifySubject": "Verify your OctopusOn account",
     "verifyBody": "To verify your account, open this link:\n{url}\n\nIf you did not create this account, ignore this e-mail.",
-    "resetSubject": "Reset your OctopusOn SEO password",
+    "resetSubject": "Reset your OctopusOn password",
     "resetBody": "To reset your password, open this link (valid for 1 hour):\n{url}\n\nIf you did not ask for this, ignore this e-mail."
   }
 }

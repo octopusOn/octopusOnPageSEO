@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
   return {
-    title: { default: t.meta.title, template: `%s · OctopusOn SEO` },
+    title: { default: t.meta.title, template: `%s · OctopusOn` },
     description: t.meta.description,
     robots: { index: false, follow: false },
   };

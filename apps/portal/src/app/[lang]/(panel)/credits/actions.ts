@@ -67,7 +67,7 @@ export async function pay(_: ActionResult, form: FormData): Promise<ActionResult
   });
   // A bank transfer has nothing to start: the result page shows where to send the money.
   if (provider.kind === "transfer") redirect(url("credits/result", {}, { order: order.id }));
-  const itemName = "OctopusOn SEO kredi";
+  const itemName = "OctopusOn kredi";
   let next: string;
   try {
     if (provider.kind === "iyzico") {

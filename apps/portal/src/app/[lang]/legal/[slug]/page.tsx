@@ -45,9 +45,7 @@ export default async function Legal({ params }: Props) {
       <article className="legal">
         <Link href={url("")} className="oc-brand legal-brand">
           <BrandMark />
-          <span className="oc-brand-name">
-            OctopusOn <span>SEO</span>
-          </span>
+          <span className="oc-brand-name">OctopusOn</span>
         </Link>
         {text ? (
           <>

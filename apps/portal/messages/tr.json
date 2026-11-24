@@ -133,7 +133,7 @@
   },
   "buy": {
     "title": "Kredi yükle",
-    "lead": "Kredi, ücretli kaynakları (SERP, hacim, backlink) OctopusOn SEO üzerinden kullanmanızı sağlar. Kredi yalnızca OctopusOn SEO programlarında kullanılır; devredilemez ve nakde çevrilemez.",
+    "lead": "Kredi, SEO veri kaynaklarını (SERP, hacim, backlink) ve bulut AI modellerini (Claude, GPT, Gemini, DeepSeek, octopuson-auto) tüm OctopusOn uygulamalarında tek cüzdandan kullanmanızı sağlar. Kredi yalnızca OctopusOn uygulamalarında kullanılır; devredilemez ve nakde çevrilemez.",
     "vatIncluded": "KDV dahil",
     "approx": "yaklaşık",
     "rateNote": "Kredi karşılığı ödeme anındaki TCMB dolar kuru ve %{buffer} kur payı ile hesaplanır.",
@@ -482,9 +482,9 @@
     }
   },
   "mail": {
-    "verifySubject": "OctopusOn SEO hesabınızı doğrulayın",
+    "verifySubject": "OctopusOn hesabınızı doğrulayın",
     "verifyBody": "Hesabınızı doğrulamak için bu bağlantıyı açın:\n{url}\n\nBu hesabı siz açmadıysanız bu e-postayı yok sayın.",
-    "resetSubject": "OctopusOn SEO şifre yenileme",
+    "resetSubject": "OctopusOn şifre yenileme",
     "resetBody": "Şifrenizi yenilemek için bu bağlantıyı açın (1 saat geçerli):\n{url}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayın."
   }
 }

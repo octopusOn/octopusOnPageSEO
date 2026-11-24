@@ -26,7 +26,7 @@ function createAuth() {
   // while no SMTP server is set up); anything else asks for the confirmation e-mail.
   const verifyEmails = process.env.EMAIL_VERIFICATION?.trim().toLowerCase() !== "off";
   return betterAuth({
-    appName: "OctopusOn SEO",
+    appName: "OctopusOn",
     baseURL: process.env.BETTER_AUTH_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db(), {
@@ -60,7 +60,7 @@ function createAuth() {
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     rateLimit: { enabled: true, window: 60, max: 30 },
     advanced: { ipAddress: { ipAddressHeaders: ["x-forwarded-for"] } },
-    plugins: [admin(), twoFactor({ issuer: "OctopusOn SEO" }), nextCookies()],
+    plugins: [admin(), twoFactor({ issuer: "OctopusOn" }), nextCookies()],
     databaseHooks: {
       user: {
         create: {

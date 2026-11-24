@@ -57,10 +57,10 @@
     "support": "Soporte"
   },
   "auth": {
-    "signInTitle": "Inicie sesión en OctopusOn SEO",
-    "signInLead": "Sus créditos y programas conectados en una sola cuenta.",
-    "signUpTitle": "Cree una cuenta de OctopusOn SEO",
-    "signUpLead": "Con sus propias claves, los programas son gratuitos. La cuenta sirve para usar fuentes de pago con créditos de OctopusOn SEO.",
+    "signInTitle": "Inicie sesión en OctopusOn",
+    "signInLead": "Un solo saldo compartido para herramientas SEO, OctoAgentBrowser, OctoPDF, OctoMind y todas las apps de OctopusOn.",
+    "signUpTitle": "Cree una cuenta de OctopusOn",
+    "signUpLead": "Todas las apps son gratuitas con modelos locales y sus propias claves API. La cuenta permite usar un saldo compartido de créditos en cualquier app de OctopusOn.",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "passwordHint": "Al menos 10 caracteres.",
@@ -100,15 +100,15 @@
     "spent30": "Gastado en 30 días",
     "requests30": "Solicitudes en 30 días",
     "credits": "créditos",
-    "noCredits": "Todavía no tiene créditos. Compre algunos para que los programas puedan usar fuentes de pago a través de su cuenta de OctopusOn SEO.",
-    "lowBalance": "Su saldo es bajo. Cuando se acaben los créditos, los programas pasan a su propia clave o a la siguiente fuente.",
+    "noCredits": "Todavía no tiene créditos. Recargue una vez y úselos en herramientas SEO, OctoAgentBrowser AI Chat, OctoPDF, OctoMind y todas las apps de OctopusOn.",
+    "lowBalance": "Su saldo es bajo. Cuando se acaben los créditos, los programas pasan a su propia clave o a modelos locales gratuitos.",
     "buy": "Comprar créditos",
     "byApp": "Por aplicación (últimos 30 días)",
     "bySource": "Por fuente (últimos 30 días)",
     "recent": "Solicitudes recientes",
-    "empty": "Todavía no hay solicitudes con créditos. En un programa, abra Fuentes → Cuenta de OctopusOn SEO → Conectar cuenta.",
-    "howTitle": "Cómo usarlos en los programas",
-    "how": "En OctopusOn SERP Checker u OctopusOn SEO Keyword Research, abra Fuentes → Cuenta de OctopusOn SEO → Conectar cuenta y apruebe el código en la página que se abre. Después elija «Créditos» para una fuente de pago. Con sus propias claves todo sigue siendo gratis."
+    "empty": "Todavía no hay solicitudes con créditos. Conecte su cuenta my.octopuson.com desde cualquier app de OctopusOn para empezar.",
+    "howTitle": "Cómo usarlos en todas las apps de OctopusOn",
+    "how": "Pulse «Conectar my.octopuson.com» en OctoAgentBrowser, OctoPDF, OctoMind o cualquier herramienta SEO de OctopusOn. Al conectar una vez, todas las apps de OctopusOn en este equipo comparten su saldo; sus propias claves y Ollama local siguen siendo gratuitos."
   },
   "table": {
     "source": "Fuente",
@@ -133,7 +133,7 @@
   },
   "buy": {
     "title": "Comprar créditos",
-    "lead": "Con los créditos usa fuentes de pago (resultados de búsqueda, volúmenes, backlinks) a través de OctopusOn SEO. Los créditos solo sirven en los programas de OctopusOn SEO; no se pueden transferir ni canjear por dinero.",
+    "lead": "Con los créditos usa fuentes SEO de pago (SERP, volúmenes, backlinks) y modelos de IA en la nube (Claude, GPT, Gemini, DeepSeek, octopuson-auto) en todas las apps de OctopusOn desde un mismo saldo. Los créditos solo sirven en las apps de OctopusOn; no se pueden transferir ni canjear por dinero.",
     "vatIncluded": "IVA incluido",
     "approx": "aprox.",
     "rateNote": "Los créditos se calculan con el tipo de cambio del dólar del Banco Central de Turquía en el momento del pago más un margen de cambio del {buffer} %.",
@@ -482,9 +482,9 @@
     }
   },
   "mail": {
-    "verifySubject": "Verifique su cuenta de OctopusOn SEO",
+    "verifySubject": "Verifique su cuenta de OctopusOn",
     "verifyBody": "Para verificar su cuenta, abra este enlace:\n{url}\n\nSi no ha creado esta cuenta, ignore este correo.",
-    "resetSubject": "Restablecer su contraseña de OctopusOn SEO",
+    "resetSubject": "Restablecer su contraseña de OctopusOn",
     "resetBody": "Para restablecer su contraseña, abra este enlace (válido durante 1 hora):\n{url}\n\nSi no lo ha solicitado, ignore este correo."
   }
 }
