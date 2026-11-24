@@ -1,0 +1,873 @@
+[
+    {
+        "id": "cutpastepro",
+        "repo": "CutPastePro",
+        "name": "OctoDesk & CutPaste Pro",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "macOS Finder için yerel Kes-Yapıştır, Turbo kopyalama kuyruğu ve 6'lı masaüstü yardımcı paketi.",
+            "en": "Native macOS Finder Cut-Paste, Turbo Copy Queue, and a 6-in-1 desktop utility suite."
+        }
+    },
+    {
+        "id": "octolaunch",
+        "repo": "OctoLaunch",
+        "name": "OctoLaunch",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Buzlu cam komut paleti, doğal dil hesaplayıcı, canlı Suite kontrolü ve global metin genişletici.",
+            "en": "Vibrancy glass command palette, natural-language calculator, Suite command bus, and text expander."
+        }
+    },
+    {
+        "id": "octoclip",
+        "repo": "OctoClip",
+        "name": "OctoClip",
+        "category": "productivity",
+        "palette": "deepIndigo",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Hassas veri kalkanı ve çevrimdışı Vision OCR aramasına sahip akıllı macOS pano yöneticisi.",
+            "en": "Smart macOS clipboard manager with sensitive-data shield, offline Vision OCR search, and pinboards."
+        }
+    },
+    {
+        "id": "octopad",
+        "repo": "OctoPad",
+        "name": "OctoPad",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Satır içi hesaplamalı hızlı not pedi, ekran kenarı çekmecesi ve yüzen cam yapışkan notlar.",
+            "en": "Computational scratchpad, slide-out screen-edge drawer, and translucent floating sticky notes."
+        }
+    },
+    {
+        "id": "octonoteplus",
+        "repo": "OctoNotePlus",
+        "name": "OctoNote+",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "macOS, Windows ve Linux için yüksek hızlı çok sekmeli metin, log ve kaynak kod editörü.",
+            "en": "Fast cross-platform (macOS, Windows, Linux) tabbed text, log, and source code editor."
+        }
+    },
+    {
+        "id": "octofind",
+        "repo": "OctoFind",
+        "name": "OctoFind",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "APFS üzerinde ışık hızında dosya, PDF, ZIP, Office ve RegEx içerik arama motoru.",
+            "en": "Blazing-fast APFS file and full-content search across code, PDFs, ZIPs, and Office docs."
+        }
+    },
+    {
+        "id": "octoflow",
+        "repo": "OctoFlow",
+        "name": "OctoFlow",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Hazel tarzı klasör izleyicisi, görsel otomasyon orkestratörü ve kuru çalıştırma motoru.",
+            "en": "Visual macOS automation orchestrator, Hazel-style folder watcher, and dry-run workflow engine."
+        }
+    },
+    {
+        "id": "octostage",
+        "repo": "OctoStage",
+        "name": "OctoStage",
+        "category": "productivity",
+        "palette": "deepAbyss",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Özel 4×3 pencere ızgarası, radyal çark, çalışma alanları ve çentik dostu menü çubuğu düzenleyici.",
+            "en": "Custom 4×3 window grid painter, radial wheel, workspace layouts, and notch-friendly menu bar organizer."
+        }
+    },
+    {
+        "id": "octotab",
+        "repo": "OctoTab",
+        "name": "OctoTab",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "macOS için canlı pencere önizlemeli buzlu cam ⌥Tab pencere değiştirici ve Dock önizleme.",
+            "en": "Vibrancy glass Alt-Tab window switcher with live ScreenCaptureKit previews and Dock hover strip."
+        }
+    },
+    {
+        "id": "octopop",
+        "repo": "OctoPop",
+        "name": "OctoPop",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Seçili metin üzerinde açılan cam aksiyon çubuğu, çevrimdışı TR↔EN çeviri, AI yazım ve OCR.",
+            "en": "Floating vibrancy glass text action bar with instant translation, AI polish, and screen OCR."
+        }
+    },
+    {
+        "id": "octonotch",
+        "repo": "OctoNotch",
+        "name": "OctoNotch",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "MacBook çentiğini dosya rafı, medya kumandası, toplantı geri sayımı ve canlı Suite adasına dönüştürün.",
+            "en": "Transform the MacBook notch into a Dynamic Island with file shelf, media controls, and live Suite cards."
+        }
+    },
+    {
+        "id": "octofocus",
+        "repo": "OctoFocus",
+        "name": "OctoFocus",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Sürüklenebilir yüzen geri sayım HUD, sert uygulama kilidi, yerel zaman takibi ve derin deniz ambiyansı.",
+            "en": "Draggable floating timer HUD, strict app blocker, local activity tracker, and ambient soundscapes."
+        }
+    },
+    {
+        "id": "octowake",
+        "repo": "OctoWake",
+        "name": "OctoWake",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "11 akıllı otomatik tetikleyici ve IOKit güç inceleyicili native macOS uyku engelleyici.",
+            "en": "Native macOS sleep preventer with 11 smart conditional triggers and live IOKit assertion inspector."
+        }
+    },
+    {
+        "id": "octotweak",
+        "repo": "OctoTweak",
+        "name": "OctoTweak",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "64 geri alınabilir gizli macOS ayarı, otomatik yedekleme snapshot'ları ve Wi-Fi QR stüdyosu.",
+            "en": "64 reversible hidden macOS tweaks, automatic original-value snapshots, presets, and offline Wi-Fi QR."
+        }
+    },
+    {
+        "id": "octoupdate",
+        "repo": "OctoUpdate",
+        "name": "OctoUpdate",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Evrensel Mac uygulama güncelleyici, görsel Homebrew yöneticisi, tam kaldırıcı ve Suite Hub.",
+            "en": "Universal Mac app updater, visual Homebrew manager, safe full uninstaller, and OctopusOn Suite Hub."
+        }
+    },
+    {
+        "id": "octozip",
+        "repo": "OctoZip",
+        "name": "OctoZip",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "WinRAR hızında macOS arşiv gezgini ve sıkıştırma stüdyosu (.rar, .zip, .7z, .tar).",
+            "en": "WinRAR-speed native macOS archive explorer and compression studio for RAR, ZIP, 7Z, and TAR."
+        }
+    },
+    {
+        "id": "octomind",
+        "repo": "OctoMind",
+        "name": "OctoMind",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": true,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Yerel Apple Silicon AI Stüdyosu (Ollama/MLX/LM Studio), çevrimdışı PDF/klasör RAG ve MCP istemcisi.",
+            "en": "Local Apple Silicon AI Studio (Ollama/MLX/LM Studio) with offline PDF/folder RAG, Arena, and MCP."
+        }
+    },
+    {
+        "id": "octomail",
+        "repo": "OctoMail",
+        "name": "OctoMail",
+        "category": "productivity",
+        "palette": "deepCobalt",
+        "featured": true,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Ara sunucusuz native IMAP/SMTP e-posta istemcisi, eklenti SDK'sı, sıfır-piksel kalkanı ve yerel AI.",
+            "en": "Direct IMAP/SMTP native email studio with plugin SDK, Zero-Pixel Shield, OTP radar, and local AI."
+        }
+    },
+    {
+        "id": "octosheet",
+        "repo": "OctoSheet",
+        "name": "OctoSheet",
+        "category": "productivity",
+        "palette": "deepViolet",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "120 FPS sanal ızgaralı CSV, Excel (.xlsx), JSONL, SQLite ve Parquet veri analiz stüdyosu.",
+            "en": "120 FPS virtual-grid CSV, Excel (.xlsx), JSONL, SQLite, and Parquet data analysis studio."
+        }
+    },
+    {
+        "id": "octoview",
+        "repo": "OctoView",
+        "name": "OctoView",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Apple Silicon için ışık hızında native macOS fotoğraf görüntüleyici ve hızlı düzenleme stüdyosu.",
+            "en": "Blazing-fast native macOS photo viewer, EXIF inspector, and lightweight CoreImage editor."
+        }
+    },
+    {
+        "id": "octoshot",
+        "repo": "OctoShot",
+        "name": "OctoShot & OctoRec",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Ekran görüntüsü güzelleştirme, sansürleme, çevrimdışı OCR, uzun sayfa birleştirme ve Auto-Zoom video kayıt.",
+            "en": "Screenshot studio, beautifier, redaction, offline Vision OCR, scrolling capture, and Auto-Zoom recorder."
+        }
+    },
+    {
+        "id": "octocam",
+        "repo": "OctoCam",
+        "name": "OctoCam",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "AI Center-Stage yüz takipli webcam stüdyosu, görünmez çentik teleprompter ve canlı sunum tuvali.",
+            "en": "AI Center-Stage face-tracking webcam studio, invisible notch teleprompter, and presentation canvas."
+        }
+    },
+    {
+        "id": "octostudio",
+        "repo": "OctoStudio",
+        "name": "OctoStudio",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Metal GPU hızlandırmalı OBS Studio alternatifi, canlı imleç zoom, auto-ducking mikser ve OctoDeck.",
+            "en": "Metal GPU OBS Studio alternative with live smart cursor zoom, auto-ducking mixer, and mobile OctoDeck."
+        }
+    },
+    {
+        "id": "octocut",
+        "repo": "OctoCut",
+        "name": "OctoCut",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Çok platformlu hızlı video kırpma, zaman çizelgesi kurgu ve kayıpsız klip çıkarma stüdyosu.",
+            "en": "Fast cross-platform video trimmer, timeline clip editor, and lossless segment exporter."
+        }
+    },
+    {
+        "id": "octoplay",
+        "repo": "OctoPlay",
+        "name": "OctoPlay",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Native 4K HDR video oynatıcı, çift altyazı motoru ve yerel AI otomatik SRT altyazı stüdyosu.",
+            "en": "Native 4K HDR video player with dual subtitles, HTTP 206 streaming, and local AI auto-SRT generation."
+        }
+    },
+    {
+        "id": "octoconvert",
+        "repo": "OctoConvert",
+        "name": "OctoConvert",
+        "category": "media-design",
+        "palette": "deepCobalt",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Donanım hızlandırmalı toplu video, ses ve görsel dönüştürücü, hedef MB sıkıştırıcı ve Watch Folder.",
+            "en": "Hardware-accelerated batch video, audio, and image converter with Target MB compression and Watch Folders."
+        }
+    },
+    {
+        "id": "octopdf",
+        "repo": "OctoPDF",
+        "name": "OctoPDF",
+        "category": "media-design",
+        "palette": "deepAmber",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Hızlı çevrimdışı PDF stüdyosu: birleştir, böl, sıkıştır, Vision OCR, gerçek sansürleme ve sözleşme Diff.",
+            "en": "Fast offline PDF studio — merge, split, compress, searchable Vision OCR, true redaction, and contract diff."
+        }
+    },
+    {
+        "id": "octoread",
+        "repo": "OctoRead",
+        "name": "OctoRead",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Çevrimdışı RSS/Atom/JSON Feed, reklamsız web arşivi, EPUB/CBZ okuyucu ve sesli okuma stüdyosu.",
+            "en": "Offline RSS/Atom/JSON feed reader, ad-free web article archive, EPUB/CBZ reader, and speech studio."
+        }
+    },
+    {
+        "id": "octomixer",
+        "repo": "OctoMixer",
+        "name": "OctoMixer",
+        "category": "media-design",
+        "palette": "deepCoral",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Sürücüsüz CoreAudio uygulama bazlı ses mikseri (%200 Boost), 10-bant EQ ve mikrofon kalkanı.",
+            "en": "Driverless CoreAudio per-app audio mixer (200% Boost), 10-band EQ, Bluetooth lock, and mic shield."
+        }
+    },
+    {
+        "id": "octomusic",
+        "repo": "OctoMusic",
+        "name": "OctoMusic",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Hi-Res (FLAC/ALAC/WAV) müzik kütüphanesi, CoreAudio bit-perfect DAC kilidi, FFT spektrum ve etiket stüdyosu.",
+            "en": "Local Hi-Res (FLAC/ALAC/WAV) music library, bit-perfect DAC lock, 32-band FFT, and tag studio."
+        }
+    },
+    {
+        "id": "octovoice",
+        "repo": "OctoVoice",
+        "name": "OctoVoice",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "%100 çevrimdışı AI bas-konuş dikte ve botsuz toplantı transkripsiyon stüdyosu.",
+            "en": "100% offline AI push-to-talk dictation and bot-free macOS meeting transcription studio."
+        }
+    },
+    {
+        "id": "octowave",
+        "repo": "OctoWave",
+        "name": "OctoWave",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Çok kanallı native ses & podcast editörü, 120Hz dalga formu, LUFS mastering ve oto-sessizlik kesici.",
+            "en": "Multi-track native audio and podcast editor with 120Hz waveforms, LUFS mastering, and auto-silence trim."
+        }
+    },
+    {
+        "id": "octocanvas",
+        "repo": "OctoCanvas",
+        "name": "OctoCanvas",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Sonsuz 120Hz vektör diyagram, yazılım mimarisi, zihin haritası ve çift yönlü Mermaid stüdyosu.",
+            "en": "Infinite 120Hz vector diagram, software architecture, mind-map, and two-way Mermaid studio."
+        }
+    },
+    {
+        "id": "octodesign",
+        "repo": "OctoDesign",
+        "name": "OctoDesign",
+        "category": "media-design",
+        "palette": "deepCrimson",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Tasarımcı & frontend araç seti: piksel lazer cetvel, ekran ızgarası, OKLCH/WCAG, font ve cihaz mockup.",
+            "en": "Designer & frontend precision toolkit: pixel laser ruler, screen grid, OKLCH/WCAG, fonts, and mockups."
+        }
+    },
+    {
+        "id": "octophoto",
+        "repo": "OctoPhoto",
+        "name": "OctoPhoto",
+        "category": "media-design",
+        "palette": "deepCoral",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "%100 çevrimdışı Apple Neural Engine AI fotoğraf büyütücü (2×–8×), arka plan silici ve ürün stüdyosu.",
+            "en": "100% offline Apple Neural Engine AI photo upscaler (2×–8×), background remover, and e-commerce studio."
+        }
+    },
+    {
+        "id": "octoclean",
+        "repo": "OctoClean",
+        "name": "OctoClean Pro",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Apple Silicon için gizlilik odaklı CleanMyMac alternatifi, 60fps disk haritası ve DevSweep Pro.",
+            "en": "Privacy-first CleanMyMac alternative for Apple Silicon with 60fps disk map, DevSweep Pro, and security radar."
+        }
+    },
+    {
+        "id": "octoram",
+        "repo": "OctoRAM",
+        "name": "OctoRAM",
+        "category": "system-hardware",
+        "palette": "deepAbyss",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Donanım uyumlu akıllı RAM yöneticisi, bellek sızıntısı radarı, uygulama dondurucu ve sanal disk laboratuvarı.",
+            "en": "Hardware-adaptive macOS RAM manager, memory leak radar, app freezer, and virtual disk lab."
+        }
+    },
+    {
+        "id": "octopulse",
+        "repo": "OctoPulse",
+        "name": "OctoPulse",
+        "category": "system-hardware",
+        "palette": "deepCyan",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Köksüz Apple Silicon MHz/Watt telemetrisi, NVMe SMART/TBW, SMC sensörleri, HUD ve LAN QR mobil panel.",
+            "en": "Zero-root Apple Silicon MHz/Watt telemetry, NVMe SMART/TBW, SMC sensors, HUD, and LAN QR mobile dashboard."
+        }
+    },
+    {
+        "id": "octokill",
+        "repo": "OctoKill",
+        "name": "OctoKill",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Donan uygulama dedektörü, her yerde sağ tıkla öldürücü, 24s kaynak analizi, çökme otopsisi ve port çözücü.",
+            "en": "Frozen app detector, right-click window killer, 24h resource analytics, crash autopsy, and port lock resolver."
+        }
+    },
+    {
+        "id": "octovolt",
+        "repo": "OctoVolt",
+        "name": "OctoVolt",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Akıllı MacBook pil şarj sınırlayıcı (%50–%95), Sailing ısı koruması ve uyku tüketim denetçisi.",
+            "en": "Smart MacBook battery charge limiter (50–95%), Sailing thermal protection, and sleep-drain auditor."
+        }
+    },
+    {
+        "id": "octodisplay",
+        "repo": "OctoDisplay",
+        "name": "OctoDisplay",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Harici monitör DDC/CI parlaklık & ses kontrolü, HiDPI, sinema odağı ve uygulama bazlı renk profilleri.",
+            "en": "External monitor DDC/CI brightness & volume, HiDPI scaling, cinema dimming, and per-app color rules."
+        }
+    },
+    {
+        "id": "octoinput",
+        "repo": "OctoInput",
+        "name": "OctoInput",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Fare/trackpad donanım inceleyici, canlı Hz ölçer, çift tık engelleyici, 120Hz kaydırma ve KeyHUD.",
+            "en": "Mouse/trackpad hardware inspector, live polling Hz, anti-bounce filter, 120Hz smooth scroll, and KeyHUD."
+        }
+    },
+    {
+        "id": "octodisk",
+        "repo": "OctoDisk",
+        "name": "OctoDisk",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Harici disk yöneticisi, bootable ISO/USB yazıcı, NVMe SMART sağlık, kilit çözücü ve AES-256 kasa.",
+            "en": "External disk manager, bootable ISO/USB flasher, NVMe SMART health, eject lock resolver, and AES-256 vaults."
+        }
+    },
+    {
+        "id": "octophone",
+        "repo": "OctoPhone",
+        "name": "OctoPhone",
+        "category": "system-hardware",
+        "palette": "deepEmerald",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "iPhone/iPad ve Android harici SSD yedekleme, WhatsApp/iMessage PDF aktarıcı ve USB dosya yöneticisi.",
+            "en": "Unified iPhone & Android external SSD backup, WhatsApp/iMessage PDF archive exporter, and USB file manager."
+        }
+    },
+    {
+        "id": "octorescue",
+        "repo": "OctoRescue",
+        "name": "OctoRescue",
+        "category": "system-hardware",
+        "palette": "deepCrimson",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "OctoRescue: Apple Silicon için hızlı, %100 yerel native macOS uygulaması.",
+            "en": "OctoRescue: Fast, privacy-first, 100% native macOS desktop app for Apple Silicon."
+        }
+    },
+    {
+        "id": "octoagentbrowser",
+        "repo": "OctoAgentBrowser",
+        "name": "OctoAgentBrowser",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": true,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "1:1 izole profilli otonom AI agent Chromium tarayıcısı: token tasarrufu, onay kapısı, canlı ızgara ve MCP.",
+            "en": "Autonomous 1:1 isolated AI agent Chromium browser with token optimizer, approval gate, live grid, and MCP."
+        }
+    },
+    {
+        "id": "octoremote",
+        "repo": "OctoRemote",
+        "name": "OctoRemote",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Uçtan uca şifreli, kendi sunucunuzda barındırılabilir çok platformlu uzak masaüstü (AnyDesk alternatifi).",
+            "en": "Cross-platform self-hosted remote desktop with WebRTC E2EE, 9-digit Desk ID, and browser viewer."
+        }
+    },
+    {
+        "id": "octolink",
+        "repo": "OctoLink",
+        "name": "OctoLink",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Mac ↔ Android/iOS kablosuz & USB köprü: 60fps scrcpy yansıtma, QR LAN portalı ve kablosuz ikinci ekran.",
+            "en": "Mac to Android/iOS wireless & USB bridge: 60fps scrcpy mirroring, QR LAN portal, and wireless display."
+        }
+    },
+    {
+        "id": "octobeam",
+        "repo": "OctoBeam",
+        "name": "OctoBeam",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Çift panelli SFTP / S3 / Cloudflare R2 dosya yöneticisi ve platform bağımsız LAN AirDrop.",
+            "en": "Dual-pane SFTP, AWS S3 & Cloudflare R2 file manager plus cross-platform LAN AirDrop portal."
+        }
+    },
+    {
+        "id": "octonet",
+        "repo": "OctoNet",
+        "name": "OctoNet",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Canlı uygulama bazlı ağ monitörü, derin soket dinleyici, hotspot kota kalkanı ve menü çubuğu HUD.",
+            "en": "Live per-app network monitor, deep socket inspector (RTT/ReTx/rDNS), hotspot quota shield, and HUD."
+        }
+    },
+    {
+        "id": "octodns",
+        "repo": "OctoDNS",
+        "name": "OctoDNS",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Şifreli DoH/DoT yerel DNS kalkan proxy'si, reklam/takipçi engelleyici ve WireGuard split-tunnel stüdyosu.",
+            "en": "Encrypted DoH/DoT local DNS shield proxy, tracker blocker, WireGuard split-tunnel, and SSID auto-profiles."
+        }
+    },
+    {
+        "id": "octoproxy",
+        "repo": "OctoProxy",
+        "name": "OctoProxy",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Saf Swift HTTPS/HTTP hata ayıklama proxy'si, SSL trafik inceleyici, Map Local ve Breakpoint stüdyosu.",
+            "en": "Pure Swift HTTPS/HTTP debugging proxy, SSL inspector, Map Local/Remote, and live Breakpoints."
+        }
+    },
+    {
+        "id": "octotor",
+        "repo": "OctoTor",
+        "name": "OctoTor",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Native Tor / Onion gizlilik denetleyicisi, canlı devre haritası, çıkış ülkesi seçici ve Kill-Switch.",
+            "en": "Native Tor / Onion privacy controller with live circuit map, exit country selector, and Kill-Switch."
+        }
+    },
+    {
+        "id": "octovpn",
+        "repo": "OctoVPN",
+        "name": "OctoVPN",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "OctoVPN: Apple Silicon için hızlı, %100 yerel native macOS uygulaması.",
+            "en": "OctoVPN: Fast, privacy-first, 100% native macOS desktop app for Apple Silicon."
+        }
+    },
+    {
+        "id": "octodownloader",
+        "repo": "OctoDownloader",
+        "name": "OctoDownloader",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "16× paralel parça hızlandırmalı indirme & medya yöneticisi, Chrome MV3 eklentisi ve toplu link yakalayıcı.",
+            "en": "16× multi-part accelerated download & media manager with Chrome MV3 extension and batch link grabber."
+        }
+    },
+    {
+        "id": "octotorrent",
+        "repo": "OctoTorrent",
+        "name": "OctoTorrent",
+        "category": "network-privacy",
+        "palette": "deepCyan",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Turbo saf Swift 6 BitTorrent stüdyosu, inerken canlı 4K izleme, eklenti merkezi ve VPN Kill-Switch.",
+            "en": "Turbo native Swift 6 BitTorrent studio with live HTTP 206 streaming, multi-engine search, and VPN Kill-Switch."
+        }
+    },
+    {
+        "id": "octopass",
+        "repo": "OctoPass",
+        "name": "OctoPass",
+        "category": "network-privacy",
+        "palette": "deepEmerald",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "%100 çevrimdışı AES-256-GCM parola, TOTP/2FA, Passkey, SSH anahtar ve .env sır kasası.",
+            "en": "100% offline AES-256-GCM password, TOTP/2FA, Passkey, SSH key/agent, and .env secrets vault."
+        }
+    },
+    {
+        "id": "octowall",
+        "repo": "OctoWall",
+        "name": "OctoWall",
+        "category": "network-privacy",
+        "palette": "deepEmerald",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Etkileşimli macOS uygulama güvenlik duvarı, kriptografik imza kalkanı ve çevrimdışı dünya haritası.",
+            "en": "Interactive macOS application firewall with cryptographic code-signing shield and offline world map."
+        }
+    },
+    {
+        "id": "octotools",
+        "repo": "OctoTools",
+        "name": "OctoTools",
+        "category": "developer",
+        "palette": "deepCobalt",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "%100 çevrimdışı 15 araçlı geliştirici & tasarımcı İsviçre çakısı ve akıllı pano algılama.",
+            "en": "100% offline 15-tool developer & designer Swiss-Army knife with smart clipboard auto-detection."
+        }
+    },
+    {
+        "id": "octoman",
+        "repo": "OctoMan",
+        "name": "OctoMan",
+        "category": "developer",
+        "palette": "deepCobalt",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Hesapsız ve çevrimdışı API stüdyosu, zincirli koleksiyon koşucu, yük testi, MCP ve yerel Mock proxy.",
+            "en": "Accountless offline API studio with chained collection runner, load tester, MCP client, and local mock proxy."
+        }
+    },
+    {
+        "id": "octoterm",
+        "repo": "OctoTerm",
+        "name": "OctoTerm",
+        "category": "developer",
+        "palette": "deepCobalt",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Görsel SSH sunucu kasası, port yönlendirme, bölünmüş Broadcast ve native POSIX PTY terminal.",
+            "en": "Visual SSH server vault, port forwarding tunnels, split-pane Broadcast, and native POSIX PTY terminal."
+        }
+    },
+    {
+        "id": "octodb",
+        "repo": "OctoDB",
+        "name": "OctoDB",
+        "category": "developer",
+        "palette": "deepCobalt",
+        "featured": false,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "PostgreSQL, MySQL, MariaDB, SQLite ve Redis için hızlı native macOS veritabanı stüdyosu.",
+            "en": "Fast native macOS database studio for PostgreSQL, MySQL, MariaDB, SQLite, and Redis."
+        }
+    },
+    {
+        "id": "octoserve",
+        "repo": "OctoServe",
+        "name": "OctoServe",
+        "category": "developer",
+        "palette": "deepCobalt",
+        "featured": false,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Yerel web geliştirme sunucusu, statik klasör yayını, HTTPS proxy ve ortam yöneticisi.",
+            "en": "Lightweight local development server, static folder host, reverse proxy, and environment manager."
+        }
+    },
+    {
+        "id": "octocontainer",
+        "repo": "OctoContainer",
+        "name": "OctoContainer",
+        "category": "developer",
+        "palette": "deepCobalt",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "Docker, Colima, Podman, OrbStack ve uzak SSH sunucuları için hafif native konteyner kokpiti.",
+            "en": "Lightweight native cockpit for Docker, Colima, Podman, OrbStack, Lima, and remote SSH containers."
+        }
+    },
+    {
+        "id": "octogit",
+        "repo": "OctoGit",
+        "name": "OctoGit",
+        "category": "developer",
+        "palette": "deepAmber",
+        "featured": true,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "120Hz native Swift 6 Git stüdyosu: satır/hunk staging, 3-yollu çakışma çözücü, Worktrees ve sır kalkanı.",
+            "en": "120Hz native Swift 6 Git studio with line/hunk staging, 3-way merge resolver, Worktrees, and secret shield."
+        }
+    },
+    {
+        "id": "octovm",
+        "repo": "OctoVM",
+        "name": "OctoVM",
+        "category": "developer",
+        "palette": "deepIndigo",
+        "featured": true,
+        "aiCredits": true,
+        "tagline": {
+            "tr": "Apple Silicon native Hypervisor: canlı RAM ballooning, Nested KVM, Cloud-Init, APFS klonlama ve octovm CLI.",
+            "en": "Apple Silicon native Hypervisor with live RAM ballooning, Nested KVM, Cloud-Init, APFS branching, and CLI."
+        }
+    },
+    {
+        "id": "octogamestudio",
+        "repo": "OctoGameStudio",
+        "name": "OctoGameStudio",
+        "category": "game-dev",
+        "palette": "deepIndigo",
+        "featured": true,
+        "aiCredits": false,
+        "tagline": {
+            "tr": "OctoGameStudio: Apple Silicon için hızlı, %100 yerel native macOS uygulaması.",
+            "en": "OctoGameStudio: Fast, privacy-first, 100% native macOS desktop app for Apple Silicon."
+        }
+    }
+]

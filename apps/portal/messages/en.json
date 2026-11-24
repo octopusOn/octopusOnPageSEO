@@ -32,8 +32,8 @@
     "support": "support"
   },
   "meta": {
-    "title": "OctopusOn SEO account",
-    "description": "OctopusOn SEO credits, devices and usage."
+    "title": "OctopusOn Account",
+    "description": "Shared OctopusOn credits, connected devices, and usage across all OctopusOn apps."
   },
   "nav": {
     "account": "Account",
@@ -57,10 +57,10 @@
     "support": "Support"
   },
   "auth": {
-    "signInTitle": "Sign in to OctopusOn SEO",
-    "signInLead": "Your credits and connected programs in one account.",
-    "signUpTitle": "Create an OctopusOn SEO account",
-    "signUpLead": "The programs are free with your own keys. The account is for using paid sources with OctopusOn SEO credits.",
+    "signInTitle": "Sign in to OctopusOn",
+    "signInLead": "One shared balance across SEO tools, OctoAgentBrowser, OctoPDF, OctoMind, and every OctopusOn app.",
+    "signUpTitle": "Create an OctopusOn account",
+    "signUpLead": "Every app stays free with local models and your own API keys. An account lets you spend one shared credit balance wherever you choose.",
     "email": "E-mail",
     "password": "Password",
     "passwordHint": "At least 10 characters.",
@@ -100,14 +100,15 @@
     "spent30": "Spent in 30 days",
     "requests30": "Requests in 30 days",
     "credits": "credits",
-    "noCredits": "You have no credits yet. Buy some so the programs can use paid sources through your OctopusOn SEO account.",
-    "lowBalance": "Your balance is low. When credits run out, the programs switch to your own key or the next source.",
+    "noCredits": "You have no credits yet. Top up once and spend them across SEO tools, OctoAgentBrowser AI Chat, OctoPDF, OctoMind, and every OctopusOn app.",
+    "lowBalance": "Your balance is low. When credits run out, apps switch back to your own key or local models.",
     "buy": "Buy credits",
+    "byApp": "By application (last 30 days)",
     "bySource": "By source (last 30 days)",
     "recent": "Recent requests",
-    "empty": "No credit requests yet. In a program, open Sources → OctopusOn SEO account → Connect account.",
-    "howTitle": "How to use it in the programs",
-    "how": "In OctopusOn SERP Checker or OctopusOn SEO Keyword Research, open Sources → OctopusOn SEO account → Connect account and approve the code on the page that opens. Then choose \"Credits\" for a paid source. Using your own keys stays free."
+    "empty": "No credit requests yet. Connect your my.octopuson.com account in any OctopusOn app to begin.",
+    "howTitle": "How to use across all OctopusOn apps",
+    "how": "Click \"Connect my.octopuson.com\" in OctoAgentBrowser, OctoPDF, OctoMind, or any OctopusOn SEO app. Connecting once shares your balance across every OctopusOn app on this computer. Using your own API keys or local Ollama stays free."
   },
   "table": {
     "source": "Source",
@@ -243,7 +244,21 @@
       "chargeback": "Chargeback"
     },
     "fromCache": "Cache · {pct}% off",
-    "saved": "{credits} credits off"
+    "saved": "{credits} credits off",
+    "budgetsTitle": "Per-App Spending Limits & Low-Balance Alerts",
+    "budgetsLead": "Set daily or monthly credit caps per OctopusOn app and customize the low-balance warning shown inside each desktop app.",
+    "budgetApp": "Application",
+    "budgetAllApps": "All apps (*)",
+    "budgetDaily": "Daily limit (credits)",
+    "budgetMonthly": "Monthly limit (credits)",
+    "budgetLowAlert": "Low-balance alert (credits)",
+    "budgetToday": "Today",
+    "budgetMonth": "This month",
+    "budgetSave": "Save limit",
+    "budgetRemove": "Remove",
+    "budgetSaved": "App limit saved; connected apps see it immediately.",
+    "budgetRemoved": "App limit removed.",
+    "budgetEmpty": "No per-app limits set yet. Blank fields mean unlimited."
   },
   "tokens": {
     "title": "Devices",

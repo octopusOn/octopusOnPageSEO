@@ -32,8 +32,8 @@
     "support": "support"
   },
   "meta": {
-    "title": "OctopusOn SEO Konto",
-    "description": "OctopusOn SEO Credits, Geräte und Nutzung."
+    "title": "OctopusOn Konto",
+    "description": "Gemeinsame OctopusOn Credits, verbundene Geräte und Nutzung für alle OctopusOn Programme."
   },
   "nav": {
     "account": "Konto",
@@ -103,6 +103,7 @@
     "noCredits": "Sie haben noch keine Credits. Kaufen Sie welche, damit die Programme kostenpflichtige Quellen über Ihr OctopusOn SEO Konto nutzen können.",
     "lowBalance": "Ihr Guthaben ist niedrig. Wenn die Credits aufgebraucht sind, wechseln die Programme zu Ihrem eigenen Schlüssel oder zur nächsten Quelle.",
     "buy": "Credits kaufen",
+    "byApp": "Nach Programm (letzte 30 Tage)",
     "bySource": "Nach Quelle (letzte 30 Tage)",
     "recent": "Letzte Anfragen",
     "empty": "Noch keine Anfragen mit Credits. Öffnen Sie in einem Programm Quellen → OctopusOn SEO Konto → Konto verbinden.",
@@ -243,7 +244,21 @@
       "chargeback": "Rückbuchung"
     },
     "fromCache": "Cache · {pct} % Rabatt",
-    "saved": "{credits} Credits Rabatt"
+    "saved": "{credits} Credits Rabatt",
+    "budgetsTitle": "Ausgabenlimits pro App & Niedrigguthaben-Warnungen",
+    "budgetsLead": "Legen Sie tägliche oder monatliche Credit-Limits pro OctopusOn-App sowie eine individuelle Warnschwelle für alle verbundenen Programme fest.",
+    "budgetApp": "Programm",
+    "budgetAllApps": "Alle Programme (*)",
+    "budgetDaily": "Tageslimit (Credits)",
+    "budgetMonthly": "Monatslimit (Credits)",
+    "budgetLowAlert": "Niedrigguthaben-Warnung (Credits)",
+    "budgetToday": "Heute",
+    "budgetMonth": "Dieser Monat",
+    "budgetSave": "Limit speichern",
+    "budgetRemove": "Entfernen",
+    "budgetSaved": "App-Limit gespeichert; verbundene Programme sehen es sofort.",
+    "budgetRemoved": "App-Limit entfernt.",
+    "budgetEmpty": "Noch keine App-Limits festgelegt. Leere Felder bedeuten unbegrenzt."
   },
   "tokens": {
     "title": "Geräte",

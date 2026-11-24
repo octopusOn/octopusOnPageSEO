@@ -4,8 +4,12 @@
 import type { HttpBindings } from "@hono/node-server";
 import {
   accountOf,
+  aiCatalogEntry,
+  buildUserBudgetStatus,
   catalogEntry,
+  creditsToMicros,
   type Db,
+  deleteAppBudget,
   InsufficientFunds,
   isMeterSku,
   meterCatalog,
@@ -18,11 +22,13 @@ import {
   startDevice,
   type SupportContext,
   type TokenOwner,
+  upsertAppBudget,
   verifyToken,
   wallet,
 } from "@octopusseo/cloud-core";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 
+import { aiChatCompletions, aiModelsCatalog } from "./ai/chat.ts";
 import { logTemplate, logTemplateInfo } from "./ai/routes.ts";
 import { forward, problem, type ProxyDeps } from "./proxy.ts";
 import { templatesList, templatesRemove, templatesSave } from "./templates.ts";
@@ -78,11 +84,21 @@ export function createApp(deps: AppDeps): Hono<Env> {
   app.get("/v1/catalog", async (c) => {
     const caller = c.req.header("authorization") ? await owner(c, db) : null;
     const settings = await deps.registry.settings();
-    const connectors = (await deps.registry.connectors())
+    const allConnectors = await deps.registry.connectors();
+    const connectors = allConnectors
       .map(({ connector }) => catalogEntry(connector, settings.markup))
       .filter((entry) => entry && (entry.status === "active" || caller?.role === "admin"));
+    const aiConnectors = allConnectors
+      .map(({ connector }) => aiCatalogEntry(connector, settings.markup))
+      .filter((entry) => entry && (entry.status === "active" || caller?.role === "admin"));
     return c.json(
-      { credit_unit_micros: settings.creditUnitMicros, portal_url: deps.portalUrl, connectors, meters: meterCatalog(settings) },
+      {
+        credit_unit_micros: settings.creditUnitMicros,
+        portal_url: deps.portalUrl,
+        connectors,
+        ai_connectors: aiConnectors,
+        meters: meterCatalog(settings),
+      },
       200,
       { "cache-control": "no-store" },
     );
@@ -150,6 +166,8 @@ export function createApp(deps: AppDeps): Hono<Env> {
     await next();
   };
   app.use("/v1/me", signedIn);
+  app.use("/v1/app-budgets", signedIn);
+  app.use("/v1/app-budgets/*", signedIn);
   app.use("/v1/support", signedIn);
   app.use("/v1/logout", signedIn);
   app.use("/v1/meter", signedIn);
@@ -159,9 +177,22 @@ export function createApp(deps: AppDeps): Hono<Env> {
 
   app.get("/v1/me", async (c) => {
     const signedIn = c.get("owner");
-    const person = await accountOf(db, signedIn.userId);
-    const settings = await deps.registry.settings();
-    const current = await wallet(db, signedIn.userId);
+    const callingApp = appName(c);
+    const [person, settings, current] = await Promise.all([
+      accountOf(db, signedIn.userId),
+      deps.registry.settings(),
+      wallet(db, signedIn.userId),
+    ]);
+    const unit = Math.max(1, settings.creditUnitMicros);
+    const budgetStatus = await buildUserBudgetStatus(
+      db,
+      signedIn.userId,
+      callingApp,
+      current.availableMicros,
+      settings.lowBalanceMicros,
+      unit,
+      (deps.now ?? Date.now)(),
+    );
     return c.json(
       {
         user_id: signedIn.userId,
@@ -171,12 +202,104 @@ export function createApp(deps: AppDeps): Hono<Env> {
         held_micros: current.heldMicros,
         available_micros: current.availableMicros,
         credit_unit_micros: settings.creditUnitMicros,
-        low_balance: current.availableMicros < settings.lowBalanceMicros,
+        credits_available: Number((current.availableMicros / unit).toFixed(2)),
+        credits_held: Number((current.heldMicros / unit).toFixed(2)),
+        low_balance: budgetStatus.lowBalance,
+        low_balance_threshold_credits: budgetStatus.lowBalanceThresholdCredits,
+        app_budgets: budgetStatus.appBudgets,
+        current_app_budget: budgetStatus.currentAppBudget,
+        budget_warnings: budgetStatus.warnings,
         portal_url: deps.portalUrl,
       },
       200,
       { "cache-control": "no-store" },
     );
+  });
+
+  app.get("/v1/app-budgets", async (c) => {
+    const signedIn = c.get("owner");
+    const [settings, current] = await Promise.all([deps.registry.settings(), wallet(db, signedIn.userId)]);
+    const status = await buildUserBudgetStatus(
+      db,
+      signedIn.userId,
+      appName(c),
+      current.availableMicros,
+      settings.lowBalanceMicros,
+      settings.creditUnitMicros,
+      (deps.now ?? Date.now)(),
+    );
+    return c.json(
+      {
+        low_balance: status.lowBalance,
+        low_balance_threshold_credits: status.lowBalanceThresholdCredits,
+        app_budgets: status.appBudgets,
+        current_app_budget: status.currentAppBudget,
+        warnings: status.warnings,
+      },
+      200,
+      { "cache-control": "no-store" },
+    );
+  });
+
+  app.put("/v1/app-budgets", async (c) => {
+    const signedIn = c.get("owner");
+    const body = (await c.req.json().catch(() => null)) as {
+      app?: unknown;
+      daily_limit_credits?: unknown;
+      monthly_limit_credits?: unknown;
+      low_balance_threshold_credits?: unknown;
+    } | null;
+    if (!body || typeof body.app !== "string" || !body.app.trim()) {
+      return problem(400, "invalid_request", "Send an app name (e.g. OctoAgentBrowser or *).");
+    }
+    const settings = await deps.registry.settings();
+    const unit = Math.max(1, settings.creditUnitMicros);
+    const parseCredits = (raw: unknown): number | null => {
+      if (raw === null || raw === undefined || raw === "") return null;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || n > 10_000_000) {
+        throw new RangeError("invalid credits value");
+      }
+      return creditsToMicros(n, unit);
+    };
+    try {
+      await upsertAppBudget(db, signedIn.userId, {
+        app: body.app,
+        dailyLimitMicros: parseCredits(body.daily_limit_credits),
+        monthlyLimitMicros: parseCredits(body.monthly_limit_credits),
+        lowBalanceThresholdMicros: parseCredits(body.low_balance_threshold_credits),
+      });
+    } catch {
+      return problem(400, "invalid_request", "Limits must be non-negative numbers of credits.");
+    }
+    const current = await wallet(db, signedIn.userId);
+    const status = await buildUserBudgetStatus(
+      db,
+      signedIn.userId,
+      body.app,
+      current.availableMicros,
+      settings.lowBalanceMicros,
+      unit,
+      (deps.now ?? Date.now)(),
+    );
+    return c.json(
+      {
+        ok: true,
+        app_budgets: status.appBudgets,
+        current_app_budget: status.currentAppBudget,
+        warnings: status.warnings,
+      },
+      200,
+      { "cache-control": "no-store" },
+    );
+  });
+
+  app.delete("/v1/app-budgets/:app", async (c) => {
+    const signedIn = c.get("owner");
+    const targetApp = decodeURIComponent(c.req.param("app") ?? "");
+    if (!targetApp) return problem(400, "invalid_request", "Missing app parameter.");
+    const removed = await deleteAppBudget(db, signedIn.userId, targetApp);
+    return c.json({ ok: true, removed }, 200, { "cache-control": "no-store" });
   });
 
   // A message to OctopusOn support from a program (a button beside an error), with the program,
@@ -235,6 +358,11 @@ export function createApp(deps: AppDeps): Hono<Env> {
   // Report templates written by Claude from a request in plain words (ADR 0091).
   app.get("/v1/ai/log-template", (c) => logTemplateInfo(deps, c.get("owner")));
   app.post("/v1/ai/log-template", (c) => logTemplate(deps, c.get("owner"), c.req.raw, appName(c)));
+
+  // Unified multi-provider AI chat using shared my.octopuson.com credits across ALL OctopusOn apps.
+  app.get("/v1/ai/models", (c) => aiModelsCatalog(deps, c.get("owner")));
+  app.post("/v1/ai/chat/completions", (c) => aiChatCompletions(deps, c.get("owner"), c.req.raw, appName(c)));
+  app.post("/v1/ai/chat", (c) => aiChatCompletions(deps, c.get("owner"), c.req.raw, appName(c)));
 
   // Templates kept in the account (ADR 0091).
   app.get("/v1/templates/:app", (c) => templatesList(db, c.get("owner"), c.req.param("app")));

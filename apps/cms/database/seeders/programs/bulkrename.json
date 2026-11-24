@@ -1,0 +1,690 @@
+{
+  "key": "bulkrename",
+  "type": "product",
+  "product": "bulkrename",
+  "icon": "file-text",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "toplu-dosya-adlandirma",
+      "title": "BulkRename by OctopusOn",
+      "nav_title": null,
+      "excerpt": "macOS için profesyonel toplu dosya yeniden adlandırma stüdyosu: Regex, Türkçe SEO slug, EXIF tarih öneki, sıralı numaralandırma, canlı önizleme ve tek tıkla Geri Al.",
+      "seo_title": "Mac Toplu Dosya Yeniden Adlandırma (Regex & EXIF) — BulkRename",
+      "seo_description": "Mac toplu dosya isim değiştirme programı ($0.99): Regex bul/değiştir, Türkçe SEO slug, EXIF çekim tarihi, sıralı sayaç, canlı önizleme ve tek tıkla Geri Al.",
+      "blocks": [
+        {
+          "id": "xbrtrhero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Pro Mac Aracı · Tek Seferlik $0.99 · OctoDesk'e Dahil",
+            "badge_link": "/tr/octodesk",
+            "title": "BulkRename",
+            "highlight": "Mac Toplu Dosya Adlandırma",
+            "subtitle": "Yüzlerce görsel, belge veya ürün dosyasını saniyeler içinde düzenli isimlendirin. Regex bul/değiştir, Türkçe karakter uyumlu SEO slug (ç→c, ğ→g, ş→s, ı→i), EXIF çekim tarihi öneki ve iki fazlı atomik yeniden adlandırma.",
+            "product": "bulkrename",
+            "download_label": "macOS için indir",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite ($2.99)",
+            "secondary_link": "/tr/octodesk",
+            "note": "macOS 14+ · Canlı çakışma kontrolü · İki fazlı atomik işlem · Tek tıkla Geri Al",
+            "visual": "screenshot",
+            "image": "@media:screenshot-bulkrename",
+            "code": ""
+          }
+        },
+        {
+          "id": "xbrtrformats",
+          "type": "formats",
+          "data": {
+            "title": "Güçlü yeniden adlandırma kuralları",
+            "items": [
+              "Bul & Değiştir",
+              "Regex Desteği",
+              "Türkçe SEO Slug",
+              "EXIF Çekim Tarihi",
+              "Önek & Sonek",
+              "Sıralı Sayaç (001)",
+              "Büyük/Küçük Harf"
+            ]
+          }
+        },
+        {
+          "id": "xbrtrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "SEO, fotoğrafçılık ve arşivler için",
+            "title": "Finder'ın toplu adlandırma aracının yetmediği her yerde",
+            "subtitle": "Karmaşık kuralları zincirleyin, eski ve yeni isimleri yan yana canlı görün, sıfır hata ile uygulayın.",
+            "items": [
+              {
+                "icon": "search",
+                "title": "Bul / Değiştir ve Tam Regex",
+                "text": "Düz metin veya düzenli ifadelerle (capture group dahil) karmaşık dosya adlarını tek seferde temizleyin.",
+                "link": ""
+              },
+              {
+                "icon": "earth",
+                "title": "SEO Slug & Türkçe Karakter Dönüştürme",
+                "text": "Boşlukları tireye çevirir, Türkçe ve aksanlı harfleri (ğ, ü, ş, ı, ö, ç) temiz URL uyumlu SEO dosya adlarına dönüştürür.",
+                "link": ""
+              },
+              {
+                "icon": "chart-line",
+                "title": "EXIF Çekim Tarihi ve Sayaç",
+                "text": "Fotoğrafların başına gerçek EXIF çekim tarihini (YYYY-MM-DD) veya başlangıç/basamak ayarlı sıfır dolgulu sayaç (001, 002) ekleyin.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Canlı Önizleme ve Çakışma Algılama",
+                "text": "Her dosyanın yeni adını uygulamadan önce satır satır görün; çakışan isimleri kırmızı uyarıyla anında yakalayın.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "İki Fazlı Atomik Yeniden Adlandırma",
+                "text": "Dosya adları birbiriyle yer değiştirse bile (ör. 1.jpg ↔ 2.jpg) geçici adlandırma fazı sayesinde sıfır veri kaybı ve tam geri alma sağlar.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Tek Tıkla Geri Al (Undo)",
+                "text": "Uyguladığınız toplu yeniden adlandırma işlemini tek tıkla eksiksiz şekilde ilk haline döndürün.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrtrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "seo",
+                "icon": "earth",
+                "title": "E-ticaret ve SEO ekipleri için temiz görsel adları",
+                "text": "IMG_4821.JPG veya 'Kırmızı Çanta (Yeni).png' gibi dosya adlarını tek seferde 'kirmizi-canta-yeni-001.png' formatına dönüştürün.",
+                "bullets": [
+                  "Türkçe ve Avrupa dillerindeki özel karakterleri kayıpsız ASCII slug'a çevirir",
+                  "Önek, sonek, harf büyütme/küçültme ve uzantı koruma kuralları birlikte çalışır",
+                  "Aynı kural zincirini yüzlerce ürün görseline saniyeler içinde uygular",
+                  "Google Görseller SEO'su için tutarlı dosya isimlendirmesi sağlar"
+                ]
+              },
+              {
+                "anchor": "atomic",
+                "icon": "shield-check",
+                "title": "Büyük arşivlerde bile güvenli atomik motor",
+                "text": "Sıradan yeniden adlandırma araçları dosya çakışmalarında yarıda kalır. BulkRename iki fazlı atomik motor kullanır.",
+                "bullets": [
+                  "Çakışma varsa işlem başlamadan önce kullanıcıyı uyarır",
+                  "Geçici benzersiz adlar üzerinden çapraz isim değişimini güvenle tamamlar",
+                  "Hata durumunda kısmi değişiklikleri otomatik geri sarar",
+                  "OctoDesk Suite ile alındığında Finder sağ tık menüsünden doğrudan açılır"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrtrfaq",
+          "type": "faq",
+          "data": {
+            "title": "BulkRename hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "BulkRename'i tek başına mı yoksa OctoDesk ile mi almalıyım?",
+                "answer": "Yalnızca toplu dosya yeniden adlandırmaya ihtiyacınız varsa BulkRename ($0.99) idealdir. Finder sağ tık Kes/Yapıştır, Yüzer Raf ve tüm araçları tek pakette isterseniz OctoDesk Suite ($2.99) çok daha avantajlıdır."
+              },
+              {
+                "question": "Türkçe karakterleri SEO slug yaparken doğru dönüştürüyor mu?",
+                "answer": "Evet. ç→c, ğ→g, ı→i, İ→i, ö→o, ş→s, ü→u dönüşümlerini tam destekler, boşluk ve özel işaretleri tek tire (-) ile birleştirir."
+              },
+              {
+                "question": "Dosya uzantılarını bozar mı?",
+                "answer": "Hayır. Varsayılan olarak yalnızca dosya adını değiştirir ve uzantıyı (.jpg, .pdf, .webp) korur."
+              },
+              {
+                "question": "İşlem sonrası pişman olursam geri alabilir miyim?",
+                "answer": "Evet. Tek tıkla Geri Al (Undo) tüm dosyaları orijinal isimlerine döndürür."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrtrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xbrtrcta",
+          "type": "cta",
+          "data": {
+            "title": "Yüzlerce dosyayı saniyeler içinde hatasız adlandırın",
+            "text": "BulkRename by OctopusOn ile Regex, SEO slug, EXIF tarih öneki ve tek tıkla geri alma gücünü Mac'inize getirin.",
+            "button_label": "BulkRename'i indir",
+            "action": "download",
+            "product": "bulkrename",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "batch-rename-mac",
+      "title": "BulkRename by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Native macOS batch file renamer with Regex find & replace, SEO-friendly slugs, EXIF date prefixes, sequential counters, live preview, and 1-click Undo.",
+      "seo_title": "Batch Rename Files on Mac (Regex, SEO & EXIF Date) — BulkRename",
+      "seo_description": "Fast bulk rename utility for Mac ($0.99): Regex find & replace, SEO slugs, EXIF photo date prefixes, sequential numbering, live conflict check & 1-click Undo.",
+      "blocks": [
+        {
+          "id": "xbrenhero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Pro Mac Utility · One-Time $0.99 · Included in OctoDesk",
+            "badge_link": "/en/octodesk",
+            "title": "BulkRename",
+            "highlight": "Mac Batch File Renamer",
+            "subtitle": "Rename hundreds of photos, documents, or SEO assets in seconds. Chain Regex find & replace, URL-safe SEO slugs, EXIF photo date prefixes, and zero-padded counters with live conflict detection and atomic 1-click Undo.",
+            "product": "bulkrename",
+            "download_label": "Download for macOS",
+            "primary_link": "",
+            "secondary_label": "Get OctoDesk Suite ($2.99)",
+            "secondary_link": "/en/octodesk",
+            "note": "macOS 14+ · Live side-by-side preview · Two-phase atomic rename · 1-Click Undo",
+            "visual": "screenshot",
+            "image": "@media:screenshot-bulkrename",
+            "code": ""
+          }
+        },
+        {
+          "id": "xbrenformats",
+          "type": "formats",
+          "data": {
+            "title": "Composable renaming rules",
+            "items": [
+              "Find & Replace",
+              "Regex Capture Groups",
+              "SEO Slugify",
+              "EXIF Date Prefix",
+              "Prefix & Suffix",
+              "Zero-Padded Counters",
+              "Case Transform"
+            ]
+          }
+        },
+        {
+          "id": "xbrenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Built for SEO, photographers & power users",
+            "title": "Everything macOS Finder's basic rename dialog can't do",
+            "subtitle": "Stack rules visually, verify every target filename side by side, and commit safely in one click.",
+            "items": [
+              {
+                "icon": "search",
+                "title": "Find & Replace + Full Regex",
+                "text": "Clean messy patterns across hundreds of files using plain text or full Regular Expressions with capture groups.",
+                "link": ""
+              },
+              {
+                "icon": "earth",
+                "title": "SEO-Friendly Slug Generator",
+                "text": "Normalizes diacritics and international letters into clean lowercase hyphenated web filenames ready for CMS uploads and image SEO.",
+                "link": ""
+              },
+              {
+                "icon": "chart-line",
+                "title": "EXIF Capture Date & Sequential Counters",
+                "text": "Prefix camera shots with real EXIF capture dates (YYYY-MM-DD) or append padded counters (001, 002) with custom start and step.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Live Diff Preview & Conflict Guard",
+                "text": "Inspect every before-and-after filename in real time; duplicate targets are flagged immediately before anything touches disk.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Two-Phase Atomic Rename Engine",
+                "text": "Even swapped names (e.g. 1.jpg ↔ 2.jpg) succeed cleanly via a safe temporary phase with automatic rollback on errors.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Instant 1-Click Undo",
+                "text": "Revert an entire batch rename in one click whenever you need to tweak your pattern.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "seo",
+                "icon": "earth",
+                "title": "Clean image filenames for SEO and e-commerce teams",
+                "text": "Turn raw camera dumps like IMG_4821.JPG or 'Product Photo (Final).png' into consistent 'product-photo-001.png' assets in one pass.",
+                "bullets": [
+                  "Transliterates accented and international characters cleanly into ASCII web slugs",
+                  "Combine prefix, suffix, case rules, and slugification in one live workflow",
+                  "Preserves file extensions automatically while renaming stems",
+                  "Saves hours preparing catalogs, blogs, and media libraries"
+                ]
+              },
+              {
+                "anchor": "atomic",
+                "icon": "shield-check",
+                "title": "Atomic reliability even on massive folders",
+                "text": "Simple scripts choke on name collisions or half-finished batches. BulkRename uses a two-phase atomic rename engine.",
+                "bullets": [
+                  "Pre-flight conflict check blocks duplicate targets before committing",
+                  "Two-phase staging handles overlapping names without clobbering files",
+                  "Automatic rollback protects your folder if any disk permission fails",
+                  "Included in OctoDesk Suite with direct Finder right-click launch"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about BulkRename",
+            "items": [
+              {
+                "question": "Should I buy BulkRename alone or OctoDesk Suite?",
+                "answer": "If you only want a dedicated Mac batch renamer, BulkRename ($0.99) is focused and lightweight. If you also want Finder Cut & Paste, DropShelf, Exif View & Clean, and DeskTidy, OctoDesk Suite ($2.99) includes everything."
+              },
+              {
+                "question": "Does BulkRename support Regular Expressions?",
+                "answer": "Yes. Toggle Regex mode to match patterns and reuse capture groups ($1, $2) with live preview."
+              },
+              {
+                "question": "Does it touch my file extensions?",
+                "answer": "No. Extensions stay protected by default so you never break file types accidentally."
+              },
+              {
+                "question": "Can I undo a batch rename?",
+                "answer": "Yes. BulkRename keeps the full mapping for instant 1-click Undo."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xbrencta",
+          "type": "cta",
+          "data": {
+            "title": "Rename hundreds of files cleanly in seconds",
+            "text": "Get BulkRename by OctopusOn — Regex, SEO slugs, EXIF dates, live preview, and atomic 1-click Undo for macOS.",
+            "button_label": "Download BulkRename",
+            "action": "download",
+            "product": "bulkrename",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "stapel-umbenennen-mac",
+      "title": "BulkRename by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Natives macOS-Studio zum Stapel-Umbenennen: Regex Suchen & Ersetzen, SEO-Slugs, EXIF-Datum, Zähler, Live-Vorschau und 1-Klick-Rückgängig.",
+      "seo_title": "Mehrere Dateien umbenennen auf Mac (Regex & EXIF) — BulkRename",
+      "seo_description": "Mehrere Dateien gleichzeitig umbenennen auf Mac ($0.99): Regex, SEO-Slugs, EXIF-Datum, Zähler, Live-Vorschau und atomares 1-Klick-Rückgängig.",
+      "blocks": [
+        {
+          "id": "xbrdehero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Pro Mac-Tool · Einmalig $0.99 · In OctoDesk enthalten",
+            "badge_link": "/de/octodesk",
+            "title": "BulkRename",
+            "highlight": "Dateien stapelweise umbenennen",
+            "subtitle": "Benennen Sie hunderte Fotos, Dokumente oder SEO-Bilder in Sekunden um. Kombinieren Sie Regex Suchen & Ersetzen, URL-sichere SEO-Slugs, EXIF-Aufnahmedaten und Zähler mit Live-Vorschau und atomarem 1-Klick-Rückgängig.",
+            "product": "bulkrename",
+            "download_label": "Für macOS laden",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite ($2.99)",
+            "secondary_link": "/de/octodesk",
+            "note": "macOS 14+ · Live-Vorschau · Zweistufig atomar · 1-Klick-Rückgängig",
+            "visual": "screenshot",
+            "image": "@media:screenshot-bulkrename",
+            "code": ""
+          }
+        },
+        {
+          "id": "xbrdeformats",
+          "type": "formats",
+          "data": {
+            "title": "Kombinierbare Umbenennungsregeln",
+            "items": [
+              "Suchen & Ersetzen",
+              "Regex-Gruppen",
+              "SEO-Slug",
+              "EXIF-Datum",
+              "Präfix & Suffix",
+              "Zähler (001)",
+              "Groß-/Kleinschreibung"
+            ]
+          }
+        },
+        {
+          "id": "xbrdefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Für SEO, Fotografie und Archive",
+            "title": "Wo der Standard-Finder an seine Grenzen stößt",
+            "subtitle": "Regeln visuell kombinieren, jeden neuen Dateinamen vorab prüfen und fehlerfrei anwenden.",
+            "items": [
+              {
+                "icon": "search",
+                "title": "Suchen & Ersetzen + Regex",
+                "text": "Bereinigt komplexe Dateinamen per Klartext oder regulären Ausdrücken inklusive Capture-Gruppen.",
+                "link": ""
+              },
+              {
+                "icon": "earth",
+                "title": "SEO-Slug & Umlaut-Normalisierung",
+                "text": "Wandelt Leerzeichen, Umlaute und Sonderzeichen in saubere, kleingeschriebene SEO-Dateinamen um.",
+                "link": ""
+              },
+              {
+                "icon": "chart-line",
+                "title": "EXIF-Aufnahmedatum & Zähler",
+                "text": "Setzt das echte EXIF-Datum (YYYY-MM-DD) voran oder ergänzt führende Nullen (001, 002) mit wählbarem Startwert.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Live-Vorschau & Konfliktprüfung",
+                "text": "Zeigt Alt- und Neunamen nebeneinander in Echtzeit und markiert Namenskollisionen sofort.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Zweistufig atomare Engine",
+                "text": "Selbst überkreuzte Umbenennungen (1.jpg ↔ 2.jpg) laufen über sichere Zwischenschritte völlig verlustfrei.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "1-Klick-Rückgängig",
+                "text": "Macht den gesamten Stapel auf Knopfdruck vollständig rückgängig.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "seo",
+                "icon": "earth",
+                "title": "Saubere Bildnamen für SEO- und E-Commerce-Teams",
+                "text": "Verwandeln Sie IMG_4821.JPG in einheitliche, suchmaschinenfreundliche Dateinamen in einem Durchgang.",
+                "bullets": [
+                  "Wandelt Umlaute und Sonderzeichen sauber in Web-Slugs um",
+                  "Präfix, Suffix, Schreibweise und Zähler flexibel kombinierbar",
+                  "Dateiendungen bleiben standardmäßig geschützt",
+                  "Spart Stunden bei Produktkatalogen und Medienbibliotheken"
+                ]
+              },
+              {
+                "anchor": "atomic",
+                "icon": "shield-check",
+                "title": "Atomare Zuverlässigkeit auch bei großen Ordnern",
+                "text": "Keine abgebrochenen Halb-Zustände: BulkRename prüft vorab auf Kollisionen und arbeitet zweistufig atomar.",
+                "bullets": [
+                  "Konfliktprüfung blockiert doppelte Zielnamen vor dem Schreiben",
+                  "Sichere Zwischenphase verhindert Datenverlust bei Namensüberschneidung",
+                  "Automatisches Rollback bei fehlenden Schreibrechten",
+                  "Mit Finder-Rechtsklick-Start in der OctoDesk Suite enthalten"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu BulkRename",
+            "items": [
+              {
+                "question": "BulkRename einzeln oder gleich OctoDesk Suite?",
+                "answer": "Wenn Sie nur ein kompaktes Stapel-Umbenennungs-Tool brauchen, reicht BulkRename ($0.99). Für das Komplettpaket inklusive Finder Ausschneiden und Datei-Ablage bietet OctoDesk ($2.99) alles zusammen."
+              },
+              {
+                "question": "Werden reguläre Ausdrücke unterstützt?",
+                "answer": "Ja, inklusive Live-Vorschau und Capture-Gruppen."
+              },
+              {
+                "question": "Bleiben meine Dateiendungen unverändert?",
+                "answer": "Ja, standardmäßig wird nur der Dateiname ohne Endung geändert."
+              },
+              {
+                "question": "Kann ich eine Umbenennung rückgängig machen?",
+                "answer": "Ja, per 1-Klick-Rückgängig direkt im Fenster."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbrdedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xbrdecta",
+          "type": "cta",
+          "data": {
+            "title": "Hunderte Dateien in Sekunden sauber umbenennen",
+            "text": "Holen Sie sich BulkRename by OctopusOn — Regex, SEO-Slugs, EXIF-Daten und 1-Klick-Rückgängig für macOS.",
+            "button_label": "BulkRename laden",
+            "action": "download",
+            "product": "bulkrename",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "renombrar-lotes-mac",
+      "title": "BulkRename by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Estudio nativo en macOS para renombrar archivos por lotes: Regex, slugs SEO, fechas EXIF, numeración secuencial, vista previa y deshacer en 1 clic.",
+      "seo_title": "Renombrar Varios Archivos a la Vez en Mac (Regex) — BulkRename",
+      "seo_description": "Renombra cientos de archivos por lotes en Mac ($0.99): Regex, slugs SEO, fecha EXIF de fotos, numeración secuencial, vista previa y deshacer en 1 clic.",
+      "blocks": [
+        {
+          "id": "xbreshero",
+          "type": "hero",
+          "data": {
+            "badge": "App Pro Mac de OctopusOn · Pago Único $0.99 · Incluida en OctoDesk",
+            "badge_link": "/es/octodesk",
+            "title": "BulkRename",
+            "highlight": "Renombrar Archivos por Lotes",
+            "subtitle": "Renombra cientos de fotos, documentos o recursos SEO en segundos. Combina buscar/reemplazar con Regex, slugs URL SEO, fechas EXIF y contadores con vista previa en vivo y deshacer atómico en 1 clic.",
+            "product": "bulkrename",
+            "download_label": "Descargar para macOS",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite ($2.99)",
+            "secondary_link": "/es/octodesk",
+            "note": "macOS 14+ · Vista previa lado a lado · Motor atómico · Deshacer en 1 clic",
+            "visual": "screenshot",
+            "image": "@media:screenshot-bulkrename",
+            "code": ""
+          }
+        },
+        {
+          "id": "xbresformats",
+          "type": "formats",
+          "data": {
+            "title": "Reglas de renombrado combinables",
+            "items": [
+              "Buscar y Reemplazar",
+              "Expresiones Regex",
+              "Slug SEO",
+              "Fecha EXIF",
+              "Prefijo y Sufijo",
+              "Contadores (001)",
+              "Mayúsculas/Minúsculas"
+            ]
+          }
+        },
+        {
+          "id": "xbresfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Para SEO, fotógrafos y archivos grandes",
+            "title": "Todo lo que el renombrado básico de Finder no puede hacer",
+            "subtitle": "Encadena reglas visualmente, verifica cada nombre antes de aplicar y ejecuta sin errores.",
+            "items": [
+              {
+                "icon": "search",
+                "title": "Buscar/Reemplazar y Regex Completo",
+                "text": "Limpia patrones complejos en cientos de archivos mediante texto plano o expresiones regulares con grupos.",
+                "link": ""
+              },
+              {
+                "icon": "earth",
+                "title": "Generador de Slugs SEO",
+                "text": "Convierte acentos, ñ y espacios en nombres web limpios en minúsculas con guiones, listos para SEO de imágenes.",
+                "link": ""
+              },
+              {
+                "icon": "chart-line",
+                "title": "Fechas EXIF y Numeración Secuencial",
+                "text": "Añade la fecha real de captura EXIF (YYYY-MM-DD) o contadores con ceros (001, 002) desde el número que elijas.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Vista Previa y Detección de Conflictos",
+                "text": "Ve cada cambio antes y después en tiempo real; cualquier nombre duplicado se alerta al instante.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Motor Atómico en Dos Fases",
+                "text": "Incluso nombres cruzados (1.jpg ↔ 2.jpg) se renombran sin pérdida de datos gracias a la fase temporal segura.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Deshacer en 1 Clic (Undo)",
+                "text": "Revierte todo el lote renombrado con un solo clic siempre que quieras ajustar las reglas.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbressections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "seo",
+                "icon": "earth",
+                "title": "Nombres de imagen limpios para SEO y tiendas online",
+                "text": "Convierte lotes como IMG_4821.JPG o 'Foto Producto (Final).png' en nombres coherentes listos para publicar.",
+                "bullets": [
+                  "Normaliza acentos y caracteres internacionales a slugs ASCII limpios",
+                  "Combina prefijos, sufijos, mayúsculas y contadores en un solo paso",
+                  "Protege las extensiones de archivo de forma predeterminada",
+                  "Ahorra horas preparando catálogos, blogs y bibliotecas multimedia"
+                ]
+              },
+              {
+                "anchor": "atomic",
+                "icon": "shield-check",
+                "title": "Fiabilidad atómica incluso en carpetas masivas",
+                "text": "Los scripts simples fallan ante colisiones. BulkRename valida cada nombre y ejecuta en dos fases seguras.",
+                "bullets": [
+                  "Bloquea nombres duplicados antes de modificar el disco",
+                  "Fase intermedia segura para intercambios de nombres solapados",
+                  "Reversión automática si surge un problema de permisos",
+                  "Incluida en OctoDesk Suite con acceso directo desde el clic derecho de Finder"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbresfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre BulkRename",
+            "items": [
+              {
+                "question": "¿BulkRename por separado o OctoDesk Suite?",
+                "answer": "Si solo necesitas renombrado por lotes, BulkRename ($0.99) es ideal. Si quieres también Cortar/Pegar en Finder, estante flotante y todas las herramientas, OctoDesk Suite ($2.99) incluye todo."
+              },
+              {
+                "question": "¿Admite expresiones regulares (Regex)?",
+                "answer": "Sí, con soporte completo y vista previa en directo."
+              },
+              {
+                "question": "¿Modifica las extensiones de archivo?",
+                "answer": "No, por defecto protege las extensiones (.jpg, .pdf, .webp)."
+              },
+              {
+                "question": "¿Se puede deshacer un lote renombrado?",
+                "answer": "Sí, con un clic en Deshacer todo vuelve a su nombre original."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xbresdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xbrescta",
+          "type": "cta",
+          "data": {
+            "title": "Renombra cientos de archivos sin errores en segundos",
+            "text": "Descarga BulkRename by OctopusOn: Regex, slugs SEO, fechas EXIF y deshacer atómico en 1 clic para macOS.",
+            "button_label": "Descargar BulkRename",
+            "action": "download",
+            "product": "bulkrename",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}

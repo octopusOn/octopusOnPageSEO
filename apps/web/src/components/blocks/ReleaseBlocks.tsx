@@ -89,7 +89,7 @@ export async function HeroBlock({ data, ctx }: { data: Data; ctx: BlockContext }
           </div>
           {program && macBuild && (
             <MacHint
-              app={program.name}
+              app={program.bundleName ?? program.name}
               anchor={`${program.id}-macos`}
               labels={{ ...ctx.dict.macHint, copy: ctx.dict.common.copy, copied: ctx.dict.common.copied }}
             />
@@ -279,7 +279,7 @@ export async function DownloadsBlock({ data, cards, ctx }: { data: Data; cards: 
             )}
           </header>
           {release ? (
-            <ProductDownloads release={release} dict={dict} tag={tag} id={product.id} app={product.name} />
+            <ProductDownloads release={release} dict={dict} tag={tag} id={product.id} app={product.bundleName ?? product.name} />
           ) : (
             <div className="card notice">
               <h3>{dict.productPage.notReleasedTitle}</h3>
@@ -346,7 +346,7 @@ export async function ProductDownloadsBlock({ data, ctx }: { data: Data; ctx: Bl
     <>
       {product && release && (
         <section aria-label={text(data, "link_label") || product.name}>
-          <ProductDownloads release={release} dict={ctx.dict} tag={ctx.tag} id={product.id} app={product.name} />
+          <ProductDownloads release={release} dict={ctx.dict} tag={ctx.tag} id={product.id} app={product.bundleName ?? product.name} />
         </section>
       )}
       {(link || release?.url) && (

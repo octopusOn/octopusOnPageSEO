@@ -54,6 +54,13 @@ return [
         'seo-keyword-research' => 'SEO Keyword Research',
         'index-checker' => 'Index Checker',
         'geo-seo-platform' => 'GEO-SEO Platform',
+        'octodesk' => 'OctoDesk',
+        'cutpaste-pro' => 'CutPaste Pro',
+        'exifclean' => 'Exif View & Clean',
+        'desktidy' => 'DeskTidy',
+        'bulkrename' => 'BulkRename',
+        'dropshelf' => 'DropShelf',
+        'octoview' => 'OctoView',
     ],
 
     /*

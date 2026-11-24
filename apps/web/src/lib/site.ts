@@ -28,7 +28,20 @@ export const githubUrl = (path = "") => (site.repo ? `https://github.com/${site.
 /** A program's own GitHub project (its releases, stars and issues). */
 export const programUrl = (product: Product, path = "") => (site.repo ? `https://github.com/${product.repo}${path}` : null);
 
-export type ProductId = "seo-crawler" | "log-analyser" | "serp-checker" | "seo-keyword-research" | "index-checker" | "geo-seo-platform";
+export type ProductId =
+  | "seo-crawler"
+  | "log-analyser"
+  | "serp-checker"
+  | "seo-keyword-research"
+  | "index-checker"
+  | "geo-seo-platform"
+  | "octodesk"
+  | "cutpaste-pro"
+  | "exifclean"
+  | "desktidy"
+  | "bulkrename"
+  | "dropshelf"
+  | "octoview";
 
 export interface Product {
   id: ProductId;
@@ -38,6 +51,8 @@ export interface Product {
   name: string;
   /** Name within the OctopusOn SEO family. */
   short: string;
+  /** macOS `.app` bundle basename when it differs from `name` (e.g. `OctoDesk` for `OctoDesk.app`). */
+  bundleName?: string;
   /** Monorepo tags of its releases start with this, followed by the version (`crawler-v0.2.0`). */
   tagPrefix: string;
   /** Prefixes of releases tagged before the current scheme (`v0.1.0` of the Log Analyser). */
@@ -56,6 +71,14 @@ export interface Product {
   web?: string;
   /** Cargo package of its web server, built for Linux into every release (scripts/deploy-platform.sh installs it). */
   server?: string;
+  /** Target OS for structured data (defaults to "Windows, macOS, Linux"). */
+  operatingSystem?: string;
+  /** Schema.org SoftwareApplication category (defaults to "BusinessApplication"). */
+  applicationCategory?: string;
+  /** Schema.org Offer price in USD (defaults to "0"). */
+  price?: string;
+  /** Optional macOS badge tier ("free" | "pro") for native Mac utilities. */
+  pricingTier?: "free" | "pro";
   /** Folders whose commits belong to this program's release notes (scripts/release.mjs). */
   paths: string[];
 }

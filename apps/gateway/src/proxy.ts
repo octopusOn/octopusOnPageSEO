@@ -13,6 +13,7 @@ import {
   cacheSeconds,
   chargedSince,
   chargeFor,
+  checkAppBudget,
   type Connector,
   type Db,
   discounted,
@@ -25,6 +26,7 @@ import {
   InsufficientFunds,
   keepAnswer,
   maskSecrets,
+  microsToCredits,
   microsToUsd,
   monthSpend,
   normalizePath,
@@ -338,6 +340,22 @@ export async function forward(
       (await chargedSince(deps.db, owner.userId, startOfUtcDay(now()))) + holdMicros > settings.dailyLimitMicros
     ) {
       return problem(402, "daily_limit", "The daily spending limit of this account is reached.");
+    }
+    const appCap = await checkAppBudget(deps.db, owner.userId, app, holdMicros, now());
+    if (!appCap.allowed) {
+      const unit = Math.max(1, settings.creditUnitMicros);
+      return problem(
+        402,
+        "app_budget_exceeded",
+        `${appCap.app} reached its ${appCap.period} spending limit.`,
+        {},
+        {
+          app: appCap.app,
+          period: appCap.period,
+          limit_credits: microsToCredits(appCap.limitMicros ?? 0, unit),
+          spent_credits: microsToCredits(appCap.spentMicros ?? 0, unit),
+        },
+      );
     }
 
     const idempotency = request.headers.get("idempotency-key");

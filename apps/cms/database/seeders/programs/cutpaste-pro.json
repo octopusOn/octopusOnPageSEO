@@ -1,0 +1,638 @@
+{
+  "key": "cutpaste-pro",
+  "type": "product",
+  "product": "cutpaste-pro",
+  "icon": "zap",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "cutpaste-pro",
+      "title": "CutPaste Pro by OctopusOn",
+      "nav_title": null,
+      "excerpt": "macOS Finder'a yalnızca gerçek Kes, Kopyala, Yapıştır, Yeni Dosya, Yol Kopyala ve Kalıcı Sil ekleyen sade, ultra hafif uygulama. Tek seferlik $0.99.",
+      "seo_title": "Mac Finder Kes Yapıştır & Sağ Tık Yeni Dosya ($0.99) — CutPaste Pro",
+      "seo_description": "Mac Finder sağ tık Kes & Yapıştır, Kopyala, Yeni Dosya oluşturma, Dosya Yolu Kopyala, Geri Al ve Kalıcı Sil. Fazlalık yok, abonelik yok, tek seferlik $0.99.",
+      "blocks": [
+        {
+          "id": "xcptrhero",
+          "type": "hero",
+          "data": {
+            "badge": "Sade Finder Aracı · Tek Seferlik $0.99 · Abonelik Yok",
+            "badge_link": "/tr/octodesk",
+            "title": "CutPaste Pro",
+            "highlight": "Mac Finder Kes & Yapıştır",
+            "subtitle": "Fazlalık yok, karmaşa yok. macOS Finder sağ tık menüsüne yıllardır aradığınız gerçek Kes, Kopyala, Yapıştır, Yeni Dosya oluşturma, Yol Kopyala, Tek Tıkla Geri Al ve Kalıcı Sil özelliklerini ekleyen tüy gibi hafif yerel uygulama.",
+            "product": "cutpaste-pro",
+            "download_label": "macOS için indir ($0.99)",
+            "primary_link": "",
+            "secondary_label": "Tam Paket: OctoDesk ($2.99)",
+            "secondary_link": "/tr/octodesk",
+            "note": "Tek seferlik $0.99 · macOS 14+ · Sadece temel dosya işlemleri · 37 dil",
+            "visual": "screenshot",
+            "image": "@media:screenshot-cutpaste-pro",
+            "code": ""
+          }
+        },
+        {
+          "id": "xcptrformats",
+          "type": "formats",
+          "data": {
+            "title": "Yalnızca temel Finder dosya işlemleri",
+            "items": [
+              "Kes & Yapıştır (Taşı)",
+              "Kopyala & Yapıştır",
+              "Yeni Dosya Şablonları",
+              "Yol Kopyala (POSIX/URL)",
+              "Tek Tıkla Geri Al",
+              "Güvenli Kalıcı Sil"
+            ]
+          }
+        },
+        {
+          "id": "xcptrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Sade, hızlı ve odaklanmış",
+            "title": "İhtiyacınız olmayan kalabalık yok — sadece Finder'ın eksikleri",
+            "subtitle": "Windows'tan Mac'e geçenlerin veya hız arayanların beklediği temel sağ tık deneyimi, 100% yerel Swift hızıyla.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "Gerçek Kes, Kopyala ve Yapıştır",
+                "text": "Finder'da dosya veya klasöre sağ tıklayıp Kes deyin, hedef klasörde Yapıştır ile anında taşıyın; kesilen dosyalar soluk ikon ve rozetle görünür.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "Sağ Tık Yeni Dosya Şablonları",
+                "text": "Boş alanda sağ tıklayıp saniyeler içinde TXT, Markdown, JSON, Swift, Word veya kendi özel şablonlarınızdan yeni dosya oluşturun.",
+                "link": ""
+              },
+              {
+                "icon": "link",
+                "title": "4 Biçimde Dosya Yolu Kopyala",
+                "text": "POSIX yolu, Terminal için kaçışlı yol, file:// URL veya yalnızca dosya adını tek tıkla panoya kopyalayın.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Hızlı Taşıma ve Çakışma Yönetimi",
+                "text": "APFS anlık klonlama ve paralel kopyalama motoru ile büyük dosyaları güvenle taşıyın; çakışmalarda Yeniden Adlandır, Atla veya Değiştir seçin.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Tek Tıkla Geri Al ve Kalıcı Sil",
+                "text": "Son taşıma işlemini sağ tık menüsünden tek tıkla geri alın; Çöp Kutusu'nu atlamak istediğinizde korumalı Kalıcı Sil kullanın.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "%100 Yerel ve Sandbox Güvenli",
+                "text": "İnternet gerektirmez, telemetri toplamaz. Yalnızca açıkça izin verdiğiniz klasörlerde çalışır.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcptrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "focused",
+                "icon": "zap",
+                "title": "Neden CutPaste Pro bu kadar sade?",
+                "text": "EXIF temizleme, masaüstü düzenleme, toplu adlandırma veya yüzer raf istemeyen, sadece temiz ve hızlı bir Finder Kes/Yapıştır aracı arayan kullanıcılar için tasarlandı.",
+                "bullets": [
+                  "Sağ tık menünüzü gereksiz alt menülerle doldurmaz",
+                  "37 dilde tam yerel arayüz ve isteğe bağlı oturum açılışında başlatma",
+                  "Harici SSD ve USB disklerde dahi güvenli taşıma ve çakışma çözümü",
+                  "İleride tüm araçları (EXIF, DeskTidy, BulkRename, DropShelf) tek uygulamada isterseniz OctoDesk ($2.99) her zaman hazır"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcptrfaq",
+          "type": "faq",
+          "data": {
+            "title": "CutPaste Pro hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "CutPaste Pro ile OctoDesk arasındaki fark nedir?",
+                "answer": "CutPaste Pro ($0.99) yalnızca Finder Kes, Kopyala, Yapıştır, Yeni Dosya, Yol Kopyala, Geri Al ve Kalıcı Sil içeren sade sürümdür. OctoDesk ($2.99) ise buna ek olarak EXIF temizleyici, Masaüstü Düzenleyici, Toplu Yeniden Adlandırma, Yüzer Dosya Rafı ve Hızlı Gönder modüllerinin tamamını tek uygulamada sunar."
+              },
+              {
+                "question": "Fiyatı gerçekten tek seferlik $0.99 mı?",
+                "answer": "Evet. Abonelik yoktur; bir kez $0.99 ödeyip süresiz kullanırsınız."
+              },
+              {
+                "question": "Diğer araçları (EXIF, Masaüstü Düzenleme vb.) ayrı indirebilir miyim?",
+                "answer": "Evet. Exif View & Clean ve DeskTidy tamamen ücretsizdir; BulkRename ve DropShelf de tek seferlik $0.99 ayrı uygulamalar olarak sunulur."
+              },
+              {
+                "question": "Hangi macOS sürümleri destekleniyor?",
+                "answer": "macOS 14 Sonoma ve üzeri tüm Apple Silicon ve Intel Mac'lerde çalışır."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcptrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xcptrcta",
+          "type": "cta",
+          "data": {
+            "title": "Mac Finder'a gerçek Kes & Yapıştır ekleyin",
+            "text": "CutPaste Pro'yu tek seferlik $0.99 ile edinin — sade, hızlı ve kalabalıksız Finder dosya yönetimi.",
+            "button_label": "CutPaste Pro'yu indir ($0.99)",
+            "action": "download",
+            "product": "cutpaste-pro",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "cutpaste-pro",
+      "title": "CutPaste Pro by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Lightweight, focused macOS Finder extension for true Cut, Copy, Paste, New File, Copy Path, Undo, and Permanent Delete — no bloat, just $0.99 one-time.",
+      "seo_title": "Cut and Paste in Mac Finder + Right-Click New File — CutPaste Pro",
+      "seo_description": "Cut and paste files in Mac Finder like Windows, create right-click New Files, copy file paths, undo moves, and permanently delete. Lightweight, $0.99 once.",
+      "blocks": [
+        {
+          "id": "xcpenhero",
+          "type": "hero",
+          "data": {
+            "badge": "Focused Finder Utility · One-Time $0.99 · No Subscription",
+            "badge_link": "/en/octodesk",
+            "title": "CutPaste Pro",
+            "highlight": "Mac Finder Cut & Paste",
+            "subtitle": "Zero bloat, zero distractions. Adds true Cut, Copy, Paste, New File templates, Copy Path, 1-click Undo, and safe Permanent Delete straight to macOS Finder's right-click menu.",
+            "product": "cutpaste-pro",
+            "download_label": "Download for macOS ($0.99)",
+            "primary_link": "",
+            "secondary_label": "Full Suite: OctoDesk ($2.99)",
+            "secondary_link": "/en/octodesk",
+            "note": "One-time $0.99 · macOS 14+ · Essential Finder tools only · 37 languages",
+            "visual": "screenshot",
+            "image": "@media:screenshot-cutpaste-pro",
+            "code": ""
+          }
+        },
+        {
+          "id": "xcpenformats",
+          "type": "formats",
+          "data": {
+            "title": "Essential Finder actions only",
+            "items": [
+              "Cut & Paste (Move)",
+              "Copy & Paste",
+              "New File Templates",
+              "Copy Path (POSIX/URL)",
+              "1-Click Undo",
+              "Safe Permanent Delete"
+            ]
+          }
+        },
+        {
+          "id": "xcpenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Fast, focused, zero clutter",
+            "title": "Just the essentials macOS Finder is missing",
+            "subtitle": "Built in pure Swift for people who simply want crisp Cut, Copy, Paste, and New File without extra menu clutter.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "True Finder Cut, Copy & Paste",
+                "text": "Right-click any file or folder to Cut, then Paste in your target folder to move cleanly — complete with dimmed icons and Finder badges.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "Right-Click New File Templates",
+                "text": "Create TXT, Markdown, JSON, Swift, Office docs, or your own custom file templates anywhere in Finder in one click.",
+                "link": ""
+              },
+              {
+                "icon": "link",
+                "title": "Copy Path in 4 Formats",
+                "text": "Copy POSIX paths, shell-escaped Terminal paths, file:// URLs, or bare filenames straight to the clipboard.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Fast Moves & Smart Conflict Handling",
+                "text": "Uses APFS instant clones and parallel transfers with interactive Skip, Keep Both, Replace if Newer, or Replace options.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "1-Click Undo & Safe Permanent Delete",
+                "text": "Undo your last move right from the context menu, or permanently delete non-system files bypassing the Trash safely.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "100% Local & App Sandbox Safe",
+                "text": "Works completely offline with zero telemetry and strictly respects macOS folder permissions.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "focused",
+                "icon": "zap",
+                "title": "Why keep CutPaste Pro ultra-focused?",
+                "text": "If you don't need EXIF scrubbing, Desktop organizing, Regex renaming, or a floating Drop Shelf, CutPaste Pro keeps your Finder menu crisp and minimal.",
+                "bullets": [
+                  "Never crowds your Finder right-click menu with extra studios",
+                  "Full 37-language native UI and silent launch at login",
+                  "Works smoothly across local folders and external SSD/USB volumes",
+                  "Need all 5 Mac tools integrated together? Upgrade anytime to OctoDesk ($2.99)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about CutPaste Pro",
+            "items": [
+              {
+                "question": "What is the difference between CutPaste Pro and OctoDesk?",
+                "answer": "CutPaste Pro ($0.99) is the streamlined edition focused strictly on Cut, Copy, Paste, New File, Copy Path, Undo, and Permanent Delete. OctoDesk ($2.99) bundles everything together: CutPaste Pro + Exif View & Clean + DeskTidy + BulkRename + DropShelf + Quick Send."
+              },
+              {
+                "question": "Is it really $0.99 one-time?",
+                "answer": "Yes. No subscriptions or hidden renewals — pay $0.99 once and own it."
+              },
+              {
+                "question": "Can I install the other tools separately instead?",
+                "answer": "Yes! Exif View & Clean and DeskTidy are 100% free standalone apps, while BulkRename and DropShelf are standalone $0.99 apps."
+              },
+              {
+                "question": "Which macOS versions are supported?",
+                "answer": "Runs natively on macOS 14 Sonoma and newer across Apple Silicon and Intel Macs."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xcpencta",
+          "type": "cta",
+          "data": {
+            "title": "Add clean Cut & Paste to Mac Finder",
+            "text": "Get CutPaste Pro by OctopusOn for a one-time $0.99 — lightweight, fast, and clutter-free.",
+            "button_label": "Download CutPaste Pro ($0.99)",
+            "action": "download",
+            "product": "cutpaste-pro",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "cutpaste-pro",
+      "title": "CutPaste Pro by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Schlanke, fokussierte macOS Finder-Erweiterung nur für Ausschneiden, Kopieren, Einfügen, Neue Datei, Pfad kopieren und Rückgängig — einmalig $0.99.",
+      "seo_title": "Ausschneiden & Einfügen im Mac Finder + Neue Datei — CutPaste Pro",
+      "seo_description": "Dateien im Mac Finder per Rechtsklick ausschneiden und einfügen, Neue Datei erstellen, Dateipfad kopieren, rückgängig machen & löschen. Einmalig $0.99.",
+      "blocks": [
+        {
+          "id": "xcpdehero",
+          "type": "hero",
+          "data": {
+            "badge": "Fokussiertes Finder-Tool · Einmalig $0.99 · Kein Abo",
+            "badge_link": "/de/octodesk",
+            "title": "CutPaste Pro",
+            "highlight": "Mac Finder Ausschneiden",
+            "subtitle": "Kein Ballast, volle Geschwindigkeit. Ergänzt das macOS Finder-Rechtsklickmenü um echtes Ausschneiden, Kopieren, Einfügen, Neue-Datei-Vorlagen, Pfad kopieren, 1-Klick-Rückgängig und dauerhaftes Löschen.",
+            "product": "cutpaste-pro",
+            "download_label": "Für macOS laden ($0.99)",
+            "primary_link": "",
+            "secondary_label": "Komplettpaket: OctoDesk ($2.99)",
+            "secondary_link": "/de/octodesk",
+            "note": "Einmalig $0.99 · macOS 14+ · Nur wesentliche Finder-Aktionen · 37 Sprachen",
+            "visual": "screenshot",
+            "image": "@media:screenshot-cutpaste-pro",
+            "code": ""
+          }
+        },
+        {
+          "id": "xcpdeformats",
+          "type": "formats",
+          "data": {
+            "title": "Nur die wichtigsten Finder-Aktionen",
+            "items": [
+              "Ausschneiden & Einfügen",
+              "Kopieren & Einfügen",
+              "Neue-Datei-Vorlagen",
+              "Pfad kopieren",
+              "1-Klick-Rückgängig",
+              "Sicher dauerhaft löschen"
+            ]
+          }
+        },
+        {
+          "id": "xcpdefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Schnell, schlank, ohne Ballast",
+            "title": "Genau das, was im macOS Finder fehlt",
+            "subtitle": "Reines Swift für alle, die schlicht Ausschneiden, Kopieren, Einfügen und Neue Datei ohne Zusatzmenüs möchten.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "Echtes Ausschneiden, Kopieren & Einfügen",
+                "text": "Dateien per Rechtsklick ausschneiden und im Zielordner verschieben — inklusive gedimmter Icons und Finder-Badges.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "Neue-Datei-Vorlagen per Rechtsklick",
+                "text": "Erstellen Sie TXT-, Markdown-, JSON-, Code- oder eigene Vorlagen direkt im gewünschten Ordner.",
+                "link": ""
+              },
+              {
+                "icon": "link",
+                "title": "Dateipfad in 4 Formaten kopieren",
+                "text": "POSIX-Pfad, Shell-escaped Pfad, file://-URL oder reinen Dateinamen mit einem Klick kopieren.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Schnelle Transfers & Konfliktlösung",
+                "text": "APFS-Sofortklonen und smarte Konfliktauswahl (Überspringen, Beide behalten, Neueres ersetzen).",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "1-Klick-Rückgängig & Dauerhaft löschen",
+                "text": "Letztes Verschieben direkt rückgängig machen oder Dateien sicher ohne Papierkorb entfernen.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "100 % Lokal & Sandbox-sicher",
+                "text": "Läuft vollständig offline ohne Telemetrie und greift nur auf freigegebene Ordner zu.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "focused",
+                "icon": "zap",
+                "title": "Warum so bewusst reduziert?",
+                "text": "Wer keinen EXIF-Cleaner, Schreibtisch-Sortierer oder Stapel-Umbenenner benötigt, hält mit CutPaste Pro das Finder-Menü maximal aufgeräumt.",
+                "bullets": [
+                  "Keine unnötigen Untermenüs im Finder-Rechtsklick",
+                  "37 Sprachen und optionaler stiller Autostart",
+                  "Funktioniert zuverlässig auch auf externen SSDs und USB-Laufwerken",
+                  "Für alle 5 Tools vereint in einer App steht OctoDesk ($2.99) bereit"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu CutPaste Pro",
+            "items": [
+              {
+                "question": "Was unterscheidet CutPaste Pro von OctoDesk?",
+                "answer": "CutPaste Pro ($0.99) konzentriert sich rein auf Ausschneiden, Kopieren, Einfügen, Neue Datei, Pfad kopieren, Rückgängig und Löschen. OctoDesk ($2.99) enthält zusätzlich Exif View & Clean, DeskTidy, BulkRename, DropShelf und Schnell senden."
+              },
+              {
+                "question": "Kostet es wirklich nur einmalig $0.99?",
+                "answer": "Ja, Einmalkauf ohne Abo."
+              },
+              {
+                "question": "Gibt es die anderen Tools auch einzeln?",
+                "answer": "Ja: Exif View & Clean und DeskTidy sind kostenlos, BulkRename und DropShelf kosten ebenfalls nur $0.99."
+              },
+              {
+                "question": "Welche macOS-Versionen werden unterstützt?",
+                "answer": "macOS 14 Sonoma und neuer auf Apple Silicon und Intel."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpdedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xcpdecta",
+          "type": "cta",
+          "data": {
+            "title": "Echtes Ausschneiden & Einfügen für den Mac Finder",
+            "text": "Holen Sie sich CutPaste Pro für einmalig $0.99 — leicht, schnell und aufgeräumt.",
+            "button_label": "CutPaste Pro laden ($0.99)",
+            "action": "download",
+            "product": "cutpaste-pro",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "cutpaste-pro",
+      "title": "CutPaste Pro by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Extensión ligera para macOS Finder enfocada solo en Cortar, Copiar, Pegar, Nuevo Archivo, Copiar Ruta, Deshacer y Borrado Permanente. Pago único $0.99.",
+      "seo_title": "Cortar y Pegar en Mac Finder + Nuevo Archivo — CutPaste Pro",
+      "seo_description": "Cómo cortar y pegar archivos en Mac Finder con clic derecho, crear Nuevo Archivo, copiar ruta, deshacer y borrar sin papelera. Nativa y ligera, solo $0.99.",
+      "blocks": [
+        {
+          "id": "xcpeshero",
+          "type": "hero",
+          "data": {
+            "badge": "Utilidad Finder Ligera · Pago Único $0.99 · Sin Suscripción",
+            "badge_link": "/es/octodesk",
+            "title": "CutPaste Pro",
+            "highlight": "Mac Finder Cortar y Pegar",
+            "subtitle": "Sin funciones sobrantes ni menús sobrecargados. Añade Cortar, Copiar, Pegar, plantillas de Nuevo Archivo, Copiar Ruta, Deshacer en 1 clic y Borrado Permanente seguro al clic derecho de Finder.",
+            "product": "cutpaste-pro",
+            "download_label": "Descargar para macOS ($0.99)",
+            "primary_link": "",
+            "secondary_label": "Suite Completa: OctoDesk ($2.99)",
+            "secondary_link": "/es/octodesk",
+            "note": "Pago único $0.99 · macOS 14+ · Solo funciones esenciales de Finder · 37 idiomas",
+            "visual": "screenshot",
+            "image": "@media:screenshot-cutpaste-pro",
+            "code": ""
+          }
+        },
+        {
+          "id": "xcpesformats",
+          "type": "formats",
+          "data": {
+            "title": "Solo acciones esenciales de Finder",
+            "items": [
+              "Cortar y Pegar (Mover)",
+              "Copiar y Pegar",
+              "Nuevo Archivo",
+              "Copiar Ruta (POSIX/URL)",
+              "Deshacer en 1 Clic",
+              "Borrado Permanente"
+            ]
+          }
+        },
+        {
+          "id": "xcpesfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Rápida, sencilla y sin relleno",
+            "title": "Exactamente lo que le falta al Finder de macOS",
+            "subtitle": "En Swift puro para quienes solo desean Cortar, Copiar, Pegar y Nuevo Archivo sin herramientas extra.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "Cortar, Copiar y Pegar Real",
+                "text": "Haz clic derecho para cortar archivos y pégalos en la carpeta destino con iconos atenuados e insignias en Finder.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "Plantillas de Nuevo Archivo",
+                "text": "Crea archivos TXT, Markdown, JSON, código o tus propias plantillas en cualquier carpeta con un clic.",
+                "link": ""
+              },
+              {
+                "icon": "link",
+                "title": "Copiar Ruta en 4 Formatos",
+                "text": "Copia rutas POSIX, rutas escapadas para Terminal, URLs file:// o solo el nombre del archivo.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Movimientos Rápidos y Control de Conflictos",
+                "text": "Clonación instantánea APFS y opciones claras ante duplicados: Omitir, Conservar Ambos o Reemplazar.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Deshacer en 1 Clic y Borrado Permanente",
+                "text": "Deshaz el último movimiento desde el menú contextual o elimina archivos sin pasar por la Papelera de forma segura.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "100 % Local y Segura en Sandbox",
+                "text": "Funciona sin conexión, sin telemetría y solo en las carpetas que autorices.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "focused",
+                "icon": "zap",
+                "title": "¿Por qué una edición enfocada?",
+                "text": "Si no necesitas limpiar EXIF, ordenar el escritorio ni renombrar por lotes, CutPaste Pro mantiene tu menú de Finder limpio y ligero.",
+                "bullets": [
+                  "Sin submenús innecesarios en el clic derecho de Finder",
+                  "Interfaz nativa en 37 idiomas e inicio silencioso opcional",
+                  "Totalmente compatible con discos SSD y USB externos",
+                  "Si quieres las 5 herramientas integradas, OctoDesk ($2.99) las reúne todas"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre CutPaste Pro",
+            "items": [
+              {
+                "question": "¿Cuál es la diferencia entre CutPaste Pro y OctoDesk?",
+                "answer": "CutPaste Pro ($0.99) incluye solo Cortar, Copiar, Pegar, Nuevo Archivo, Copiar Ruta, Deshacer y Borrado Permanente. OctoDesk ($2.99) reúne además Exif View & Clean, DeskTidy, BulkRename, DropShelf y Envío Rápido."
+              },
+              {
+                "question": "¿El precio es de verdad $0.99 pago único?",
+                "answer": "Sí, sin suscripciones ni pagos recurrentes."
+              },
+              {
+                "question": "¿Puedo obtener las demás herramientas por separado?",
+                "answer": "Sí: Exif View & Clean y DeskTidy son gratis, y BulkRename y DropShelf cuestan solo $0.99 cada una."
+              },
+              {
+                "question": "¿Qué versiones de macOS admite?",
+                "answer": "macOS 14 Sonoma o superior en Apple Silicon e Intel."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xcpesdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xcpescta",
+          "type": "cta",
+          "data": {
+            "title": "Añade Cortar y Pegar limpio a Mac Finder",
+            "text": "Descarga CutPaste Pro by OctopusOn por un pago único de $0.99 — rápido, ligero y directo al grano.",
+            "button_label": "Descargar CutPaste Pro ($0.99)",
+            "action": "download",
+            "product": "cutpaste-pro",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}

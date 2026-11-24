@@ -59,7 +59,7 @@ export function parseConnectRequest(params: URLSearchParams, allowedWeb: readonl
   if (!loopback && !web) return null;
   if (params.get("code_challenge_method") !== "S256" || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return null;
   if (!/^[A-Za-z0-9_-]{8,128}$/.test(state)) return null;
-  const client = (params.get("client") ?? "OctopusOn SEO").replace(/[^\w./ ()-]/g, "").slice(0, 120) || "OctopusOn SEO";
+  const client = (params.get("client") ?? "OctopusOn").replace(/[^\w./ ()-]/g, "").slice(0, 120) || "OctopusOn";
   return { redirectUri, state, challenge, client };
 }
 

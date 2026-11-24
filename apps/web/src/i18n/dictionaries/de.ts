@@ -3,6 +3,8 @@ import type { Dictionary } from "./en";
 export const de: Dictionary = {
   nav: {
     programs: "Programme",
+    ecosystem: "Ökosystem",
+    credits: "Credits",
     star: "Star",
     starLabel: "OctopusOn SEO auf GitHub mit einem Stern markieren",
     download: "Download",
@@ -216,6 +218,8 @@ export const de: Dictionary = {
   },
   common: {
     freeOpenSource: "100 % kostenlos · Open Source",
+    freeMacApp: "Kostenlos · macOS",
+    proMacApp: "Pro · macOS",
     copy: "Kopieren",
     copied: "Kopiert",
     learnMore: "Mehr erfahren",

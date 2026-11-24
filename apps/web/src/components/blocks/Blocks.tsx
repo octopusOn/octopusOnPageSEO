@@ -349,11 +349,17 @@ function Products({ data, cards, ctx, id }: { data: Data; cards: ProductCard[]; 
         <div className="program-grid">
           {cards.map((card) => {
             const product = findProduct(card.product);
+            const badgeLabel =
+              product?.pricingTier === "pro"
+                ? ctx.dict.common.proMacApp
+                : product?.pricingTier === "free"
+                  ? ctx.dict.common.freeMacApp
+                  : ctx.dict.common.freeOpenSource;
             return (
               <Link key={card.url} href={card.url} className="card program-card product-card" data-product={product?.ground ?? "log"}>
                 <span className="program-card-head">
                   <ProgramIcon product={card.product} size={56} />
-                  <span className="program-free">{ctx.dict.common.freeOpenSource}</span>
+                  <span className="program-free">{badgeLabel}</span>
                 </span>
                 <h3>{card.name}</h3>
                 {card.excerpt && <p>{card.excerpt}</p>}

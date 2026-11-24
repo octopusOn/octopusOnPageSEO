@@ -64,17 +64,42 @@ function tokenUse(entry: Record<string, unknown>, model: string | null): TokenUs
 }
 
 /**
- * The samplings an Anthropic Messages answer was billed for: each `usage.iterations` entry a
- * model answered in (a declined attempt and the fallback model's answer alike), else the
- * answer's totals under its `model`.
+ * Extracts billable token samplings from any supported LLM provider response:
+ * - Anthropic Messages (`usage.input_tokens`, `usage.output_tokens`, `usage.iterations[]`)
+ * - OpenAI-compatible Chat Completions (`usage.prompt_tokens`, `usage.completion_tokens`, cached tokens)
+ * - Google Gemini `generateContent` (`usageMetadata.promptTokenCount`, `candidatesTokenCount`, `thoughtsTokenCount`)
  */
-export function tokenUses(body: unknown): TokenUse[] {
+export function tokenUses(body: unknown, fallbackModel: string | null = null): TokenUse[] {
   if (!body || typeof body !== "object") return [];
   const answer = body as Record<string, unknown>;
-  const model = typeof answer.model === "string" ? answer.model : null;
+  const model = typeof answer.model === "string" && answer.model ? answer.model : fallbackModel;
+
+  // Google Gemini `usageMetadata`
+  const meta = answer.usageMetadata;
+  if (meta && typeof meta === "object") {
+    const m = meta as Record<string, unknown>;
+    const promptTotal = count(m.promptTokenCount);
+    const cacheRead = count(m.cachedContentTokenCount);
+    const candidates = count(m.candidatesTokenCount);
+    const thoughts = count(m.thoughtsTokenCount);
+    const modelName = typeof answer.modelVersion === "string" && answer.modelVersion ? answer.modelVersion : model;
+    return [
+      {
+        model: modelName,
+        input: Math.max(0, promptTotal - cacheRead),
+        output: candidates + thoughts,
+        cacheWrite: 0,
+        cacheRead,
+      },
+    ];
+  }
+
   const usage = answer.usage;
   if (!usage || typeof usage !== "object") return [];
-  const iterations = (usage as Record<string, unknown>).iterations;
+  const u = usage as Record<string, unknown>;
+
+  // Anthropic `usage.iterations`
+  const iterations = u.iterations;
   if (Array.isArray(iterations)) {
     const sampled = iterations.filter(
       (entry): entry is Record<string, unknown> =>
@@ -82,14 +107,47 @@ export function tokenUses(body: unknown): TokenUse[] {
     );
     if (sampled.length > 0) return sampled.map((entry) => tokenUse(entry, model));
   }
-  return [tokenUse(usage as Record<string, unknown>, model)];
+
+  // OpenAI-compatible `prompt_tokens` / `completion_tokens` (OpenAI, xAI, DeepSeek, Mistral, Groq, OpenRouter)
+  if ("prompt_tokens" in u || "completion_tokens" in u) {
+    const promptTotal = count(u.prompt_tokens);
+    const details = u.prompt_tokens_details && typeof u.prompt_tokens_details === "object"
+      ? (u.prompt_tokens_details as Record<string, unknown>)
+      : null;
+    const cacheRead = Math.min(promptTotal, count(details?.cached_tokens ?? u.prompt_cache_hit_tokens));
+    return [
+      {
+        model,
+        input: Math.max(0, promptTotal - cacheRead),
+        output: count(u.completion_tokens),
+        cacheWrite: 0,
+        cacheRead,
+      },
+    ];
+  }
+
+  // Anthropic single-turn `usage`
+  return [tokenUse(u, model)];
+}
+
+/** Finds exact or longest prefix-matched model rates (e.g. `gpt-5-mini-2025-08-07` -> `gpt-5-mini`). */
+function matchModelRates(model: string | null, models: Record<string, TokenRates>, fallback: TokenRates): TokenRates {
+  if (!model) return fallback;
+  if (Object.hasOwn(models, model)) return models[model]!;
+  let bestKey = "";
+  for (const key of Object.keys(models)) {
+    if (model.startsWith(`${key}-`) || model.startsWith(`${key}:`)) {
+      if (key.length > bestKey.length) bestKey = key;
+    }
+  }
+  return bestKey ? models[bestKey]! : fallback;
 }
 
 /** What samplings cost at per-million-token rates, in micro-dollars (fractions kept). */
 export function tokensMicros(uses: TokenUse[], models: Record<string, TokenRates>, fallback: TokenRates): number {
   let micros = 0;
   for (const use of uses) {
-    const rates = use.model && Object.hasOwn(models, use.model) ? models[use.model]! : fallback;
+    const rates = matchModelRates(use.model, models, fallback);
     // USD per million tokens equals micro-dollars per token.
     micros += use.input * rates.input + use.output * rates.output + use.cacheWrite * rates.cache_write + use.cacheRead * rates.cache_read;
   }

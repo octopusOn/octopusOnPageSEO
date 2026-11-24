@@ -66,6 +66,29 @@ export async function userUsage(db: Db, userId: string, since: Date) {
   }));
 }
 
+/** A user's requests and charges aggregated per application across the OctopusOn suite. */
+export async function userUsageByApp(db: Db, userId: string, since: Date) {
+  const rows = await db
+    .select({
+      app: usageEvents.app,
+      requests: sql<string>`count(*)`,
+      failures: sql<string>`count(*) filter (where ${usageEvents.status} >= 400)`,
+      charged: sql<string>`coalesce(sum(${usageEvents.chargedMicros}), 0)`,
+      connectors: sql<string>`count(distinct ${usageEvents.connectorId})`,
+    })
+    .from(usageEvents)
+    .where(and(eq(usageEvents.userId, userId), gte(usageEvents.createdAt, since)))
+    .groupBy(usageEvents.app)
+    .orderBy(sql`coalesce(sum(${usageEvents.chargedMicros}), 0) desc`);
+  return rows.map((row) => ({
+    app: row.app || "OctopusOn",
+    requests: Number(row.requests),
+    failures: Number(row.failures),
+    chargedMicros: Number(row.charged),
+    connectorsCount: Number(row.connectors),
+  }));
+}
+
 /** A user's latest requests (metadata only). */
 export async function recentUsage(db: Db, userId: string, limit = 50) {
   return db

@@ -32,8 +32,8 @@
     "support": "soporte"
   },
   "meta": {
-    "title": "Cuenta de OctopusOn SEO",
-    "description": "Créditos, dispositivos y uso de OctopusOn SEO."
+    "title": "Cuenta de OctopusOn",
+    "description": "Créditos compartidos, dispositivos y uso para todas las aplicaciones de OctopusOn."
   },
   "nav": {
     "account": "Cuenta",
@@ -103,6 +103,7 @@
     "noCredits": "Todavía no tiene créditos. Compre algunos para que los programas puedan usar fuentes de pago a través de su cuenta de OctopusOn SEO.",
     "lowBalance": "Su saldo es bajo. Cuando se acaben los créditos, los programas pasan a su propia clave o a la siguiente fuente.",
     "buy": "Comprar créditos",
+    "byApp": "Por aplicación (últimos 30 días)",
     "bySource": "Por fuente (últimos 30 días)",
     "recent": "Solicitudes recientes",
     "empty": "Todavía no hay solicitudes con créditos. En un programa, abra Fuentes → Cuenta de OctopusOn SEO → Conectar cuenta.",
@@ -243,7 +244,21 @@
       "chargeback": "Contracargo"
     },
     "fromCache": "Caché · {pct} % de descuento",
-    "saved": "{credits} créditos de descuento"
+    "saved": "{credits} créditos de descuento",
+    "budgetsTitle": "Límites por aplicación y alertas de saldo bajo",
+    "budgetsLead": "Defina límites diarios o mensuales de créditos por cada programa OctopusOn y el umbral de aviso que verán sus aplicaciones.",
+    "budgetApp": "Aplicación",
+    "budgetAllApps": "Todas las apps (*)",
+    "budgetDaily": "Límite diario (créditos)",
+    "budgetMonthly": "Límite mensual (créditos)",
+    "budgetLowAlert": "Alerta de saldo bajo (créditos)",
+    "budgetToday": "Hoy",
+    "budgetMonth": "Este mes",
+    "budgetSave": "Guardar límite",
+    "budgetRemove": "Eliminar",
+    "budgetSaved": "Límite guardado; las aplicaciones conectadas lo verán al instante.",
+    "budgetRemoved": "Límite eliminado.",
+    "budgetEmpty": "Aún no hay límites por aplicación. Los campos vacíos son ilimitados."
   },
   "tokens": {
     "title": "Dispositivos",

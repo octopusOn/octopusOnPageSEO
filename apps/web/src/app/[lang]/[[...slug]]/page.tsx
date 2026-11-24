@@ -6,6 +6,7 @@ import { draftMode } from "next/headers";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 
 import { Blocks } from "@/components/blocks/Blocks";
+import { EcosystemBanner } from "@/components/EcosystemBanner";
 import { getDictionary } from "@/i18n";
 import { getSite, getSitemap, joinPath, resolvePage } from "@/lib/cms";
 import { pageJsonLd, jsonLdScript } from "@/lib/jsonld";
@@ -70,6 +71,7 @@ export default async function CmsPage({ params }: PageProps<"/[lang]/[[...slug]]
           accountUrl: site.navigation.account,
         }}
       />
+      {page.type === "home" && <EcosystemBanner lang={lang} />}
     </div>
   );
 }

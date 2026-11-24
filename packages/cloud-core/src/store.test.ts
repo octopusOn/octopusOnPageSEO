@@ -26,6 +26,14 @@ import { adjustWallet, auditEntries, overview, revokeAllTokens, searchUsers, set
 import { isTemplateApp, listTemplates, MAX_TEMPLATES, removeTemplate, saveTemplate } from "./templates.ts";
 import { createToken, listTokens, monthSpend, revokeToken, setTokenCap, verifyToken } from "./tokens.ts";
 import { chargedSince, marginReport, recordUsage, userUsage } from "./usage.ts";
+import {
+  buildUserBudgetStatus,
+  checkAppBudget,
+  deleteAppBudget,
+  listAppBudgets,
+  normalizeAppBudgetKey,
+  upsertAppBudget,
+} from "./budgets.ts";
 
 const KEY = Buffer.alloc(32, 3);
 let db: Db;
@@ -101,7 +109,20 @@ describe("connector store", () => {
 describe("seeds", () => {
   it("adds missing connectors as drafts and keeps edited ones", async () => {
     const added = await seedConnectors(db);
-    expect(added).toEqual(["dataforseo", "yandex-search", "ahrefs", "semrush", "anthropic"]);
+    expect(added).toEqual([
+      "dataforseo",
+      "yandex-search",
+      "ahrefs",
+      "semrush",
+      "anthropic",
+      "openai",
+      "google",
+      "xai",
+      "deepseek",
+      "mistral",
+      "groq",
+      "openrouter",
+    ]);
     expect(await seedConnectors(db)).toEqual([]);
     expect((await getConnector(db, "serper"))?.name).toBe("Serper.dev");
     expect((await getConnector(db, "dataforseo"))?.status).toBe("draft");
@@ -344,5 +365,55 @@ describe("account templates", () => {
     expect(await saveTemplate(db, owner, "log-analyser", { name: "one more", query: "bot:*" }, false)).toMatchObject({ ok: false, reason: "too_many" });
     // Replacing a kept one is still allowed at the limit.
     expect(await saveTemplate(db, owner, "log-analyser", { name: "t1", query: "bot:googlebot*" }, true)).toMatchObject({ ok: true });
+  });
+});
+
+describe("per-app credit budgets and low-balance warnings", () => {
+  it("normalizes app versions, enforces daily/monthly caps, and builds in-app warnings", async () => {
+    const owner = await addUser(db, "budgets@example.com");
+    expect(normalizeAppBudgetKey("OctoAgentBrowser/1.0.0 macOS")).toBe("OctoAgentBrowser");
+    expect(normalizeAppBudgetKey("OctoPDF/2.1 (arm64)")).toBe("OctoPDF");
+    expect(normalizeAppBudgetKey("*")).toBe("*");
+
+    await upsertAppBudget(db, owner, {
+      app: "OctoAgentBrowser/1.0.0 macOS",
+      dailyLimitMicros: 500_000, // 50 credits at $0.01/credit
+      monthlyLimitMicros: 2_000_000, // 200 credits
+      lowBalanceThresholdMicros: 300_000, // 30 credits
+    });
+    expect((await listAppBudgets(db, owner)).map((b) => b.app)).toEqual(["OctoAgentBrowser"]);
+
+    // Record 420_000 micros (42 credits) spent today by OctoAgentBrowser/1.0.0 macOS
+    await recordUsage(db, {
+      userId: owner,
+      connectorId: "anthropic",
+      method: "POST",
+      route: "/v1/ai/chat/completions",
+      status: 200,
+      chargedMicros: 420_000,
+      app: "OctoAgentBrowser/1.0.0 macOS",
+    });
+
+    // Pending hold of 100_000 micros exceeds the 500_000 daily cap
+    const denied = await checkAppBudget(db, owner, "OctoAgentBrowser/1.1.0 macOS", 100_000);
+    expect(denied.allowed).toBe(false);
+    expect(denied.period).toBe("daily");
+
+    // Another app is unaffected
+    const otherApp = await checkAppBudget(db, owner, "OctoPDF/1.0 macOS", 100_000);
+    expect(otherApp.allowed).toBe(true);
+
+    // Build live status for in-app banner (low balance < 30 credits + daily near limit 84%)
+    const summary = await buildUserBudgetStatus(db, owner, "OctoAgentBrowser/1.0.0 macOS", 200_000, 100_000, 10_000);
+    expect(summary.lowBalance).toBe(true);
+    expect(summary.lowBalanceThresholdCredits).toBe(30);
+    expect(summary.currentAppBudget?.spent_today_credits).toBe(42);
+    expect(summary.currentAppBudget?.daily_limit_credits).toBe(50);
+    expect(summary.currentAppBudget?.near_limit).toBe(true);
+    expect(summary.warnings.map((w) => w.kind)).toContain("low_balance");
+    expect(summary.warnings.map((w) => w.kind)).toContain("daily_near_limit");
+
+    expect(await deleteAppBudget(db, owner, "OctoAgentBrowser")).toBe(true);
+    expect(await listAppBudgets(db, owner)).toHaveLength(0);
   });
 });

@@ -1,0 +1,690 @@
+{
+  "key": "octoview",
+  "type": "product",
+  "product": "octoview",
+  "icon": "sparkles",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "mac-fotograf-goruntuleyici",
+      "title": "OctoView by OctopusOn",
+      "nav_title": null,
+      "excerpt": "macOS Önizleme (Preview) alternatifi hızlı fotoğraf görüntüleyici ve editör: ←/→ klasör film şeridi, kırpma, filtreler, işaretleme/sansür, çevrimdışı AI arka plan silme ve OCR.",
+      "seo_title": "Mac Fotoğraf Görüntüleyici & Düzenleyici ($0.99) — OctoView",
+      "seo_description": "Mac Önizleme alternatifi hızlı fotoğraf görüntüleyici ve düzenleyici ($0.99): ok tuşlarıyla klasör gezme, kırpma, bulanıklaştırma, tek tık AI arka plan silme ve OCR.",
+      "blocks": [
+        {
+          "id": "xovtrhero",
+          "type": "hero",
+          "data": {
+            "badge": "Mac Önizleme Alternatifi · Tek Seferlik $0.99 · Apple Neural Engine",
+            "badge_link": "/tr/octodesk",
+            "title": "OctoView",
+            "highlight": "Mac Fotoğraf Görüntüleyici & Editör",
+            "subtitle": "macOS Önizleme'nin (Preview) eksiklerini tek uygulamada bitirin: tek fotoğrafa tıklayıp ←/→ ok tuşlarıyla tüm klasörü film şeridiyle gezin, kırpın, renk/filtre uygulayın, hassas bilgileri pikselle/bulanıklaştırın, tek tıkla çevrimdışı arka plan silin ve OCR ile metin kopyalayın.",
+            "product": "octoview",
+            "download_label": "macOS için indir ($0.99)",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Mac Suite",
+            "secondary_link": "/tr/octodesk",
+            "note": "Tek seferlik $0.99 · macOS 14+ · Varsayılan Mac görsel görüntüleyici · %100 çevrimdışı",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octoview",
+            "code": ""
+          }
+        },
+        {
+          "id": "xovtrformats",
+          "type": "formats",
+          "data": {
+            "title": "Tek uygulamada 8 profesyonel stüdyo",
+            "items": [
+              "← / → Klasör & Galeri (G)",
+              "Yan Yana Karşılaştırma (2)",
+              "3 Motorlu AI Arka Plan + Bokeh",
+              "Ekran Görüntüsü Çerçevesi",
+              "İşaretleme, Spot & Sansür",
+              "RGB Histogram + 12 Filtre",
+              "Filigran & Toplu İşlem",
+              "OCR, #HEX & EXIF Haritası"
+            ]
+          }
+        },
+        {
+          "id": "xovtrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Önizleme (Preview) neden yetmiyor?",
+            "title": "IrfanView hızı + CleanShot işaretleme + yerel Apple AI tek pencerede",
+            "subtitle": "Fotoğraf açmak için beş farklı uygulama arasında gidip gelmeye son — varsayılan Mac görüntüleyiciniz olarak ayarlayın.",
+            "items": [
+              {
+                "icon": "layers",
+                "title": "← / → Klasör, Galeri (G), Favori ♥ & GIF Oynatıcı",
+                "text": "Klasördeki tüm görselleri ok tuşları, film şeridi, Galeri (G) ve Yan Yana (2) moduyla gezin; F tuşuyla favori seçin, hareketli GIF/WebP karelerini oynatıp PNG olarak çıkarın.",
+                "link": ""
+              },
+              {
+                "icon": "sparkles",
+                "title": "RGB Histogram, 12 Filtre & Kayıtlı Ön Ayarlar",
+                "text": "Canlı RGB histogram, 13 GPU ışık/renk sürgüsü, 12 hazır filtre, kendi özel ön ayarlarınızı kaydetme, fotoğraflar arası ayar kopyalama (⌥⌘C/V) ve Öncesi/Sonrası kıyaslama.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "İşaretleme, 2× Büyüteç, Leke Sil & Sansür",
+                "text": "Ok, adım ①②③, Spot Işık, 2.2× Büyüteç lensi, Leke Silme (Spot Heal), gerçek Bulanıklaştırma/Pikselleme ve tek tık Ekran Yakala / Panodan Yapıştır (⌘V).",
+                "link": ""
+              },
+              {
+                "icon": "bot",
+                "title": "3 Motorlu AI Arka Plan + Bokeh, OCR & QR Tarayıcı",
+                "text": "Oto AI, Portre AI ve Renk Sil (Magic Color-Key) ile arka planı kaldırın veya Portre Bokeh / Gradient zemin ekleyin; OCR metin okuma ve QR/Barkod tarama %100 çevrimdışı.",
+                "link": ""
+              },
+              {
+                "icon": "search",
+                "title": "Sosyal Çerçeve Stüdyosu, Filigran & EXIF Haritası",
+                "text": "CleanShot tarzı 16:9 / 1:1 / 4:5 / 9:16 gradient çerçeveler, macOS pencere çubuğu, filigran stüdyosu, #HEX renk damlası ve gömülü GPS haritasıyla tek tık EXIF temizliği.",
+                "link": ""
+              },
+              {
+                "icon": "download",
+                "title": "Toplu İşleme & Canlı Boyut Tahminli Dışa Aktarma",
+                "text": "Tek görselde veya tüm klasör/favorilerde JPEG, PNG, HEIC, AVIF, TIFF, PDF dönüşümü, yeniden boyutlandırma, filigran ve canlı KB/MB tahmini.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovtrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "viewer",
+                "icon": "zap",
+                "title": "Mac'te fotoğraf klasörlerinde gezmek nihayet zahmetsiz",
+                "text": "macOS Önizleme tek fotoğraf açtığınızda diğerlerine geçmenize izin vermez. OctoView klasördeki tüm görselleri Finder sırasıyla anında yükler.",
+                "bullets": [
+                  "← ve → ok tuşları, alt film şeridi ve 60fps yakınlaştırma/kaydırma",
+                  "0 tuşuyla pencereye sığdır, 1 tuşuyla 1:1 gerçek piksel boyutu",
+                  "Koyu, Açık ve şeffaf PNG'ler için Dama Tahtası tuval arka planı",
+                  "Finder'da 'Birlikte Aç → Tümünü Değiştir' ile varsayılan Mac fotoğraf görüntüleyici yapılır"
+                ]
+              },
+              {
+                "anchor": "editor",
+                "icon": "sparkles",
+                "title": "Kapsamlı fotoğraf düzenleme, ekran görüntüsü işaretleme ve yerel AI",
+                "text": "Ağır Photoshop veya abonelikli uygulamaları açmadan günlük tüm düzenleme, gizleme, kırpma ve arka plan silme işlerini saniyeler içinde bitirin.",
+                "bullets": [
+                  "GPU hızlandırmalı tahribatsız pozlama, kontrast, doygunluk, sıcaklık, keskinlik ve vinyet",
+                  "Gerçek CoreImage Bulanıklaştırma ve Pikselleme ile hassas verileri güvenle sansürleyin",
+                  "Tamamen çevrimdışı Apple Vision AI ile arka plan silme ve yüksek doğruluklu Türkçe/İngilizce OCR",
+                  "40 adımlık tam Geri Al / Yinele geçmişi ve tek tıkla panoya kopyalama"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovtrfaq",
+          "type": "faq",
+          "data": {
+            "title": "OctoView hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "OctoView'i Mac'te varsayılan fotoğraf açıcı yapabilir miyim?",
+                "answer": "Evet. Finder'da bir JPG/PNG dosyasına sağ tıklayıp Bilgi Ver → Birlikte Aç: OctoView → Tümünü Değiştir diyerek kalıcı varsayılan görüntüleyiciniz yapabilirsiniz."
+              },
+              {
+                "question": "Arka plan silme ve OCR için internet veya abonelik gerekiyor mu?",
+                "answer": "Hayır. Hem tek tıkla arka plan silme hem OCR metin okuma Apple Neural Engine üzerinden %100 cihazınızda çevrimdışı çalışır ve abonelik gerektirmez."
+              },
+              {
+                "question": "Tek seferlik $0.99 fiyatına tüm özellikler dahil mi?",
+                "answer": "Evet. Klasör gezgini, kırpma, filtreler, işaretleme/bulanıklaştırma, AI arka plan silme, OCR, EXIF/GPS ve AVIF/HEIC/PDF dışa aktarma dahildir."
+              },
+              {
+                "question": "Hangi macOS sürümlerinde çalışır?",
+                "answer": "macOS 14 Sonoma ve üzeri Apple Silicon (M1–M4) ve Intel Mac bilgisayarlarda yerel olarak çalışır."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovtrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xovtrcta",
+          "type": "cta",
+          "data": {
+            "title": "Mac'te fotoğraf önizleme ve düzenlemeyi keyfe dönüştürün",
+            "text": "OctoView'i tek seferlik $0.99 ile edinin — hızlı klasör gezgini, pro editör, işaretleme ve yerel AI tek uygulamada.",
+            "button_label": "OctoView'i indir ($0.99)",
+            "action": "download",
+            "product": "octoview",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "mac-photo-viewer-editor",
+      "title": "OctoView by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Fast macOS Preview alternative & pro photo editor: ←/→ folder browsing, filmstrip, crop, filters, markup & blur redaction, offline AI background removal & OCR.",
+      "seo_title": "Fast Mac Photo Viewer & Preview Alternative ($0.99) — OctoView",
+      "seo_description": "Replace macOS Preview with a fast native photo viewer & editor ($0.99): ←/→ folder filmstrip, crop, filters, blur redaction, offline AI background removal & OCR.",
+      "blocks": [
+        {
+          "id": "xovenhero",
+          "type": "hero",
+          "data": {
+            "badge": "Mac Preview Alternative · One-Time $0.99 · Apple Neural Engine",
+            "badge_link": "/en/octodesk",
+            "title": "OctoView",
+            "highlight": "Fast Mac Photo Viewer & Editor",
+            "subtitle": "Everything macOS Preview should have been. Open any image and browse the whole folder with ←/→ arrows and a filmstrip, crop with aspect presets, adjust color & filters, annotate with arrows/steps/blur, remove backgrounds offline with Apple AI, and extract text via OCR.",
+            "product": "octoview",
+            "download_label": "Download for macOS ($0.99)",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Mac Suite",
+            "secondary_link": "/en/octodesk",
+            "note": "One-time $0.99 · macOS 14+ · Set as default Mac image viewer · 100% offline",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octoview",
+            "code": ""
+          }
+        },
+        {
+          "id": "xovenformats",
+          "type": "formats",
+          "data": {
+            "title": "8 pro studios in one native Mac app",
+            "items": [
+              "← / → Folder & Grid (G)",
+              "Side-by-Side Compare (2)",
+              "3-Engine AI Cutout + Bokeh",
+              "Screenshot Beautifier",
+              "Markup, Spotlight & Blur",
+              "RGB Histogram + 12 Filters",
+              "Watermark & Batch Export",
+              "OCR, #HEX & EXIF Map"
+            ]
+          }
+        },
+        {
+          "id": "xovenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Why replace macOS Preview?",
+            "title": "Fast folder viewing + CleanShot markup + on-device AI in one app",
+            "subtitle": "Stop bouncing between five heavy tools for everyday photo viewing, cropping, redacting, and converting.",
+            "items": [
+              {
+                "icon": "layers",
+                "title": "← / → Folder, Grid (G), Favorites ♥ & GIF Player",
+                "text": "Browse folders with arrow keys, filmstrip, Contact Sheet Grid (G), and Side-by-Side Compare (2); favorite picks with F, and play or extract PNG frames from animated GIF/WebP.",
+                "link": ""
+              },
+              {
+                "icon": "sparkles",
+                "title": "RGB Histogram, 12 Filters & Custom Presets",
+                "text": "Live RGB histogram, 13 GPU color & detail sliders, 12 pro presets, save your own custom presets, Copy/Paste edits across photos (⌥⌘C/V), and interactive Before/After split.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Markup, 2× Loupe, Spot Heal & Redaction",
+                "text": "Draw arrows, numbered steps ①②③, Spotlight, 2.2× circular Magnifier Loupe, Spot Heal blemish eraser, true Blur/Pixelate redaction, plus 1-click Screen Capture & ⌘V paste.",
+                "link": ""
+              },
+              {
+                "icon": "bot",
+                "title": "3-Engine AI Background + Bokeh, OCR & QR Scanner",
+                "text": "Auto AI, Portrait AI, and Magic Color-Key cutout with Portrait Bokeh, Studio White/Black & Gradients, plus 100% offline OCR text extraction and QR/Barcode scanning.",
+                "link": ""
+              },
+              {
+                "icon": "search",
+                "title": "Social Frame Studio, Watermark & EXIF GPS Map",
+                "text": "CleanShot-style gradient frames (16:9, 1:1, 4:5, 9:16), macOS window chrome, Watermark Studio, #HEX eyedropper, and interactive EXIF GPS map with 1-click metadata stripping.",
+                "link": ""
+              },
+              {
+                "icon": "download",
+                "title": "Batch Folder Export & Live File-Size Preview",
+                "text": "Export single photos, whole folders, or Favorites-only to JPEG, PNG, HEIC, AVIF, TIFF, or PDF with aspect-locked resizing, watermarks, and real-time KB/MB estimation.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "viewer",
+                "icon": "zap",
+                "title": "Finally browse photo folders effortlessly on Mac",
+                "text": "macOS Preview refuses to step through sibling images when you double-click a single file. OctoView indexes the folder automatically in natural Finder order.",
+                "bullets": [
+                  "Instant ← and → arrow browsing with scrollable thumbnail filmstrip",
+                  "Press 0 to Fit window or 1 for crisp 1:1 actual-pixel inspection",
+                  "Dark, Light, and Checkerboard transparency canvas backgrounds",
+                  "Full document type registration so you can set OctoView as default for all images"
+                ]
+              },
+              {
+                "anchor": "editor",
+                "icon": "sparkles",
+                "title": "Pro photo edits, screenshot redaction & Apple Neural Engine AI",
+                "text": "Finish everyday crops, color corrections, documentation markups, and transparent cutouts in seconds without launching subscription photo suites.",
+                "bullets": [
+                  "GPU-accelerated non-destructive exposure, contrast, saturation, warmth, sharpness & vignette",
+                  "Real Gaussian Blur and Pixelate redaction keeps passwords, emails, and faces unreadable",
+                  "100% offline Vision AI background cutout and multilingual OCR text extraction",
+                  "40-step Undo/Redo stack plus instant Copy to Clipboard or Save"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about OctoView",
+            "items": [
+              {
+                "question": "Can I set OctoView as my default Mac image viewer?",
+                "answer": "Yes. Right-click any JPG/PNG in Finder → Get Info → Open With: OctoView → Change All to replace macOS Preview as your default viewer."
+              },
+              {
+                "question": "Does AI background removal or OCR upload my photos?",
+                "answer": "Never. Both subject cutout and OCR run 100% locally on your Mac via Apple Vision & Neural Engine."
+              },
+              {
+                "question": "Is everything really included for $0.99 one-time?",
+                "answer": "Yes. No subscription, no watermarks — folder viewer, pro editor, markup/redaction, AI cutout, OCR, EXIF map, and AVIF/HEIC/PDF export are all included."
+              },
+              {
+                "question": "Which macOS versions are supported?",
+                "answer": "Native Swift app for macOS 14 Sonoma and newer on Apple Silicon (M1–M4) and Intel Macs."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xovencta",
+          "type": "cta",
+          "data": {
+            "title": "Upgrade your Mac photo viewing & editing today",
+            "text": "Get OctoView for a one-time $0.99 — fast folder filmstrip, non-destructive editor, markup/blur, and offline AI in one native app.",
+            "button_label": "Download OctoView ($0.99)",
+            "action": "download",
+            "product": "octoview",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "mac-bildbetrachter-editor",
+      "title": "OctoView by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Schnelle macOS Vorschau-Alternative & Foto-Editor: ←/→ Ordner-Filmstreifen, Zuschneiden, Filter, Pfeile & Weichzeichnen, Offline-KI-Freistellen & OCR.",
+      "seo_title": "Mac Bildbetrachter & Foto-Editor · Vorschau-Alternative — OctoView",
+      "seo_description": "Schnelle macOS Vorschau-Alternative ($0.99): Ordner per ←/→ & Filmstreifen durchsuchen, Zuschneiden, Filter, Zensur-Blur, Offline-KI-Freistellen und OCR.",
+      "blocks": [
+        {
+          "id": "xovdehero",
+          "type": "hero",
+          "data": {
+            "badge": "macOS Vorschau-Alternative · Einmalig $0.99 · Apple Neural Engine",
+            "badge_link": "/de/octodesk",
+            "title": "OctoView",
+            "highlight": "Mac Bildbetrachter & Editor",
+            "subtitle": "Alles, was macOS Vorschau fehlt: Ein Bild öffnen und per ←/→ Pfeiltasten samt Filmstreifen den ganzen Ordner durchblättern, zuschneiden, Filter & Vorher/Nachher nutzen, markieren/verpixeln, Hintergründe offline per KI entfernen und Text per OCR kopieren.",
+            "product": "octoview",
+            "download_label": "Für macOS laden ($0.99)",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Mac Suite",
+            "secondary_link": "/de/octodesk",
+            "note": "Einmalig $0.99 · macOS 14+ · Als Standard-Bildbetrachter nutzbar · 100 % offline",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octoview",
+            "code": ""
+          }
+        },
+        {
+          "id": "xovdeformats",
+          "type": "formats",
+          "data": {
+            "title": "Unterstützte Bild- und Exportformate",
+            "items": [
+              "JPEG / PNG / WebP",
+              "HEIC & AVIF",
+              "GIF / TIFF / BMP",
+              "RAW & PSD Vorschau",
+              "PDF-Export",
+              "← / → Ordner-Filmstreifen"
+            ]
+          }
+        },
+        {
+          "id": "xovdefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Warum macOS Vorschau ersetzen?",
+            "title": "Schneller Bildbetrachter + Markup-Studio + lokale KI in einer App",
+            "subtitle": "Schluss mit dem Wechsel zwischen fünf Programmen für Bilder ansehen, zuschneiden, schwärzen und konvertieren.",
+            "items": [
+              {
+                "icon": "layers",
+                "title": "← / → Ordner-Browser & Filmstreifen",
+                "text": "Einzelnes Bild öffnen und sofort den gesamten Ordner in Finder-Sortierung durchblättern — inklusive 1:1-Zoom und schnellem Löschen.",
+                "link": ""
+              },
+              {
+                "icon": "sparkles",
+                "title": "Zuschneiden, Filter & Vorher/Nachher",
+                "text": "Seitenverhältnisse (1:1, 16:9, 4:3, 9:16), Begradigen, Auto-Optimierung, 8 Filter, 10 Regler und interaktiver Vorher/Nachher-Teiler.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Markierungen, Schritte ①②③ & Verpixeln",
+                "text": "Pfeile, Rahmen, Textmarker, Text-Labels, nummerierte Schritte und echtes Weichzeichnen/Verpixeln für sensible Bereiche.",
+                "link": ""
+              },
+              {
+                "icon": "bot",
+                "title": "1-Klick-Offline-KI-Freistellen & OCR",
+                "text": "Entfernt Hintergründe lokal per Apple Neural Engine als transparentes PNG und liest Text aus Screenshots per OCR.",
+                "link": ""
+              },
+              {
+                "icon": "search",
+                "title": "#HEX-Pipette & EXIF-GPS-Karte",
+                "text": "Exakte #HEX-, RGB- und HSL-Werte aufnehmen, Kamera-EXIF und GPS-Standort auf der Karte prüfen und mit einem Klick löschen.",
+                "link": ""
+              },
+              {
+                "icon": "download",
+                "title": "Smarter Export mit Live-Dateigröße",
+                "text": "Als JPEG, PNG, HEIC, AVIF, TIFF oder PDF speichern — mit Qualitätsregler, Pixel-Skalierung und Live-KB/MB-Vorschau.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "viewer",
+                "icon": "zap",
+                "title": "Endlich mühelos durch Foto-Ordner blättern",
+                "text": "Öffnen Sie ein einzelnes Foto und navigieren Sie sofort mit den Pfeiltasten und dem Filmstreifen durch den kompletten Ordner.",
+                "bullets": [
+                  "Flüssiges ← / → Durchblättern mit Vorschau-Filmstreifen",
+                  "Taste 0 für Einpassen, Taste 1 für echte 1:1-Pixelansicht",
+                  "Dunkler, heller und Schachbrett-Hintergrund für transparente PNGs",
+                  "Über Finder → Informationen als Standard-Bildbetrachter festlegbar"
+                ]
+              },
+              {
+                "anchor": "editor",
+                "icon": "sparkles",
+                "title": "Foto-Bearbeitung, Screenshot-Zensur und lokale KI",
+                "text": "Erledigen Sie Zuschnitt, Farbkorrektur, Anmerkungen und Freisteller in Sekunden ohne teure Abo-Software.",
+                "bullets": [
+                  "GPU-beschleunigte nicht-destruktive Belichtung, Kontrast, Schärfe und Vignette",
+                  "Echtes Gaußsches Weichzeichnen und Verpixeln schützt Passwörter und Gesichter",
+                  "100 % Offline-Apple-Vision-KI für Freistellen und mehrsprachiges OCR",
+                  "40-Stufen-Rückgängig und direktes Kopieren in die Zwischenablage"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu OctoView",
+            "items": [
+              {
+                "question": "Kann ich OctoView als Standard-Bildbetrachter auf dem Mac festlegen?",
+                "answer": "Ja. Im Finder per Rechtsklick → Informationen → Öffnen mit: OctoView → Alle ändern."
+              },
+              {
+                "question": "Werden Bilder für KI-Freistellen oder OCR hochgeladen?",
+                "answer": "Nein. Beides läuft zu 100 % offline über die Apple Neural Engine direkt auf Ihrem Mac."
+              },
+              {
+                "question": "Sind wirklich alle Funktionen für einmalig $0.99 enthalten?",
+                "answer": "Ja, ohne Abo und ohne Wasserzeichen."
+              },
+              {
+                "question": "Welche macOS-Versionen werden unterstützt?",
+                "answer": "macOS 14 Sonoma und neuer auf Apple Silicon und Intel-Macs."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovdedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xovdecta",
+          "type": "cta",
+          "data": {
+            "title": "Besser als macOS Vorschau — für einmalig $0.99",
+            "text": "Laden Sie OctoView für macOS: schneller Ordner-Bildbetrachter, Foto-Editor, Zensur-Tools und Offline-KI.",
+            "button_label": "OctoView laden ($0.99)",
+            "action": "download",
+            "product": "octoview",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "visor-fotos-editor-mac",
+      "title": "OctoView by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Alternativa rápida a Vista Previa de macOS y editor pro: navegación de carpeta con ←/→, tira de miniaturas, recorte, filtros, desenfoque, IA offline y OCR.",
+      "seo_title": "Visor y Editor de Fotos Mac · Alternativa Vista Previa — OctoView",
+      "seo_description": "Sustituye Vista Previa de Mac por un visor y editor ultrarrápido ($0.99): flechas ←/→ en carpeta, recorte, filtros, pixelado, quitar fondo IA offline y OCR.",
+      "blocks": [
+        {
+          "id": "xoveshero",
+          "type": "hero",
+          "data": {
+            "badge": "Alternativa a Vista Previa · Pago Único $0.99 · Apple Neural Engine",
+            "badge_link": "/es/octodesk",
+            "title": "OctoView",
+            "highlight": "Visor y Editor de Fotos Mac",
+            "subtitle": "Todo lo que le falta a Vista Previa de macOS: abre una foto y recorre toda la carpeta con ←/→ y tira de miniaturas, recorta con proporciones, ajusta color y filtros, anota con flechas/pasos/desenfoque, quita fondos sin conexión con IA y extrae texto con OCR.",
+            "product": "octoview",
+            "download_label": "Descargar para macOS ($0.99)",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Mac Suite",
+            "secondary_link": "/es/octodesk",
+            "note": "Pago único $0.99 · macOS 14+ · Visor predeterminado en Mac · 100 % sin conexión",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octoview",
+            "code": ""
+          }
+        },
+        {
+          "id": "xovesformats",
+          "type": "formats",
+          "data": {
+            "title": "Formatos de imagen y exportación compatibles",
+            "items": [
+              "JPEG / PNG / WebP",
+              "HEIC y AVIF",
+              "GIF / TIFF / BMP",
+              "Vista RAW y PSD",
+              "Exportar a PDF",
+              "← / → Tira de Carpeta"
+            ]
+          }
+        },
+        {
+          "id": "xovesfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "¿Por qué sustituir Vista Previa?",
+            "title": "Visor veloz + estudio de anotación + IA local en una sola app",
+            "subtitle": "Deja de saltar entre cinco programas pesados para ver fotos, recortar, censurar datos y convertir formatos.",
+            "items": [
+              {
+                "icon": "layers",
+                "title": "Navegador de Carpeta ← / → y Miniaturas",
+                "text": "Abre una sola foto y recorre al instante todas las imágenes de la carpeta con las flechas, tira inferior, zoom 1:1 y borrado rápido.",
+                "link": ""
+              },
+              {
+                "icon": "sparkles",
+                "title": "Recorte, Filtros y Antes/Después",
+                "text": "Recorte con proporciones (1:1, 16:9, 4:3, 9:16), enderezado, mejora automática, 8 filtros, 10 controles GPU y comparador Antes/Después.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Anotaciones, Pasos ①②③ y Desenfoque/Pixelado",
+                "text": "Flechas, cuadros, resaltador, etiquetas de texto, pasos numerados y desenfoque o pixelado real para ocultar datos privados.",
+                "link": ""
+              },
+              {
+                "icon": "bot",
+                "title": "Quitar Fondo IA Offline en 1 Clic y OCR",
+                "text": "Recorta sujetos en PNG transparente localmente con Apple Neural Engine y copia texto de capturas y fotos mediante OCR preciso.",
+                "link": ""
+              },
+              {
+                "icon": "search",
+                "title": "Cuentagotas #HEX y Mapa GPS EXIF",
+                "text": "Toma colores exactos en #HEX, RGB y HSL desde cualquier píxel; consulta EXIF y mapa GPS y limpia metadatos en un clic.",
+                "link": ""
+              },
+              {
+                "icon": "download",
+                "title": "Exportación Inteligente con Peso en Vivo",
+                "text": "Exporta a JPEG, PNG, HEIC, AVIF, TIFF o PDF con calidad, redimensionado en píxeles y cálculo en tiempo real de KB/MB.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "viewer",
+                "icon": "zap",
+                "title": "Recorre carpetas de fotos en Mac sin esfuerzo",
+                "text": "Vista Previa no te deja pasar a la siguiente foto cuando abres un solo archivo. OctoView carga la carpeta entera en orden natural.",
+                "bullets": [
+                  "Flechas ← y → instantáneas con tira de miniaturas inferior",
+                  "Tecla 0 para ajustar a ventana y tecla 1 para tamaño real 1:1",
+                  "Fondo oscuro, claro o ajedrezado para PNG transparentes",
+                  "Configurable como visor de imágenes predeterminado en Finder"
+                ]
+              },
+              {
+                "anchor": "editor",
+                "icon": "sparkles",
+                "title": "Edición pro, censura en capturas e IA local de Apple",
+                "text": "Resuelve recortes, ajustes de color, anotaciones y recortes de fondo en segundos sin pagar suscripciones mensuales.",
+                "bullets": [
+                  "Exposición, contraste, saturación, calidez, nitidez y viñeta acelerados por GPU",
+                  "Desenfoque gaussiano y pixelado real para proteger contraseñas y rostros",
+                  "IA Apple Vision 100 % offline para quitar fondos y OCR multilingüe",
+                  "Historial de 40 pasos de Deshacer/Rehacer y copia directa al portapapeles"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre OctoView",
+            "items": [
+              {
+                "question": "¿Puedo poner OctoView como visor de fotos predeterminado en Mac?",
+                "answer": "Sí. Clic derecho en cualquier JPG/PNG en Finder → Obtener información → Abrir con: OctoView → Cambiar todo."
+              },
+              {
+                "question": "¿Quitar fondo con IA u OCR sube mis imágenes a internet?",
+                "answer": "Nunca. Todo se procesa al 100 % en tu Mac mediante Apple Vision y Neural Engine."
+              },
+              {
+                "question": "¿Está todo incluido por $0.99 pago único?",
+                "answer": "Sí, sin suscripciones ni marcas de agua."
+              },
+              {
+                "question": "¿Qué versiones de macOS son compatibles?",
+                "answer": "macOS 14 Sonoma o superior en Mac con Apple Silicon e Intel."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xovesdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xovescta",
+          "type": "cta",
+          "data": {
+            "title": "Mejora cómo ves y editas fotos en tu Mac",
+            "text": "Descarga OctoView por $0.99 pago único: visor de carpetas ultrarrápido, editor no destructivo, anotaciones e IA offline.",
+            "button_label": "Descargar OctoView ($0.99)",
+            "action": "download",
+            "product": "octoview",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}

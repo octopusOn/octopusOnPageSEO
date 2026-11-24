@@ -31,10 +31,11 @@ function Column({ title, links, extra }: { title: string; links: NavLink[]; extr
 }
 
 /** The CMS's footer columns, plus GitHub, contact and issue links from the site settings. */
-export function Footer({ dict, navigation }: { lang: string; dict: Dictionary; navigation: Navigation }) {
+export function Footer({ lang, dict, navigation }: { lang: string; dict: Dictionary; navigation: Navigation }) {
   const f = dict.footer;
   const github = githubUrl();
   const issues = githubUrl("/issues");
+  const creditsUrl = lang === "tr" ? "https://my.octopuson.com/tr" : `https://my.octopuson.com/${lang === "de" || lang === "es" ? lang : "en"}`;
   return (
     <footer className="footer">
       <div className="container footer-grid">
@@ -42,7 +43,11 @@ export function Footer({ dict, navigation }: { lang: string; dict: Dictionary; n
           <Logo />
           <p>{f.tagline}</p>
         </div>
-        <Column title={f.product} links={navigation.footer.product} />
+        <Column
+          title={f.product}
+          links={[...navigation.footer.product, { url: `/${lang}/ecosystem`, label: dict.nav.ecosystem, product: null }]}
+          extra={[{ href: creditsUrl, label: `my.octopuson.com · ${dict.nav.credits}` }]}
+        />
         <Column title={f.resources} links={navigation.footer.resources} extra={github ? [{ href: github, label: dict.nav.github }] : []} />
         <Column
           title={f.company}

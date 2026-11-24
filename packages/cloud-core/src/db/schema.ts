@@ -378,6 +378,28 @@ export const accountTemplates = pgTable(
   (table) => [uniqueIndex("account_templates_user_app_name").on(table.userId, table.app, table.name)],
 );
 
+// ------------------------------------------------------------------ Per-app budgets & alerts
+
+/** Per-application daily/monthly credit spending caps and custom low-balance alert thresholds. */
+export const appBudgets = pgTable(
+  "app_budgets",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Normalized app key (e.g. `OctoAgentBrowser`, `OctoPDF`, `OctoMail`, or `*` for account-wide alert). */
+    app: text("app").notNull(),
+    /** Optional daily spend limit in micro-dollars (null = unlimited). */
+    dailyLimitMicros: money("daily_limit_micros"),
+    /** Optional monthly spend limit in micro-dollars (null = unlimited). */
+    monthlyLimitMicros: money("monthly_limit_micros"),
+    /** Optional custom low-balance alert threshold in micro-dollars (null = platform default). */
+    lowBalanceThresholdMicros: money("low_balance_threshold_micros"),
+    updatedAt: updated(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.app] })],
+);
+
 // ------------------------------------------------------------------ Orders and invoices
 
 export const orders = pgTable(

@@ -59,8 +59,13 @@ describe("downloadChoices", () => {
 describe("quarantineCommand", () => {
   it("names each program's app bundle as macOS installs it", () => {
     for (const product of products) {
-      const config = JSON.parse(readFileSync(new URL(`../../../../${product.app}/src-tauri/tauri.conf.json`, import.meta.url), "utf8"));
-      expect(config.productName, product.id).toBe(product.name);
+      if (product.app) {
+        const config = JSON.parse(readFileSync(new URL(`../../../../${product.app}/src-tauri/tauri.conf.json`, import.meta.url), "utf8"));
+        expect(config.productName, product.id).toBe(product.name);
+      } else {
+        expect(product.bundleName, product.id).toBeTruthy();
+        expect(quarantineCommand(product.bundleName!)).toBe(`xattr -dr com.apple.quarantine "/Applications/${product.bundleName}.app"`);
+      }
     }
     expect(quarantineCommand("OctopusOn SEO Keyword Research")).toBe('xattr -dr com.apple.quarantine "/Applications/OctopusOn SEO Keyword Research.app"');
   });

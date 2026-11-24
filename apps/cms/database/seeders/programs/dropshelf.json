@@ -1,0 +1,686 @@
+{
+  "key": "dropshelf",
+  "type": "product",
+  "product": "dropshelf",
+  "icon": "sparkles",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "yuzer-dosya-rafi",
+      "title": "DropShelf by OctopusOn",
+      "nav_title": null,
+      "excerpt": "macOS'ta tüm Masaüstleri ve tam ekran uygulamaların üzerinde kalan yüzer dosya rafı. Dosyaları park edin, Space değiştirin, topluca sürükleyin veya favorilere gönderin.",
+      "seo_title": "Mac Yüzer Dosya Rafı & Yoink Alternatifi ($0.99) — DropShelf",
+      "seo_description": "Mac için yüzer dosya rafı ve Yoink alternatifi ($0.99). Tüm Spaces ve tam ekran uygulamaların üstünde sürükle-bırak yapın, tek tıkla favorilere gönderin.",
+      "blocks": [
+        {
+          "id": "xdstrhero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Pro Mac Aracı · Tek Seferlik $0.99 · OctoDesk'e Dahil",
+            "badge_link": "/tr/octodesk",
+            "title": "DropShelf",
+            "highlight": "Mac Yüzer Dosya Rafı",
+            "subtitle": "Farklı pencereler, Masaüstleri (Spaces) ve tam ekran uygulamalar arasında dosya taşırken pencere aramaya son. ⌃⌥S ile her zaman üstte kalan rafı açın, dosyalarınızı bırakın ve hedefe tek seferde topluca sürükleyin.",
+            "product": "dropshelf",
+            "download_label": "macOS için indir",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite ($2.99)",
+            "secondary_link": "/tr/octodesk",
+            "note": "macOS 14+ · ⌃⌥S küresel kısayol · Spaces & Tam Ekran · Çoklu Sürükle-Bırak",
+            "visual": "screenshot",
+            "image": "@media:screenshot-dropshelf",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdstrformats",
+          "type": "formats",
+          "data": {
+            "title": "Kesintisiz sürükle-bırak iş akışı",
+            "items": [
+              "Her Zaman Üstte (NSPanel)",
+              "Tüm Spaces & Tam Ekran",
+              "⌃⌥S Anlık Kısayol",
+              "Çoklu Sürükle-Çıkar",
+              "Hızlı Gönder Favorileri",
+              "Hafif Yerel Swift"
+            ]
+          }
+        },
+        {
+          "id": "xdstrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Mac'te çoklu dosya taşımanın en pratik yolu",
+            "title": "Dosyaları farklı klasörlerden toplayın, hedefe tek hamlede bırakın",
+            "subtitle": "E-posta ekleri, Slack/WhatsApp paylaşımları, tarayıcı yüklemeleri ve klasör düzenleme için her an hazır bekleyen akıllı raf.",
+            "items": [
+              {
+                "icon": "sparkles",
+                "title": "Tüm Spaces ve Tam Ekran Üzerinde",
+                "text": "Özel yerel NSPanel mimarisi sayesinde Space değiştirdiğinizde veya tam ekran tarayıcıya geçtiğinizde rafınız sizinle gelir.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Tek Kısayolla Aç/Kapat (⌃⌥S)",
+                "text": "Hangi uygulamada olursanız olun ⌃⌥S kısayoluyla dosya rafını anında çağırın veya gizleyin; ekranınızı kalabalıklaştırmaz.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Yerel Çoklu Sürükle-Çıkar (Drag-Out)",
+                "text": "Beş farklı klasörden topladığınız dosyaları raftan tek bir sürükleme hareketiyle Mail, Slack, tarayıcı veya Finder'a bırakın.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Hızlı Gönder Favori Klasörleri",
+                "text": "Sık kullandığınız proje klasörlerini veya harici diskleri sabitleyin; raftaki dosyaları sürüklemeye bile gerek kalmadan tek tıkla taşıyın ya da kopyalayın.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Tüy Gibi Hafif, Sıfır Gecikme",
+                "text": "Electron değil, %100 yerel AppKit & SwiftUI. Arka planda neredeyse sıfır CPU ve bellek tüketir.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Dosyaları Kopyalamaz, Yalnızca Referans Tutar",
+                "text": "Diskinizde ekstra yer kaplamaz; güvenlik yer imleriyle yalnızca gerçek dosyalarınıza güvenli referans tutar.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdstrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "workflow",
+                "icon": "sparkles",
+                "title": "Pencere cambazlığını bitirin",
+                "text": "İki Finder penceresini yan yana getirmeye çalışmak veya tam ekran e-posta uygulamasından çıkıp dosya aramak artık geçmişte kaldı.",
+                "bullets": [
+                  "Farklı klasörlerden seçtiğiniz belge ve görselleri DropShelf üzerine bırakın",
+                  "Tam ekran Mail, Slack, Figma veya tarayıcı sekmesine geçin",
+                  "Raftaki tüm dosyaları tek hamlede topluca hedef alana sürükleyin",
+                  "İşiniz bitince tek tıkla rafı temizleyin — orijinal dosyalarınız güvende kalır"
+                ]
+              },
+              {
+                "anchor": "favorites",
+                "icon": "folder",
+                "title": "Favori klasörlere tek tıkla Hızlı Gönder",
+                "text": "Her gün aynı klasörlere dosya taşıyorsanız DropShelf'in yerleşik Hızlı Gönder çubuğu size her hafta onlarca dakika kazandırır.",
+                "bullets": [
+                  "Sık kullandığınız klasörleri ve harici SSD/USB diskleri favorilere ekleyin",
+                  "Raftaki tüm öğeleri tek tıkla hedef klasöre taşıyın veya kopyalayın",
+                  "Çıkarılabilir disk bağlı değilse otomatik olarak algılar ve güvenle gizler",
+                  "Finder sağ tık Kes/Yapıştır ve tüm diğer araçlarla birlikte OctoDesk Suite'e dahildir"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdstrfaq",
+          "type": "faq",
+          "data": {
+            "title": "DropShelf hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "DropShelf tam ekran uygulamaların üzerinde gerçekten görünüyor mu?",
+                "answer": "Evet. Yerel macOS NSPanel bayrakları sayesinde tüm Masaüstleri (Spaces) ve tam ekran uygulamaların üzerinde kesintisiz çalışır."
+              },
+              {
+                "question": "Raftan dosya silersem bilgisayarımdaki orijinal dosya silinir mi?",
+                "answer": "Hayır. DropShelf yalnızca dosyalara referans tutar. Raftan kaldırmak veya rafı temizlemek diskteki orijinal dosyalarınıza kesinlikle dokunmaz."
+              },
+              {
+                "question": "Yoink veya Dropover alternatifi olarak kullanılabilir mi?",
+                "answer": "Evet. Aynı akıcı dosya park etme ve çoklu sürükleme deneyimini aboneliksiz, yerel Swift hızında ve Hızlı Gönder favorileriyle sunar."
+              },
+              {
+                "question": "DropShelf OctoDesk içinde de var mı?",
+                "answer": "Evet. OctoDesk Suite ($2.99) DropShelf'in tamamını artı Finder sağ tık Kes/Yapıştır, BulkRename, Exif View & Clean ve DeskTidy'yi içerir."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdstrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xdstrcta",
+          "type": "cta",
+          "data": {
+            "title": "Mac'te sürükle-bırak iş akışınızı zahmetsizleştirin",
+            "text": "DropShelf by OctopusOn'u indirin — her zaman üstte kalan yüzer dosya rafı ve Hızlı Gönder favorileri elinizin altında olsun.",
+            "button_label": "DropShelf'i indir",
+            "action": "download",
+            "product": "dropshelf",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "drop-shelf-mac",
+      "title": "DropShelf by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Always-on-top floating file shelf for macOS. Drop files from multiple folders, switch Spaces or full-screen apps, and drag everything out at once.",
+      "seo_title": "Floating Drop Shelf for Mac · Yoink Alternative ($0.99) — DropShelf",
+      "seo_description": "Lightweight Yoink & Dropover alternative for Mac ($0.99). Floating drag-and-drop file shelf across Spaces & full-screen apps with multi-file drag & ⌃⌥S.",
+      "blocks": [
+        {
+          "id": "xdsenhero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Pro Mac Utility · One-Time $0.99 · Included in OctoDesk",
+            "badge_link": "/en/octodesk",
+            "title": "DropShelf",
+            "highlight": "Mac Floating File Shelf",
+            "subtitle": "Stop juggling overlapping Finder windows while dragging files across Spaces or full-screen apps. Summon an always-on-top shelf with ⌃⌥S, gather files from anywhere, and drag them all out in one smooth move.",
+            "product": "dropshelf",
+            "download_label": "Download for macOS",
+            "primary_link": "",
+            "secondary_label": "Get OctoDesk Suite ($2.99)",
+            "secondary_link": "/en/octodesk",
+            "note": "macOS 14+ · Global ⌃⌥S shortcut · Works over Spaces & Full-Screen · Multi-file drag",
+            "visual": "screenshot",
+            "image": "@media:screenshot-dropshelf",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdsenformats",
+          "type": "formats",
+          "data": {
+            "title": "Frictionless macOS drag-and-drop",
+            "items": [
+              "Always-on-Top NSPanel",
+              "All Spaces & Full-Screen",
+              "Instant ⌃⌥S Hotkey",
+              "Multi-File Drag-Out",
+              "Quick Send Favorites",
+              "Native Swift Speed"
+            ]
+          }
+        },
+        {
+          "id": "xdsenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "The cleanest way to move files on Mac",
+            "title": "Collect files from five folders, drop them all in one motion",
+            "subtitle": "Always ready for email attachments, Slack uploads, browser drops, and cross-folder transfers without cluttering your screen.",
+            "items": [
+              {
+                "icon": "sparkles",
+                "title": "Stays Visible Across Spaces & Full-Screen",
+                "text": "Built on a native floating NSPanel so your shelf follows you seamlessly between virtual Desktops and full-screen apps.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Global ⌃⌥S Toggle Anywhere",
+                "text": "Pop the shelf open or tuck it away from any app in a split second using the global keyboard shortcut.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Native Multi-File Drag-Out",
+                "text": "Gather images, PDFs, and archives from different folders, then drag the entire stack straight into Mail, Slack, Chrome, or Finder.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "One-Click Quick Send to Favorite Folders",
+                "text": "Pin frequently used project folders or external drives and move or copy everything on the shelf there in a single click.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Featherweight Native AppKit & SwiftUI",
+                "text": "Zero Electron bloat. Launches instantaneously and uses virtually zero CPU while waiting in the background.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Zero Disk Duplication",
+                "text": "DropShelf holds secure references rather than copying files — clearing the shelf never deletes your original items.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "workflow",
+                "icon": "sparkles",
+                "title": "End Finder window gymnastics for good",
+                "text": "No more shrinking windows side by side or leaving full-screen apps just to attach three files from different directories.",
+                "bullets": [
+                  "Drop files from any folder or app onto DropShelf as a temporary staging spot",
+                  "Swipe to your full-screen browser, Mail, Slack, or Figma window",
+                  "Drag every staged file out together in one native macOS drag session",
+                  "Clear the shelf when finished — original files remain completely untouched"
+                ]
+              },
+              {
+                "anchor": "favorites",
+                "icon": "folder",
+                "title": "Quick Send to pinned folders in one click",
+                "text": "If you file documents into the same folders or external SSDs every day, DropShelf's Quick Send bar saves dozens of clicks.",
+                "bullets": [
+                  "Pin any local folder or external drive as a Quick Send destination",
+                  "Move or copy all staged files straight into your favorite folder in one click",
+                  "Automatically detects mounted external volumes safely inside Sandbox",
+                  "Also bundled inside OctoDesk Suite with Finder Cut & Paste and all tools"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about DropShelf",
+            "items": [
+              {
+                "question": "Does DropShelf really float over full-screen macOS apps?",
+                "answer": "Yes. Native NSPanel collection behaviors keep DropShelf accessible over every Space and full-screen window."
+              },
+              {
+                "question": "If I remove an item from the shelf, is my original file deleted?",
+                "answer": "No. DropShelf only holds safe references; clearing the shelf never deletes or alters files on disk."
+              },
+              {
+                "question": "How does it compare to Yoink or Dropover?",
+                "answer": "DropShelf delivers the same fast multi-file staging across Spaces with native Swift performance, built-in Quick Send favorites, and simple one-time pricing."
+              },
+              {
+                "question": "Is DropShelf included in OctoDesk Suite?",
+                "answer": "Yes. OctoDesk Suite ($2.99) includes DropShelf alongside Finder Cut & Paste, BulkRename, Exif View & Clean, and DeskTidy."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xdsencta",
+          "type": "cta",
+          "data": {
+            "title": "Make drag-and-drop effortless across every Space",
+            "text": "Download DropShelf by OctopusOn — always-on-top file shelf, multi-file drag-out, and Quick Send favorites for macOS.",
+            "button_label": "Download DropShelf",
+            "action": "download",
+            "product": "dropshelf",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "datei-ablage-mac",
+      "title": "DropShelf by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Immer sichtbare Datei-Ablage für macOS. Dateien zwischen Fenstern, Spaces und Vollbild-Apps parken und gemeinsam per Drag & Drop ablegen.",
+      "seo_title": "Schwebende Datei-Ablage für Mac · Yoink-Alternative — DropShelf",
+      "seo_description": "Schlanke Yoink- & Dropover-Alternative für Mac ($0.99): Immer sichtbare Drag-&-Drop-Ablage über Spaces und Vollbild-Apps mit Mehrfach-Drag & ⌃⌥S.",
+      "blocks": [
+        {
+          "id": "xdsdehero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Pro Mac-Tool · Einmalig $0.99 · In OctoDesk enthalten",
+            "badge_link": "/de/octodesk",
+            "title": "DropShelf",
+            "highlight": "Mac Datei-Ablage",
+            "subtitle": "Schluss mit dem Fenstersortieren beim Ziehen von Dateien zwischen Spaces oder Vollbild-Apps. Öffnen Sie per ⌃⌥S die schwebende Ablage, sammeln Sie Dateien und legen Sie alle auf einmal ab.",
+            "product": "dropshelf",
+            "download_label": "Für macOS laden",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite ($2.99)",
+            "secondary_link": "/de/octodesk",
+            "note": "macOS 14+ · Globaler Kurzbefehl ⌃⌥S · Spaces & Vollbild · Mehrfach-Drag",
+            "visual": "screenshot",
+            "image": "@media:screenshot-dropshelf",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdsdeformats",
+          "type": "formats",
+          "data": {
+            "title": "Müheloses Drag & Drop auf dem Mac",
+            "items": [
+              "Immer im Vordergrund",
+              "Alle Spaces & Vollbild",
+              "Sofort per ⌃⌥S",
+              "Mehrfach-Herausziehen",
+              "Schnell-senden-Favoriten",
+              "Natives Swift"
+            ]
+          }
+        },
+        {
+          "id": "xdsdefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Der bequemste Weg für Dateien am Mac",
+            "title": "Aus fünf Ordnern sammeln, in einer Bewegung ablegen",
+            "subtitle": "Immer griffbereit für E-Mail-Anhänge, Slack-Uploads, Browser-Formulare und Dateiwechsel.",
+            "items": [
+              {
+                "icon": "sparkles",
+                "title": "Über allen Spaces und Vollbild-Apps",
+                "text": "Dank nativem NSPanel wandert Ihre Ablage nahtlos mit jedem Space-Wechsel und über Vollbildfenster mit.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Überall per ⌃⌥S ein- und ausblenden",
+                "text": "Rufen Sie die Ablage aus jeder App in Sekundenbruchteilen auf oder blenden Sie sie platzsparend aus.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Natives Mehrfach-Drag-Out",
+                "text": "Ziehen Sie gesammelte Fotos, PDFs und Archive gemeinsam in einem Zug in Mail, Slack, Chrome oder den Finder.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Schnell senden an Favoriten-Ordner",
+                "text": "Heften Sie häufige Zielordner oder externe Laufwerke an und verschieben oder kopieren Sie abgelegte Dateien per Klick.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Federleicht in nativem Swift",
+                "text": "Kein Electron-Overhead — startet sofort und braucht im Hintergrund praktisch keine CPU.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Kein doppelter Speicherplatz",
+                "text": "DropShelf merkt sich nur sichere Verweise; das Leeren der Ablage löscht niemals Originaldateien.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "workflow",
+                "icon": "sparkles",
+                "title": "Kein Fenster-Jonglieren mehr",
+                "text": "Sie müssen keine zwei Finder-Fenster mehr nebeneinander ausrichten oder Vollbild-Apps verlassen.",
+                "bullets": [
+                  "Dateien aus beliebigen Ordnern kurz auf DropShelf parken",
+                  "In Vollbild-Mail, Browser, Slack oder Figma wechseln",
+                  "Den gesamten Stapel gemeinsam per Drag & Drop einfügen",
+                  "Ablage leeren, sobald Sie fertig sind — Originale bleiben unberührt"
+                ]
+              },
+              {
+                "anchor": "favorites",
+                "icon": "folder",
+                "title": "Per Klick an Favoriten-Ordner senden",
+                "text": "Ideal für wiederkehrende Ablageordner und externe SSDs: ein Klick genügt zum Verschieben oder Kopieren.",
+                "bullets": [
+                  "Lokale Ordner und externe Laufwerke als Schnell-senden-Ziele anheften",
+                  "Alle geparkten Dateien gemeinsam verschieben oder kopieren",
+                  "Erkennt angeschlossene externe Volumes automatisch und sicher",
+                  "In der OctoDesk Suite zusammen mit allen weiteren Tools enthalten"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu DropShelf",
+            "items": [
+              {
+                "question": "Bleibt DropShelf auch über Vollbild-Apps sichtbar?",
+                "answer": "Ja. Native macOS-NSPanel-Optionen halten die Ablage über allen Spaces und Vollbildfenstern verfügbar."
+              },
+              {
+                "question": "Werden meine Originaldateien beim Leeren gelöscht?",
+                "answer": "Nein. DropShelf hält nur Verweise; Ihre Dateien auf der Festplatte bleiben völlig unberührt."
+              },
+              {
+                "question": "Ist DropShelf eine Alternative zu Yoink oder Dropover?",
+                "answer": "Ja — mit schnellem nativem Swift, Mehrfach-Drag, Schnell-senden-Favoriten und Einmalkauf ohne Abo."
+              },
+              {
+                "question": "Ist DropShelf in OctoDesk enthalten?",
+                "answer": "Ja. OctoDesk Suite ($2.99) enthält DropShelf sowie Finder Ausschneiden, BulkRename, Exif View & Clean und DeskTidy."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsdedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xdsdecta",
+          "type": "cta",
+          "data": {
+            "title": "Drag & Drop über alle Spaces hinweg mühelos machen",
+            "text": "Laden Sie DropShelf by OctopusOn — immer sichtbare Datei-Ablage und Schnell-senden-Favoriten für macOS.",
+            "button_label": "DropShelf laden",
+            "action": "download",
+            "product": "dropshelf",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "estante-archivos-mac",
+      "title": "DropShelf by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Estante flotante siempre visible para macOS. Suelta archivos desde varias carpetas, cambia de Space o app a pantalla completa y arrastra todo de una vez.",
+      "seo_title": "Estante Flotante de Archivos Mac · Alternativa Yoink — DropShelf",
+      "seo_description": "Alternativa ligera a Yoink y Dropover para Mac ($0.99). Estante flotante de archivos sobre Spaces y pantalla completa con arrastre múltiple y atajo ⌃⌥S.",
+      "blocks": [
+        {
+          "id": "xdseshero",
+          "type": "hero",
+          "data": {
+            "badge": "App Pro Mac de OctopusOn · Pago Único $0.99 · Incluida en OctoDesk",
+            "badge_link": "/es/octodesk",
+            "title": "DropShelf",
+            "highlight": "Estante de Archivos Mac",
+            "subtitle": "Deja de hacer malabares con ventanas de Finder al arrastrar archivos entre Spaces o apps a pantalla completa. Abre el estante siempre visible con ⌃⌥S, reúne archivos y arrástralos todos de golpe.",
+            "product": "dropshelf",
+            "download_label": "Descargar para macOS",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite ($2.99)",
+            "secondary_link": "/es/octodesk",
+            "note": "macOS 14+ · Atajo global ⌃⌥S · Spaces y Pantalla Completa · Arrastre múltiple",
+            "visual": "screenshot",
+            "image": "@media:screenshot-dropshelf",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdsesformats",
+          "type": "formats",
+          "data": {
+            "title": "Arrastrar y soltar sin fricciones en Mac",
+            "items": [
+              "Siempre Visible (NSPanel)",
+              "Todos los Spaces",
+              "Atajo Global ⌃⌥S",
+              "Arrastre Múltiple",
+              "Envío Rápido a Favoritos",
+              "Swift Nativo"
+            ]
+          }
+        },
+        {
+          "id": "xdsesfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "La forma más cómoda de mover archivos en Mac",
+            "title": "Reúne archivos de cinco carpetas y suéltalos en un solo gesto",
+            "subtitle": "Siempre listo para adjuntos de correo, subidas a Slack o navegador y organización rápida sin ocupar espacio.",
+            "items": [
+              {
+                "icon": "sparkles",
+                "title": "Visible en Spaces y Pantalla Completa",
+                "text": "Construido con NSPanel nativo para acompañarte al instante al cambiar de escritorio virtual o app a pantalla completa.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Abre o Oculta al Instante con ⌃⌥S",
+                "text": "Invoca el estante desde cualquier aplicación con un atajo global y ocúltalo cuando no lo necesites.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Arrastre Múltiple Nativo",
+                "text": "Junta imágenes, PDFs y archivos de distintas carpetas y arrastra todo el bloque a Mail, Slack, Chrome o Finder.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Envío Rápido a Carpetas Favoritas",
+                "text": "Fija tus carpetas de proyecto o discos externos frecuentes y mueve o copia todo el estante con un solo clic.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Ligero y 100 % Nativo en Swift",
+                "text": "Sin Electron. Se abre al instante y apenas consume memoria ni CPU en segundo plano.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "No Duplica Tus Archivos",
+                "text": "Solo guarda referencias seguras sin gastar disco; vaciar el estante nunca elimina tus archivos originales.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "workflow",
+                "icon": "sparkles",
+                "title": "Adiós a las acrobacias con ventanas de Finder",
+                "text": "No vuelvas a acomodar dos ventanas en paralelo ni a salir de apps a pantalla completa solo para adjuntar varios archivos.",
+                "bullets": [
+                  "Suelta archivos de cualquier carpeta sobre DropShelf como zona temporal",
+                  "Cambia a tu navegador, Mail, Slack o Figma a pantalla completa",
+                  "Arrastra todos los archivos juntos en un solo movimiento nativo",
+                  "Vacía el estante al terminar sin afectar los archivos originales"
+                ]
+              },
+              {
+                "anchor": "favorites",
+                "icon": "folder",
+                "title": "Envío Rápido a tus carpetas frecuentes en un clic",
+                "text": "Si guardas documentos en las mismas carpetas o SSD externos cada día, la barra de Envío Rápido ahorra docenas de clics.",
+                "bullets": [
+                  "Fija carpetas locales y discos externos como destinos de Envío Rápido",
+                  "Mueve o copia todos los archivos del estante en un solo clic",
+                  "Detecta volúmenes externos montados de forma segura en Sandbox",
+                  "También incluida en OctoDesk Suite junto a todas las herramientas Mac"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre DropShelf",
+            "items": [
+              {
+                "question": "¿DropShelf flota de verdad sobre apps a pantalla completa?",
+                "answer": "Sí. Usa paneles nativos de macOS para mantenerse accesible sobre todos los Spaces y ventanas a pantalla completa."
+              },
+              {
+                "question": "¿Si quito un archivo del estante se borra del disco?",
+                "answer": "No. DropShelf solo guarda referencias; limpiar el estante nunca borra ni modifica tus archivos originales."
+              },
+              {
+                "question": "¿Sirve como alternativa a Yoink o Dropover?",
+                "answer": "Sí, ofrece la misma fluidez al arrastrar entre Spaces con velocidad nativa Swift, Envío Rápido y pago único."
+              },
+              {
+                "question": "¿Está DropShelf incluido en OctoDesk Suite?",
+                "answer": "Sí. OctoDesk Suite ($2.99) incluye DropShelf más Cortar/Pegar en Finder, BulkRename, Exif View & Clean y DeskTidy."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdsesdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xdsescta",
+          "type": "cta",
+          "data": {
+            "title": "Haz que arrastrar archivos en Mac sea sin esfuerzo",
+            "text": "Descarga DropShelf by OctopusOn: estante flotante siempre visible, arrastre múltiple y Envío Rápido para macOS.",
+            "button_label": "Descargar DropShelf",
+            "action": "download",
+            "product": "dropshelf",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}

@@ -294,6 +294,83 @@ html:has(.product-ground[data-product="platform"]) {
   --surface-raised: rgba(11, 26, 58, 0.94);
 }
 
+[data-product="octodesk"],
+html:has(.product-ground[data-product="octodesk"]) {
+  --ground-1: #7c2d12;
+  --ground-2: #581c0c;
+  --ground-3: #2a0d06;
+  --bg: #2a0d06;
+  --product: #fdba74;
+  --product-soft: rgba(253, 186, 116, 0.16);
+  --surface-raised: rgba(42, 13, 6, 0.94);
+}
+
+[data-product="cutpaste"],
+html:has(.product-ground[data-product="cutpaste"]) {
+  --ground-1: #7f1d2e;
+  --ground-2: #591120;
+  --ground-3: #290710;
+  --bg: #290710;
+  --product: #fda4af;
+  --product-soft: rgba(253, 164, 175, 0.16);
+  --surface-raised: rgba(41, 7, 16, 0.94);
+}
+
+[data-product="exifclean"],
+html:has(.product-ground[data-product="exifclean"]) {
+  --ground-1: #0f5c4e;
+  --ground-2: #0a423a;
+  --ground-3: #052623;
+  --bg: #052623;
+  --product: #5eead4;
+  --product-soft: rgba(94, 234, 212, 0.16);
+  --surface-raised: rgba(5, 38, 35, 0.94);
+}
+
+[data-product="desktidy"],
+html:has(.product-ground[data-product="desktidy"]) {
+  --ground-1: #701a4b;
+  --ground-2: #4e1237;
+  --ground-3: #29091e;
+  --bg: #29091e;
+  --product: #fda4af;
+  --product-soft: rgba(253, 164, 175, 0.16);
+  --surface-raised: rgba(41, 9, 30, 0.94);
+}
+
+[data-product="bulkrename"],
+html:has(.product-ground[data-product="bulkrename"]) {
+  --ground-1: #2e348a;
+  --ground-2: #1f2464;
+  --ground-3: #101338;
+  --bg: #101338;
+  --product: #93c5fd;
+  --product-soft: rgba(147, 197, 253, 0.16);
+  --surface-raised: rgba(16, 19, 56, 0.94);
+}
+
+[data-product="dropshelf"],
+html:has(.product-ground[data-product="dropshelf"]) {
+  --ground-1: #0e4f73;
+  --ground-2: #0a3854;
+  --ground-3: #051e30;
+  --bg: #051e30;
+  --product: #67e8f9;
+  --product-soft: rgba(103, 232, 249, 0.16);
+  --surface-raised: rgba(5, 30, 48, 0.94);
+}
+
+[data-product="octoview"],
+html:has(.product-ground[data-product="octoview"]) {
+  --ground-1: #2b2278;
+  --ground-2: #1c1654;
+  --ground-3: #0d0a2b;
+  --bg: #0d0a2b;
+  --product: #93c5fd;
+  --product-soft: rgba(147, 197, 253, 0.16);
+  --surface-raised: rgba(13, 10, 43, 0.94);
+}
+
 .header {
   background: color-mix(in srgb, var(--ground-3) 62%, transparent);
 }

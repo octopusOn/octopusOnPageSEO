@@ -93,7 +93,7 @@ type Classified = Pick<ReleaseAsset, "kind" | "platform" | "arch" | "offline" | 
 /** `octopuson-serp-serp-v0.1.0-aarch64-apple-darwin.tar.gz`: any product's command-line archive
  * (also the `snx-*` archives of releases made before the rename). */
 const CLI_ARCHIVE = new RegExp(
-  `^(?:${[...products.map((product) => product.cli), "snx-(?:log|spider|serp|kw|finder)"].join("|")})-.*?((?:x86_64|aarch64|i686)-[a-z0-9_]+-[a-z0-9_]+(?:-[a-z0-9_]+)?)\\.(?:tar\\.gz|zip)$`,
+  `^(?:${[...products.map((product) => product.cli).filter(Boolean), "snx-(?:log|spider|serp|kw|finder)"].join("|")})-.*?((?:x86_64|aarch64|i686)-[a-z0-9_]+-[a-z0-9_]+(?:-[a-z0-9_]+)?)\\.(?:tar\\.gz|zip)$`,
 );
 
 /** Platform, kind and architecture of a release file; `null` for signatures, updater bundles

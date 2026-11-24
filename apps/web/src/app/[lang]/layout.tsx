@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import "@octopusseo/design/tokens.css";
 import "../globals.css";
 import "@/components/blocks/blocks.css";
+import "@/components/ecosystem.css";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProgramIconDefs } from "@/components/ProgramIcon";

@@ -5,6 +5,8 @@
 export const en = {
   nav: {
     programs: "Programs",
+    ecosystem: "Ecosystem",
+    credits: "Credits",
     star: "Star",
     starLabel: "Star OctopusOn SEO on GitHub",
     download: "Download",
@@ -218,6 +220,8 @@ export const en = {
   },
   common: {
     freeOpenSource: "100% free · open source",
+    freeMacApp: "Free · macOS",
+    proMacApp: "Pro · macOS",
     copy: "Copy",
     copied: "Copied",
     learnMore: "Learn more",

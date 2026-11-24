@@ -1,0 +1,690 @@
+{
+  "key": "octodesk",
+  "type": "product",
+  "product": "octodesk",
+  "icon": "layers",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "octodesk",
+      "title": "OctoDesk by OctopusOn",
+      "nav_title": null,
+      "excerpt": "macOS Finder sağ tık kes/yapıştır, EXIF & GPS temizleyici, masaüstü düzenleyici, toplu dosya adlandırma ve yüzer dosya rafı tek yerel uygulamada.",
+      "seo_title": "Mac Finder Eklentisi & Dosya Araçları Paketi ($2.99) — OctoDesk",
+      "seo_description": "Mac Finder sağ tık Kes/Yapıştır, EXIF & GPS görüntüleme/silme, otomatik masaüstü düzenleme, toplu dosya adlandırma ve yüzer raf tek pakette ($2.99).",
+      "blocks": [
+        {
+          "id": "xodtrhero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Mac Suite · Hepsi Bir Arada · Tek Seferlik $2.99",
+            "badge_link": "/tr/indir",
+            "title": "OctoDesk",
+            "highlight": "Mac Finder & Dosya Paketi",
+            "subtitle": "Mac Finder'a gerçek Kes/Yapıştır, yeni dosya şablonları, EXIF & GPS temizleyici, toplu görsel dönüştürücü, akıllı masaüstü düzenleyici, Regex toplu yeniden adlandırma ve her zaman üstte kalan yüzer dosya rafı ekleyen yerli Swift uygulaması.",
+            "product": "octodesk",
+            "download_label": "macOS için indir",
+            "primary_link": "",
+            "secondary_label": "Ücretsiz Exif View & Clean",
+            "secondary_link": "/tr/exif-goruntuleme-temizleme",
+            "note": "macOS 14+ · Apple Silicon & Intel · %100 yerel & çevrimdışı · Abonelik yok",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octodesk",
+            "code": ""
+          }
+        },
+        {
+          "id": "xodtrformats",
+          "type": "formats",
+          "data": {
+            "title": "Tek pakette 7 yerel macOS modülü",
+            "items": [
+              "Finder Sağ Tık Kes/Yapıştır",
+              "Hızlı Gönder Favorileri",
+              "Yüzer Dosya Rafı (⌃⌥S)",
+              "EXIF & GPS Temizleyici",
+              "Görsel Dönüştürücü & PDF",
+              "Toplu Yeniden Adlandırma",
+              "Masaüstü Düzenleyici"
+            ]
+          }
+        },
+        {
+          "id": "xodtrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Finder'ın eksik parçaları",
+            "title": "Beş bağımsız OctopusOn aracının tamamı + Finder entegrasyonu",
+            "subtitle": "Tek bir hafif macOS uygulaması ve yerel Finder Sync eklentisi ile tüm günlük dosya iş akışlarını hızlandırın.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "Gerçek Kes, Yapıştır ve Yeni Dosya",
+                "text": "Finder sağ tık menüsünden doğrudan Kes, Yapıştır, Yeni Dosya şablonları (Markdown, JSON, Swift, Word, Excel) oluşturun ve dosya yolunu kopyalayın.",
+                "link": "/tr/cutpaste-pro"
+              },
+              {
+                "icon": "shield-check",
+                "title": "EXIF & GPS İnceleyici ve Temizleyici",
+                "text": "Fotoğrafların GPS koordinatlarını gömülü haritada görün; kamera, lens, tarih ve konum bilgilerini kalite kaybı olmadan tek tıkla silin.",
+                "link": "/tr/exif-goruntuleme-temizleme"
+              },
+              {
+                "icon": "folder",
+                "title": "Akıllı Masaüstü ve Klasör Düzenleyici",
+                "text": "Dağınık Masaüstü ve İndirilenler klasörünü 37 dilde yerel klasör isimleriyle Görseller, Belgeler, Arşivler olarak ayırın ve tek tıkla geri alın.",
+                "link": "/tr/masaustu-duzenleyici"
+              },
+              {
+                "icon": "file-text",
+                "title": "Toplu Yeniden Adlandırma Stüdyosu",
+                "text": "Regex bul/değiştir, Türkçe SEO slug dönüştürme, EXIF çekim tarihi öneki ve sıralı numaralandırmayı canlı önizleme ile uygulayın.",
+                "link": "/tr/toplu-dosya-adlandirma"
+              },
+              {
+                "icon": "sparkles",
+                "title": "Yüzer Dosya Rafı ve Hızlı Gönder",
+                "text": "⌃⌥S ile tüm Masaüstleri ve tam ekran uygulamaların üzerinde kalan dosya rafına dosya bırakın; favori klasörlere tek tıkla taşıyın veya kopyalayın.",
+                "link": "/tr/yuzer-dosya-rafi"
+              },
+              {
+                "icon": "lock",
+                "title": "%100 Yerel ve Sandbox Güvenli",
+                "text": "Hiçbir dosyanız, fotoğrafınız veya klasör yapınız buluta gönderilmez. Apple App Sandbox sınırları içinde yalnızca izin verdiğiniz klasörlerde çalışır.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodtrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "finder",
+                "icon": "zap",
+                "title": "Finder sağ tık menüsünü gerçek bir üretkenlik merkezine dönüştürün",
+                "text": "macOS Finder'ın yıllardır eksik bıraktığı Kes/Yapıştır, Yeni Dosya oluşturma, klasörü Terminal veya VS Code'da açma ve Masaüstünü tek tıkla düzenleme özellikleri doğrudan sağ tık menüsünde.",
+                "bullets": [
+                  "Doğrudan Finder içinden Kes, Kopyala, Yapıştır ve Taşı desteği",
+                  "Hızlı Gönder alt menüsü ile favori klasörlerinize veya harici disklere tek tıkla aktarım",
+                  "Özelleştirilebilir Yeni Dosya şablonları ve dosya yolu / içerik kopyalama",
+                  "37 dilde tam yerel arayüz ve otomatik oturum açılışında başlatma"
+                ]
+              },
+              {
+                "anchor": "suite",
+                "icon": "layers",
+                "title": "Tek uygulama, dört uzman araç",
+                "text": "OctopusOn'un bağımsız Mac uygulamaları olan Exif View & Clean, DeskTidy, BulkRename ve DropShelf'in tüm yetenekleri OctoDesk içinde bir arada çalışır.",
+                "bullets": [
+                  "Görselleri topluca WebP, PNG, JPEG, HEIC, TIFF formatlarına dönüştürme ve boyutlandırma",
+                  "Seçili fotoğraf ve belgeleri tek tıkla tek bir PDF dosyasında birleştirme",
+                  "İki fazlı atomik toplu yeniden adlandırma ve çakışma önleme garantisi",
+                  "Her işlem için tek tıkla güvenli Geri Al (Undo) geçmişi"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodtrfaq",
+          "type": "faq",
+          "data": {
+            "title": "OctoDesk hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "OctoDesk ile bağımsız OctopusOn Mac uygulamaları arasındaki fark nedir?",
+                "answer": "Exif View & Clean ve DeskTidy tamamen ücretsiz bağımsız araçlardır; BulkRename ve DropShelf ayrı Pro araçlarıdır. OctoDesk ise dördünün tamamını artı Finder sağ tık Kes/Yapıştır, Yeni Dosya ve Hızlı Gönder eklentisini tek uygulamada birleştirir."
+              },
+              {
+                "question": "Abonelik var mı?",
+                "answer": "Hayır. OctoDesk tek seferlik lisansla sunulur; aylık veya yıllık abonelik ücreti yoktur."
+              },
+              {
+                "question": "Dosyalarım internete yükleniyor mu?",
+                "answer": "Hayır. Tüm EXIF temizleme, görsel dönüştürme, toplu adlandırma ve klasör düzenleme işlemleri %100 Mac'inizde çevrimdışı gerçekleşir. İnternet yalnızca EXIF GPS harita önizlemesini açtığınızda kullanılır."
+              },
+              {
+                "question": "Hangi macOS sürümleri destekleniyor?",
+                "answer": "macOS 14 Sonoma ve üzeri tüm Apple Silicon (M1–M4) ve Intel Mac bilgisayarlarda yerel olarak çalışır."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodtrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xodtrcta",
+          "type": "cta",
+          "data": {
+            "title": "Mac Finder deneyiminizi bugün hızlandırın",
+            "text": "OctoDesk'i indirin; Finder sağ tık, EXIF temizleme, masaüstü düzenleme, toplu adlandırma ve yüzer raf tek çatı altında elinizin altında olsun.",
+            "button_label": "OctoDesk'i indir",
+            "action": "download",
+            "product": "octodesk",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "octodesk",
+      "title": "OctoDesk by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Native macOS Finder Cut & Paste, EXIF/GPS cleaner, smart Desktop organizer, Regex batch renamer, and floating Drop Shelf in one fast app.",
+      "seo_title": "All-in-One Mac Finder Extension & File Toolkit ($2.99) — OctoDesk",
+      "seo_description": "Best Mac Finder extension & file manager suite: Cut & Paste, EXIF viewer/cleaner, auto Desktop organizer, Regex batch renamer & floating Drop Shelf ($2.99).",
+      "blocks": [
+        {
+          "id": "xodenhero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Mac Suite · All-in-One · One-Time $2.99",
+            "badge_link": "/en/download",
+            "title": "OctoDesk",
+            "highlight": "Mac Finder & File Toolkit",
+            "subtitle": "Supercharge macOS Finder with native Cut & Paste, New File templates, an EXIF & GPS cleaner with map preview, batch image converter & PDF merger, smart Desktop organizer, Regex batch renamer, and an always-on-top Drop Shelf.",
+            "product": "octodesk",
+            "download_label": "Download for macOS",
+            "primary_link": "",
+            "secondary_label": "Free Exif View & Clean",
+            "secondary_link": "/en/exif-viewer-cleaner-mac",
+            "note": "macOS 14+ · Apple Silicon & Intel · 100% local & offline · No subscription",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octodesk",
+            "code": ""
+          }
+        },
+        {
+          "id": "xodenformats",
+          "type": "formats",
+          "data": {
+            "title": "7 native macOS file tools in one bundle",
+            "items": [
+              "Finder Cut & Paste",
+              "Quick Send Favorites",
+              "Floating Drop Shelf (⌃⌥S)",
+              "EXIF & GPS Cleaner",
+              "Image Converter & PDF",
+              "Regex Batch Renamer",
+              "Smart Desktop Organizer"
+            ]
+          }
+        },
+        {
+          "id": "xodenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Everything Finder is missing",
+            "title": "All five OctopusOn Mac utilities plus native Finder Sync",
+            "subtitle": "Built in pure Swift & SwiftUI for instant launch, tiny memory footprint, and Apple App Sandbox security.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "True Finder Cut, Paste & New File",
+                "text": "Right-click anywhere in Finder to Cut, Paste, create Markdown/JSON/Code/Office files, copy full paths, or open folders in Terminal and VS Code.",
+                "link": "/en/cutpaste-pro"
+              },
+              {
+                "icon": "shield-check",
+                "title": "EXIF & GPS Viewer and Cleaner",
+                "text": "Inspect GPS coordinates on an interactive map and strip camera, lens, serial, and location metadata losslessly in one click.",
+                "link": "/en/exif-viewer-cleaner-mac"
+              },
+              {
+                "icon": "folder",
+                "title": "Smart Desktop & Folder Organizer",
+                "text": "Sort cluttered Desktop and Downloads folders into Images, Documents, Archives, Video & Audio using 37 localized folder names with 1-click Undo.",
+                "link": "/en/desktop-organizer-mac"
+              },
+              {
+                "icon": "file-text",
+                "title": "Batch Rename Studio",
+                "text": "Rename hundreds of files using Regex find & replace, SEO-friendly slugs, EXIF photo date prefixes, and sequential counters with live conflict preview.",
+                "link": "/en/batch-rename-mac"
+              },
+              {
+                "icon": "sparkles",
+                "title": "Floating Drop Shelf & Quick Send",
+                "text": "Summon an always-on-top file shelf across Spaces and full-screen apps with ⌃⌥S, or send items to pinned favorite folders in one click.",
+                "link": "/en/drop-shelf-mac"
+              },
+              {
+                "icon": "lock",
+                "title": "100% Local & Privacy-First",
+                "text": "Your files never leave your Mac. Operates strictly inside Apple App Sandbox with explicit user-granted folder access and zero telemetry.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "finder",
+                "icon": "zap",
+                "title": "Turn Finder's right-click menu into a real productivity hub",
+                "text": "Stop wrestling with awkward macOS shortcuts or switching between five tiny menu bar apps. Every daily file action lives right inside Finder's context menu.",
+                "bullets": [
+                  "Native Cut, Copy, Paste, and Move directly from Finder's right-click menu",
+                  "Quick Send submenu to move or copy selections to pinned folders and external drives",
+                  "Customizable New File templates and instant path or file-content copy",
+                  "Localized in 37 languages with optional silent launch at login"
+                ]
+              },
+              {
+                "anchor": "suite",
+                "icon": "layers",
+                "title": "One suite, four specialist studios included",
+                "text": "OctoDesk includes the full feature set of Exif View & Clean, DeskTidy, BulkRename, and DropShelf under a single unified Swift codebase.",
+                "bullets": [
+                  "Batch convert and resize JPEG, PNG, WebP, HEIC, and TIFF images locally",
+                  "Merge selected images and documents into a single clean PDF in one click",
+                  "Two-phase atomic batch renaming prevents collisions and partial failures",
+                  "Built-in 1-click Undo history for both Desktop organizing and batch renames"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about OctoDesk",
+            "items": [
+              {
+                "question": "How does OctoDesk relate to Exif View & Clean, DeskTidy, BulkRename, and DropShelf?",
+                "answer": "Exif View & Clean and DeskTidy are free standalone apps, while BulkRename and DropShelf are standalone Pro tools. OctoDesk bundles all four plus the Finder Sync Cut/Paste, New File, and Quick Send extension in one app."
+              },
+              {
+                "question": "Is there a monthly subscription?",
+                "answer": "No. OctoDesk is a one-time purchase with no recurring subscription fees."
+              },
+              {
+                "question": "Are my files uploaded to any cloud server?",
+                "answer": "Never. Every file operation runs 100% locally on your Mac. Network access is only used if you view a photo's GPS pin on the embedded map."
+              },
+              {
+                "question": "Which macOS versions are supported?",
+                "answer": "OctoDesk runs natively on macOS 14 Sonoma and newer across both Apple Silicon (M1–M4) and Intel Macs."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xodencta",
+          "type": "cta",
+          "data": {
+            "title": "Upgrade your Mac Finder workflow today",
+            "text": "Get OctoDesk by OctopusOn — Finder Cut & Paste, EXIF cleaning, Desktop organizing, Regex batch renaming, and floating Drop Shelf in one native app.",
+            "button_label": "Download OctoDesk",
+            "action": "download",
+            "product": "octodesk",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "octodesk",
+      "title": "OctoDesk by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Ausschneiden im Mac Finder, EXIF- & GPS-Cleaner, Schreibtisch-Sortierer, Regex-Stapel-Umbenennen und schwebende Datei-Ablage in einer nativen macOS-App.",
+      "seo_title": "Mac Finder Erweiterung & Datei-Suite ($2.99) — OctoDesk",
+      "seo_description": "Mac Finder Erweiterung mit Ausschneiden & Einfügen, EXIF-Viewer/Cleaner, Schreibtisch-Sortierer, Stapel-Umbenennen per Regex und Datei-Ablage ($2.99).",
+      "blocks": [
+        {
+          "id": "xoddehero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Mac Suite · Alles in einer App · Einmalig $2.99",
+            "badge_link": "/de/download",
+            "title": "OctoDesk",
+            "highlight": "Mac Finder & Datei-Suite",
+            "subtitle": "Erweitert den macOS Finder um echtes Ausschneiden/Einfügen, Neue-Datei-Vorlagen, EXIF- & GPS-Cleaner mit Kartenansicht, Bildkonverter, Schreibtisch-Sortierer, Regex-Stapel-Umbenennung und schwebende Datei-Ablage.",
+            "product": "octodesk",
+            "download_label": "Für macOS laden",
+            "primary_link": "",
+            "secondary_label": "Gratis Exif View & Clean",
+            "secondary_link": "/de/exif-viewer-cleaner-mac",
+            "note": "macOS 14+ · Apple Silicon & Intel · 100 % lokal & offline · Kein Abo",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octodesk",
+            "code": ""
+          }
+        },
+        {
+          "id": "xoddeformats",
+          "type": "formats",
+          "data": {
+            "title": "7 native macOS-Werkzeuge in einem Paket",
+            "items": [
+              "Finder Ausschneiden",
+              "Schnell senden Favoriten",
+              "Datei-Ablage (⌃⌥S)",
+              "EXIF- & GPS-Cleaner",
+              "Bildkonverter & PDF",
+              "Regex Stapel-Umbenennen",
+              "Schreibtisch-Sortierer"
+            ]
+          }
+        },
+        {
+          "id": "xoddefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Was dem Finder fehlt",
+            "title": "Alle fünf OctopusOn Mac-Tools plus native Finder-Integration",
+            "subtitle": "Reines Swift & SwiftUI für sofortigen Start, minimalen Speicherverbrauch und Apple App-Sandbox-Sicherheit.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "Echtes Ausschneiden & Neue Datei im Finder",
+                "text": "Per Rechtsklick direkt ausschneiden, einfügen, neue Markdown-/JSON-/Code-Dateien erstellen, Dateipfade kopieren oder im Terminal öffnen.",
+                "link": "/de/cutpaste-pro"
+              },
+              {
+                "icon": "shield-check",
+                "title": "EXIF- & GPS-Viewer und Cleaner",
+                "text": "GPS-Koordinaten auf der Karte prüfen und Kamera-, Objektiv- und Standort-Metadaten verlustfrei mit einem Klick entfernen.",
+                "link": "/de/exif-viewer-cleaner-mac"
+              },
+              {
+                "icon": "folder",
+                "title": "Intelligenter Schreibtisch-Sortierer",
+                "text": "Schreibtisch und Downloads in 37 Sprachen nach Bildern, Dokumenten, Archiven und Videos sortieren — inklusive 1-Klick-Rückgängig.",
+                "link": "/de/schreibtisch-ordnen-mac"
+              },
+              {
+                "icon": "file-text",
+                "title": "Stapel-Umbenennungs-Studio",
+                "text": "Hunderte Dateien per Regex, SEO-Slug, EXIF-Aufnahmedatum und Zähler mit Live-Vorschau und Konfliktprüfung umbenennen.",
+                "link": "/de/stapel-umbenennen-mac"
+              },
+              {
+                "icon": "sparkles",
+                "title": "Schwebende Datei-Ablage & Schnell senden",
+                "text": "Mit ⌃⌥S über allen Spaces und Vollbild-Apps Dateien parken oder direkt an angeheftete Favoriten-Ordner senden.",
+                "link": "/de/datei-ablage-mac"
+              },
+              {
+                "icon": "lock",
+                "title": "100 % Lokal & Datenschutzfreundlich",
+                "text": "Keine Cloud-Uploads, kein Tracking. Alle Dateivorgänge laufen vollständig lokal innerhalb der macOS-Sandbox.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xoddesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "finder",
+                "icon": "zap",
+                "title": "Das Finder-Kontextmenü als echte Produktivitätszentrale",
+                "text": "Schluss mit umständlichen Tastenkürzeln und fünf separaten Menüleisten-Tools: Alle täglichen Dateiaktionen sitzen direkt im Finder-Rechtsklick.",
+                "bullets": [
+                  "Natives Ausschneiden, Kopieren, Einfügen und Verschieben direkt im Finder",
+                  "Schnell-senden-Untermenü für Favoriten-Ordner und externe Laufwerke",
+                  "Anpassbare Dateivorlagen und sofortiges Kopieren von Pfaden",
+                  "Komplett in 37 Sprachen lokalisiert mit optionalem Autostart"
+                ]
+              },
+              {
+                "anchor": "suite",
+                "icon": "layers",
+                "title": "Eine Suite, vier spezialisierte Studios inklusive",
+                "text": "OctoDesk bündelt Exif View & Clean, DeskTidy, BulkRename und DropShelf auf einer gemeinsamen, schnellen Swift-Codebasis.",
+                "bullets": [
+                  "Bilder stapelweise in WebP, PNG, JPEG, HEIC und TIFF konvertieren und skalieren",
+                  "Ausgewählte Bilder mit einem Klick zu einer kompakten PDF zusammenführen",
+                  "Zweistufiges atomares Umbenennen verhindert Namenskonflikte zuverlässig",
+                  "Integriertes 1-Klick-Rückgängig für Ordnen und Umbenennen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xoddefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu OctoDesk",
+            "items": [
+              {
+                "question": "Was unterscheidet OctoDesk von den Einzel-Apps?",
+                "answer": "Exif View & Clean und DeskTidy sind kostenlose Einzel-Apps; BulkRename und DropShelf sind fokussierte Pro-Tools. OctoDesk vereint alle vier plus Finder Ausschneiden/Einfügen, Neue Datei und Schnell senden in einer App."
+              },
+              {
+                "question": "Gibt es ein Abo?",
+                "answer": "Nein. OctoDesk wird als Einmalkauf ohne laufende Abokosten angeboten."
+              },
+              {
+                "question": "Werden Dateien hochgeladen?",
+                "answer": "Niemals. Sämtliche Verarbeitung erfolgt lokal auf Ihrem Mac; eine Internetverbindung wird nur für die optionale GPS-Kartenansicht genutzt."
+              },
+              {
+                "question": "Welche macOS-Versionen werden unterstützt?",
+                "answer": "macOS 14 Sonoma und neuer auf Apple Silicon (M1–M4) sowie Intel-Macs."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xoddedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xoddecta",
+          "type": "cta",
+          "data": {
+            "title": "Mac-Finder-Workflow jetzt beschleunigen",
+            "text": "Holen Sie sich OctoDesk by OctopusOn — Ausschneiden, EXIF-Cleaner, Schreibtisch-Sortierer, Stapel-Umbenennen und Datei-Ablage in einer App.",
+            "button_label": "OctoDesk laden",
+            "action": "download",
+            "product": "octodesk",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "octodesk",
+      "title": "OctoDesk by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Cortar y pegar en Mac Finder, limpiador EXIF/GPS, organizador de escritorio, renombrado por lotes con Regex y estante flotante en una sola app nativa.",
+      "seo_title": "Extensión Mac Finder y Suite de Archivos ($2.99) — OctoDesk",
+      "seo_description": "Extensión todo en uno para Mac Finder: Cortar y Pegar, visor/limpiador EXIF y GPS, organizar escritorio, renombrar por lotes y estante flotante ($2.99).",
+      "blocks": [
+        {
+          "id": "xodeshero",
+          "type": "hero",
+          "data": {
+            "badge": "OctopusOn Mac Suite · Todo en Uno · Pago Único $2.99",
+            "badge_link": "/es/descargas",
+            "title": "OctoDesk",
+            "highlight": "Extensión Mac Finder",
+            "subtitle": "Potencia el Finder de macOS con Cortar/Pegar real, plantillas de Nuevo Archivo, limpiador EXIF y GPS con mapa, conversor de imágenes a WebP/PDF, organizador de Escritorio, renombrado Regex y estante flotante.",
+            "product": "octodesk",
+            "download_label": "Descargar para macOS",
+            "primary_link": "",
+            "secondary_label": "Exif View & Clean Gratis",
+            "secondary_link": "/es/ver-limpiar-exif-mac",
+            "note": "macOS 14+ · Apple Silicon e Intel · 100 % local y sin conexión · Sin suscripción",
+            "visual": "screenshot",
+            "image": "@media:screenshot-octodesk",
+            "code": ""
+          }
+        },
+        {
+          "id": "xodesformats",
+          "type": "formats",
+          "data": {
+            "title": "7 herramientas nativas de macOS en una sola app",
+            "items": [
+              "Cortar y Pegar en Finder",
+              "Envío Rápido a Favoritos",
+              "Estante Flotante (⌃⌥S)",
+              "Limpiador EXIF y GPS",
+              "Conversor Imagen y PDF",
+              "Renombrar con Regex",
+              "Organizador de Escritorio"
+            ]
+          }
+        },
+        {
+          "id": "xodesfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Todo lo que le falta al Finder",
+            "title": "Las cinco apps de OctopusOn Mac más extensión nativa de Finder",
+            "subtitle": "Desarrollada en Swift puro y SwiftUI para abrirse al instante, consumir poca memoria y cumplir con Apple App Sandbox.",
+            "items": [
+              {
+                "icon": "zap",
+                "title": "Cortar, Pegar y Nuevo Archivo en Finder",
+                "text": "Haz clic derecho en Finder para cortar, pegar, crear archivos Markdown/JSON/Código, copiar rutas completas o abrir en Terminal y VS Code.",
+                "link": "/es/cutpaste-pro"
+              },
+              {
+                "icon": "shield-check",
+                "title": "Visor y Limpiador EXIF y GPS",
+                "text": "Revisa la ubicación GPS en un mapa interactivo y borra metadatos de cámara, lente y fecha sin perder calidad con un clic.",
+                "link": "/es/ver-limpiar-exif-mac"
+              },
+              {
+                "icon": "folder",
+                "title": "Organizador Inteligente de Escritorio",
+                "text": "Clasifica tu Escritorio y Descargas en Imágenes, Documentos, Archivos y Videos en 37 idiomas con deshacer en 1 clic.",
+                "link": "/es/organizar-escritorio-mac"
+              },
+              {
+                "icon": "file-text",
+                "title": "Estudio de Renombrado por Lotes",
+                "text": "Renombra cientos de archivos con Regex, slugs SEO, fechas EXIF y numeración secuencial con vista previa en vivo.",
+                "link": "/es/renombrar-lotes-mac"
+              },
+              {
+                "icon": "sparkles",
+                "title": "Estante Flotante y Envío Rápido",
+                "text": "Abre el estante siempre visible con ⌃⌥S entre Spaces y apps a pantalla completa, o envía archivos a carpetas favoritas en un clic.",
+                "link": "/es/estante-archivos-mac"
+              },
+              {
+                "icon": "lock",
+                "title": "100 % Local y Privado",
+                "text": "Tus archivos nunca salen de tu Mac. Funciona dentro del Sandbox de macOS sin telemetría ni cargas a la nube.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "finder",
+                "icon": "zap",
+                "title": "Convierte el clic derecho de Finder en tu centro de productividad",
+                "text": "Olvida los atajos incómodos y las cinco utilidades separadas en la barra de menú: cada acción diaria vive directamente en el menú contextual de Finder.",
+                "bullets": [
+                  "Cortar, Copiar, Pegar y Mover de forma nativa desde el clic derecho",
+                  "Submenú Envío Rápido hacia tus carpetas favoritas y discos externos",
+                  "Plantillas personalizables de Nuevo Archivo y copia de rutas",
+                  "Traducida a 37 idiomas con inicio automático opcional"
+                ]
+              },
+              {
+                "anchor": "suite",
+                "icon": "layers",
+                "title": "Una sola suite con cuatro estudios incluidos",
+                "text": "OctoDesk reúne todas las funciones de Exif View & Clean, DeskTidy, BulkRename y DropShelf en una base de código Swift unificada.",
+                "bullets": [
+                  "Convierte y redimensiona lotes de JPEG, PNG, WebP, HEIC y TIFF localmente",
+                  "Une varias fotos e imágenes en un solo PDF limpio con un clic",
+                  "Renombrado atómico en dos fases para evitar colisiones de nombres",
+                  "Historial de Deshacer en 1 clic para organización y renombrado"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre OctoDesk",
+            "items": [
+              {
+                "question": "¿Cuál es la diferencia entre OctoDesk y las apps individuales?",
+                "answer": "Exif View & Clean y DeskTidy son gratuitas e independientes; BulkRename y DropShelf son utilidades Pro individuales. OctoDesk incluye las cuatro además de Cortar/Pegar, Nuevo Archivo y Envío Rápido en Finder."
+              },
+              {
+                "question": "¿Requiere suscripción mensual?",
+                "answer": "No. OctoDesk es una licencia de pago único sin suscripciones."
+              },
+              {
+                "question": "¿Se suben mis archivos a internet?",
+                "answer": "Nunca. Todo se procesa al 100 % en tu Mac; solo se usa conexión si abres el mapa GPS dentro del visor EXIF."
+              },
+              {
+                "question": "¿Qué versiones de macOS son compatibles?",
+                "answer": "macOS 14 Sonoma o superior en Mac con Apple Silicon (M1–M4) e Intel."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xodesdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xodescta",
+          "type": "cta",
+          "data": {
+            "title": "Mejora tu flujo de trabajo en Mac Finder hoy",
+            "text": "Descarga OctoDesk by OctopusOn y ten Cortar/Pegar, limpieza EXIF, orden de escritorio, renombrado Regex y estante flotante en una sola app.",
+            "button_label": "Descargar OctoDesk",
+            "action": "download",
+            "product": "octodesk",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}

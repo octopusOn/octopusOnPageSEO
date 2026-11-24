@@ -235,9 +235,17 @@ class AdminTest extends TestCase
         $this->assertSame([PublishStatus::Draft], $platform->translations->pluck('status')->unique()->values()->all());
         $order = Page::query()->whereNull('parent_id')->orderBy('position')->pluck('product')->all();
         $this->assertSame(
-            [null, 'seo-crawler', 'log-analyser', 'serp-checker', 'seo-keyword-research', 'index-checker', 'geo-seo-platform', null],
-            array_slice($order, 0, 8),
+            [null, 'seo-crawler', 'log-analyser', 'serp-checker', 'seo-keyword-research', 'index-checker', 'bulkrename', 'cutpaste-pro', 'desktidy', 'dropshelf', 'exifclean', 'geo-seo-platform', 'octodesk', 'octoview', null],
+            array_slice($order, 0, 15),
         );
+        foreach (['octodesk', 'cutpaste-pro', 'exifclean', 'desktidy', 'bulkrename', 'dropshelf', 'octoview'] as $macProduct) {
+            $macPage = Page::query()->where('product', $macProduct)->sole();
+            $this->assertSame(4, $macPage->translations()->count());
+            $this->assertSame([PublishStatus::Draft], $macPage->translations->pluck('status')->unique()->values()->all());
+            $macHero = $macPage->translations->firstWhere('locale', 'en')->blocks[0];
+            $this->assertSame('hero', $macHero['type']);
+            $this->assertNotNull(Media::query()->find($macHero['data']['image']));
+        }
         $hero = $platform->translations->firstWhere('locale', 'en')->blocks[0];
         $this->assertSame('hero', $hero['type']);
         $this->assertNotNull(Media::query()->find($hero['data']['image']));

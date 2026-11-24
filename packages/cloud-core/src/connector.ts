@@ -170,10 +170,14 @@ export type CacheConfig = z.infer<typeof cacheSchema>;
 export const connectorStatus = z.enum(["draft", "test", "active", "disabled"]);
 export type ConnectorStatus = z.infer<typeof connectorStatus>;
 
+export const connectorCategory = z.enum(["seo", "ai", "media", "utility"]);
+export type ConnectorCategory = z.infer<typeof connectorCategory>;
+
 export const connectorSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, "lower-case letters, digits and dashes"),
     name: z.string().min(1).max(80),
+    category: connectorCategory.default("seo"),
     /** Upstream origin, https only, without a path. */
     upstream: z
       .string()
@@ -290,6 +294,7 @@ export function secretNames(connector: Connector): string[] {
 export interface CatalogEntry {
   id: string;
   name: string;
+  category: ConnectorCategory;
   description: string;
   upstream: string;
   /** `query`, when present, limits a route to those parameter values: `{ "type": ["domain_rank"] }`. */
@@ -300,6 +305,17 @@ export interface CatalogEntry {
   max_body_kb: number;
 }
 
+/** Public summary of a server-managed AI connector offered through OctopusOn Credits (`/v1/ai/chat`). */
+export interface AiConnectorCatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+  status: "active" | "test";
+  price_multiplier: number;
+  hold_usd: number;
+  models: string[];
+}
+
 /** The catalog entry of a usable connector (active, or in test for admins). */
 export function catalogEntry(connector: Connector, defaultMarkup: number): CatalogEntry | null {
   if (connector.status !== "active" && connector.status !== "test") return null;
@@ -307,11 +323,27 @@ export function catalogEntry(connector: Connector, defaultMarkup: number): Catal
   return {
     id: connector.id,
     name: connector.name,
+    category: connector.category,
     description: connector.description,
     upstream: connector.upstream,
     routes: connector.routes,
     status: connector.status,
     price_multiplier: 1 + (connector.pricing.markup ?? defaultMarkup),
     max_body_kb: connector.limits.max_body_kb,
+  };
+}
+
+/** The catalog entry of a usable server-managed AI connector. */
+export function aiCatalogEntry(connector: Connector, defaultMarkup: number): AiConnectorCatalogEntry | null {
+  if (connector.status !== "active" && connector.status !== "test") return null;
+  if (!connector.server_only || connector.pricing.cost.from !== "tokens") return null;
+  return {
+    id: connector.id,
+    name: connector.name,
+    description: connector.description,
+    status: connector.status,
+    price_multiplier: 1 + (connector.pricing.markup ?? defaultMarkup),
+    hold_usd: connector.pricing.hold_usd,
+    models: Object.keys(connector.pricing.cost.models),
   };
 }

@@ -287,7 +287,23 @@ describe("connector schema", () => {
 
   it("seeds valid drafts whose routes cover what the apps call", () => {
     const seeds = SEED_CONNECTORS.map((seed) => connectorSchema.parse(seed));
-    expect(seeds.map((seed) => seed.id)).toEqual(["dataforseo", "serpapi", "serper", "yandex-search", "wordstat", "ahrefs", "semrush", "anthropic"]);
+    expect(seeds.map((seed) => seed.id)).toEqual([
+      "dataforseo",
+      "serpapi",
+      "serper",
+      "yandex-search",
+      "wordstat",
+      "ahrefs",
+      "semrush",
+      "anthropic",
+      "openai",
+      "google",
+      "xai",
+      "deepseek",
+      "mistral",
+      "groq",
+      "openrouter",
+    ]);
     for (const seed of seeds) {
       expect(seed.status).toBe("draft");
       expect(seed.terms.confirmed).toBe(false);
@@ -440,6 +456,24 @@ describe("pricing", () => {
     expect(upstreamCost(claude, { model: "claude-next", usage: { input_tokens: 1000, output_tokens: 0 } })).toBe(5000);
     expect(upstreamCost(claude, { model: "claude-opus-5-5" })).toBe(0);
     expect(holdFor(claude)).toBe(300_000);
+
+    // OpenAI Chat Completions (prompt_tokens includes cached_tokens, plus snapshot prefix matching)
+    const openai = seed("openai");
+    const gpt5Answer = {
+      model: "gpt-5-mini-2025-08-07",
+      usage: { prompt_tokens: 5000, completion_tokens: 1000, prompt_tokens_details: { cached_tokens: 2000 } },
+    };
+    // 3,000 uncached @ $0.25/M + 2,000 cached @ $0.025/M + 1,000 output @ $2/M = 750 + 50 + 2000 = 2800 micros
+    expect(upstreamCost(openai, gpt5Answer)).toBe(2800);
+
+    // Google Gemini usageMetadata (promptTokenCount includes cachedContentTokenCount; thoughts billed as output)
+    const google = seed("google");
+    const gemAnswer = {
+      modelVersion: "gemini-2.5-flash-001",
+      usageMetadata: { promptTokenCount: 4000, cachedContentTokenCount: 1000, candidatesTokenCount: 500, thoughtsTokenCount: 500 },
+    };
+    // 3,000 uncached @ $0.30/M + 1,000 cached @ $0.075/M + 1,000 output @ $2.50/M = 900 + 75 + 2500 = 3475 micros
+    expect(upstreamCost(google, gemAnswer)).toBe(3475);
   });
 
   it("keeps token-priced and server-only connectors away from the apps", () => {

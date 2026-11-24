@@ -282,20 +282,17 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
     },
   },
   {
-    // The AI templates (ADR 0091): the gateway itself asks Claude to turn a request in plain words
-    // into a report template, checks the answer and charges only answers it can use. Never a raw
-    // passthrough: the apps cannot forward to it (`server_only`).
+    // Managed Anthropic Claude connector for OctopusOn Credits (Log Analyser templates + unified AI Chat).
     id: "anthropic",
     name: "Claude (Anthropic)",
-    description: "Claude writes Log Analyser report templates from a request in plain words.",
+    category: "ai",
+    description: "Claude models for OctoAgentBrowser, OctoPDF, OctoMind, Log Analyser, and all OctopusOn apps.",
     upstream: "https://api.anthropic.com",
-    // The Anthropic SDK sends the key itself (as a bearer token); this names the secret.
-    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    // The Anthropic SDK sends the key itself (as x-api-key); this names the secret.
+    auth: { type: "header", name: "x-api-key", template: "{secret}", secret: "api_key" },
     server_only: true,
     routes: [{ method: "POST", path: "/v1/messages" }],
     pricing: {
-      // US dollars per million tokens, Anthropic's list prices of 2026-11; a fallback model that
-      // answers a declined request is priced at its own rates. Check them before activating.
       cost: {
         from: "tokens",
         models: {
@@ -304,18 +301,207 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
           "claude-opus-4-8": { input: 5, output: 25, cache_write: 6.25, cache_read: 0.5 },
           "claude-sonnet-5-5": { input: 2, output: 10, cache_write: 2.5, cache_read: 0.1 },
           "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_write: 0.125, cache_read: 0.01 },
+          "claude-opus-4-1": { input: 15, output: 75, cache_write: 18.75, cache_read: 1.5 },
+          "claude-sonnet-4-5": { input: 3, output: 15, cache_write: 3.75, cache_read: 0.3 },
+          "claude-3-5-haiku": { input: 0.8, output: 4, cache_write: 1, cache_read: 0.08 },
         },
         default: { input: 5, output: 25, cache_write: 6.25, cache_read: 0.5 },
       },
-      // 8,000 output tokens at most: about $0.20 with the markup.
       hold_usd: 0.3,
     },
-    limits: { rpm: 10, concurrency: 2, timeout_s: 120, max_body_kb: 64 },
+    limits: { rpm: 30, concurrency: 4, timeout_s: 120, max_body_kb: 512 },
     cache: { enabled: false, normalize: [], rules: [{ path: "/v1/messages", hours: 0 }] },
     terms: {
       confirmed: false,
-      note: "Anthropic's Commercial Terms: Claude answers inside our own feature (no raw access to the model). Confirm and add Anthropic as a data processor in the privacy text before activating.",
+      note: "Anthropic Commercial Terms: confirm and list Anthropic as a data processor in the privacy text before activating.",
     },
+    status: "draft",
+  },
+  {
+    id: "openai",
+    name: "OpenAI (ChatGPT)",
+    category: "ai",
+    description: "GPT-5, GPT-4.1, GPT-4o and o-series models across all OctopusOn applications using shared credits.",
+    upstream: "https://api.openai.com",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/v1/chat/completions" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "gpt-5": { input: 1.25, output: 10, cache_write: 0, cache_read: 0.125 },
+          "gpt-5-mini": { input: 0.25, output: 2, cache_write: 0, cache_read: 0.025 },
+          "gpt-5-nano": { input: 0.05, output: 0.4, cache_write: 0, cache_read: 0.005 },
+          "gpt-4.1": { input: 2, output: 8, cache_write: 0, cache_read: 0.5 },
+          "gpt-4.1-mini": { input: 0.4, output: 1.6, cache_write: 0, cache_read: 0.1 },
+          "gpt-4o": { input: 2.5, output: 10, cache_write: 0, cache_read: 1.25 },
+          "gpt-4o-mini": { input: 0.15, output: 0.6, cache_write: 0, cache_read: 0.075 },
+          o3: { input: 2, output: 8, cache_write: 0, cache_read: 0.5 },
+          "o4-mini": { input: 1.1, output: 4.4, cache_write: 0, cache_read: 0.275 },
+        },
+        default: { input: 2.5, output: 10, cache_write: 0, cache_read: 0.5 },
+      },
+      hold_usd: 0.25,
+    },
+    limits: { rpm: 60, concurrency: 6, timeout_s: 120, max_body_kb: 512 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v1/chat/completions", hours: 0 }] },
+    terms: {
+      confirmed: false,
+      note: "Confirm OpenAI API commercial terms and add OpenAI as a processor before activating.",
+    },
+    status: "draft",
+  },
+  {
+    id: "google",
+    name: "Google Gemini",
+    category: "ai",
+    description: "Gemini 2.5 Pro, Flash and Flash-Lite with 1M context across OctopusOn apps.",
+    upstream: "https://generativelanguage.googleapis.com",
+    auth: { type: "header", name: "x-goog-api-key", template: "{secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/v1beta/models/*" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "gemini-2.5-pro": { input: 1.25, output: 10, cache_write: 0, cache_read: 0.31 },
+          "gemini-2.5-flash": { input: 0.3, output: 2.5, cache_write: 0, cache_read: 0.075 },
+          "gemini-2.5-flash-lite": { input: 0.1, output: 0.4, cache_write: 0, cache_read: 0.025 },
+        },
+        default: { input: 1.25, output: 10, cache_write: 0, cache_read: 0.31 },
+      },
+      hold_usd: 0.25,
+    },
+    limits: { rpm: 60, concurrency: 6, timeout_s: 120, max_body_kb: 512 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v1beta/models/*", hours: 0 }] },
+    terms: {
+      confirmed: false,
+      note: "Confirm Google Gemini API paid terms before activating.",
+    },
+    status: "draft",
+  },
+  {
+    id: "xai",
+    name: "xAI (Grok)",
+    category: "ai",
+    description: "Grok 4 and Grok 3 Mini models via OctopusOn Credits.",
+    upstream: "https://api.x.ai",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/v1/chat/completions" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "grok-4": { input: 3, output: 15, cache_write: 0, cache_read: 0.75 },
+          "grok-3-mini": { input: 0.3, output: 0.5, cache_write: 0, cache_read: 0.075 },
+        },
+        default: { input: 3, output: 15, cache_write: 0, cache_read: 0.75 },
+      },
+      hold_usd: 0.25,
+    },
+    limits: { rpm: 40, concurrency: 4, timeout_s: 120, max_body_kb: 512 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v1/chat/completions", hours: 0 }] },
+    terms: { confirmed: false, note: "Confirm xAI API commercial terms before activating." },
+    status: "draft",
+  },
+  {
+    id: "deepseek",
+    name: "DeepSeek",
+    category: "ai",
+    description: "DeepSeek V3 Chat and R1 Reasoner via OctopusOn Credits.",
+    upstream: "https://api.deepseek.com",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/v1/chat/completions" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "deepseek-chat": { input: 0.27, output: 1.1, cache_write: 0, cache_read: 0.07 },
+          "deepseek-reasoner": { input: 0.55, output: 2.19, cache_write: 0, cache_read: 0.14 },
+        },
+        default: { input: 0.55, output: 2.19, cache_write: 0, cache_read: 0.14 },
+      },
+      hold_usd: 0.15,
+    },
+    limits: { rpm: 60, concurrency: 6, timeout_s: 120, max_body_kb: 512 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v1/chat/completions", hours: 0 }] },
+    terms: { confirmed: false, note: "Confirm DeepSeek API terms before activating." },
+    status: "draft",
+  },
+  {
+    id: "mistral",
+    name: "Mistral AI",
+    category: "ai",
+    description: "Mistral Large and Codestral models via OctopusOn Credits.",
+    upstream: "https://api.mistral.ai",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/v1/chat/completions" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "mistral-large-latest": { input: 2, output: 6, cache_write: 0, cache_read: 0 },
+          "codestral-latest": { input: 0.3, output: 0.9, cache_write: 0, cache_read: 0 },
+        },
+        default: { input: 2, output: 6, cache_write: 0, cache_read: 0 },
+      },
+      hold_usd: 0.2,
+    },
+    limits: { rpm: 40, concurrency: 4, timeout_s: 120, max_body_kb: 512 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/v1/chat/completions", hours: 0 }] },
+    terms: { confirmed: false, note: "Confirm Mistral API commercial terms before activating." },
+    status: "draft",
+  },
+  {
+    id: "groq",
+    name: "Groq Cloud",
+    category: "ai",
+    description: "Ultra-fast LPU Llama 3.3 70B inference via OctopusOn Credits.",
+    upstream: "https://api.groq.com",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/openai/v1/chat/completions" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "llama-3.3-70b-versatile": { input: 0.59, output: 0.79, cache_write: 0, cache_read: 0 },
+        },
+        default: { input: 0.59, output: 0.79, cache_write: 0, cache_read: 0 },
+      },
+      hold_usd: 0.1,
+    },
+    limits: { rpm: 60, concurrency: 6, timeout_s: 60, max_body_kb: 256 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/openai/v1/chat/completions", hours: 0 }] },
+    terms: { confirmed: false, note: "Confirm Groq commercial terms before activating." },
+    status: "draft",
+  },
+  {
+    id: "openrouter",
+    name: "OpenRouter",
+    category: "ai",
+    description: "Multi-provider fallback AI routing across frontier and open models.",
+    upstream: "https://openrouter.ai",
+    auth: { type: "header", name: "Authorization", template: "Bearer {secret}", secret: "api_key" },
+    server_only: true,
+    routes: [{ method: "POST", path: "/api/v1/chat/completions" }],
+    pricing: {
+      cost: {
+        from: "tokens",
+        models: {
+          "openrouter/auto": { input: 1.5, output: 6, cache_write: 0, cache_read: 0.2 },
+        },
+        default: { input: 2, output: 8, cache_write: 0, cache_read: 0.25 },
+      },
+      hold_usd: 0.3,
+    },
+    limits: { rpm: 60, concurrency: 6, timeout_s: 120, max_body_kb: 512 },
+    cache: { enabled: false, normalize: [], rules: [{ path: "/api/v1/chat/completions", hours: 0 }] },
+    terms: { confirmed: false, note: "Confirm OpenRouter commercial terms before activating." },
     status: "draft",
   },
 ];

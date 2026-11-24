@@ -27,6 +27,7 @@ export async function Header({ lang, dict, navigation, languages }: { lang: stri
         </Link>
         <MobileMenu label={dict.nav.menu}>
           <ProgramsMenu label={dict.nav.programs} programs={navigation.programs} />
+          <Link href={`/${lang}/ecosystem`}>{dict.nav.ecosystem}</Link>
           {navigation.header.map((link) => (
             <Link key={link.url} href={link.url}>
               {link.label}

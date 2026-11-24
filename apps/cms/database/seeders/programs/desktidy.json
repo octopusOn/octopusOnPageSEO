@@ -1,0 +1,690 @@
+{
+  "key": "desktidy",
+  "type": "product",
+  "product": "desktidy",
+  "icon": "folder",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "masaustu-duzenleyici",
+      "title": "DeskTidy by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Mac Masaüstünüzü ve İndirilenler klasörünü tek tıkla Görseller, Belgeler, Arşivler, Videolar klasörlerine ayırın. 37 dilde yerel klasör adları ve tek tıkla Geri Al.",
+      "seo_title": "Mac Masaüstü & Klasör Düzenleme Programı (Ücretsiz) — DeskTidy",
+      "seo_description": "Ücretsiz Mac masaüstü düzenleme ve otomatik klasörleme aracı. İndirilenler ve Masaüstünü tek tıkla Görseller, Belgeler, ZIP klasörlerine ayırın, geri alın.",
+      "blocks": [
+        {
+          "id": "xdttrhero",
+          "type": "hero",
+          "data": {
+            "badge": "Ücretsiz Mac Uygulaması · 37 Dil · Tek Tıkla Geri Al",
+            "badge_link": "/tr/octodesk",
+            "title": "DeskTidy",
+            "highlight": "Mac Masaüstü Düzenleme",
+            "subtitle": "Yüzlerce ekran görüntüsü, PDF, ZIP ve not dosyasının biriktiği Mac Masaüstünüzü ve İndirilenler klasörünü tek tıkla tertemiz yapın. Uygulama dilinize göre yerel klasör isimleri oluşturur, mevcut klasör ve uygulamalarınıza dokunmaz.",
+            "product": "desktidy",
+            "download_label": "Mac için ücretsiz indir",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite",
+            "secondary_link": "/tr/octodesk",
+            "note": "Ücretsiz · macOS 14+ · Önce canlı önizleme · Anında Geri Al",
+            "visual": "screenshot",
+            "image": "@media:screenshot-desktidy",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdttrformats",
+          "type": "formats",
+          "data": {
+            "title": "Otomatik tanınan dosya kategorileri",
+            "items": [
+              "Görseller & Ekran Görüntüleri",
+              "Belgeler & PDF",
+              "Arşivler (ZIP/DMG)",
+              "Videolar",
+              "Sesler",
+              "Kod & Metin",
+              "Diğer"
+            ]
+          }
+        },
+        {
+          "id": "xdttrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Dağınık masaüstüne 3 saniyede son",
+            "title": "Önce önizleyin, güvenle düzenleyin, isterseniz tek tıkla geri alın",
+            "subtitle": "Hangi dosyanın hangi klasöre gideceğini tek tek görün; tek sürpriz olmadan masaüstünüz nefes alsın.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "37 Dilde Yerel Klasör İsimleri",
+                "text": "Türkçede Görseller, Belgeler, Arşivler, Videolar; İngilizcede Images, Documents, Archives — her dilde doğal klasör adları.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Canlı Önizleme ve Kategori Filtresi",
+                "text": "Taşıma başlamadan önce her kategoride kaç dosya olduğunu görün; istemediğiniz kategorilerin işaretini tek tıkla kaldırın.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Klasörlere ve Uygulamalara Dokunmaz",
+                "text": "Masaüstündeki mevcut klasörlerinizi, .app uygulamalarını, paketleri ve gizli sistem dosyalarını otomatik olarak korur.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Tek Tıkla Tam Geri Al (Undo)",
+                "text": "Fikrinizi değiştirirseniz tek tıkla tüm dosyaları tam eski yerlerine döndürür ve boş kalan yeni klasörleri temizler.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Masaüstü, İndirilenler veya Herhangi Bir Klasör",
+                "text": "Tek tıkla Masaüstü veya İndirilenler'i seçin ya da herhangi bir proje klasörünü sürükleyip düzenleyin.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Çakışma Korumalı Güvenli Taşıma",
+                "text": "Aynı isimde dosya varsa asla üzerine yazmaz; otomatik olarak güvenli benzersiz ad verir ve %100 çevrimdışı çalışır.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdttrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "how-it-works",
+                "icon": "folder",
+                "title": "Masaüstünüz her sabah tertemiz kalsın",
+                "text": "Ekran görüntüleri, indirilen faturalar, ZIP paketleri ve metin notları birkaç günde masaüstünü doldurur. DeskTidy saniyeler içinde düzenli bir yapı kurar.",
+                "bullets": [
+                  "PNG, JPG, HEIC, WebP, SVG ve ekran görüntülerini Görseller klasörüne toplar",
+                  "PDF, Word, Excel, PowerPoint, Pages ve metin belgelerini Belgeler klasörüne ayırır",
+                  "ZIP, RAR, 7Z, TAR ve DMG kurulum paketlerini Arşivler altında birleştirir",
+                  "İsteğe bağlı olarak özel kategori veya tarih bazlı alt klasörleme desteği"
+                ]
+              },
+              {
+                "anchor": "safety",
+                "icon": "shield-check",
+                "title": "Sıfır veri kaybı için tasarlandı",
+                "text": "Otomatik düzenleme araçlarına güvenmek zordur. DeskTidy her hamleyi önce listeler ve tek tıkla geri alınabilir kılar.",
+                "bullets": [
+                  "Mevcut alt klasörler, .app uygulamaları, sembolik bağlar ve gizli dosyalar atlanır",
+                  "Aynı isimli dosyalarda üzerine yazma yerine otomatik numaralandırma",
+                  "İşlem sonrası Geri Al butonu dosyaları geri taşır ve boş klasörleri siler",
+                  "Finder Masaüstü sağ tık menüsünden tek tıkla başlatmak için OctoDesk Suite ile uyumludur"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdttrfaq",
+          "type": "faq",
+          "data": {
+            "title": "DeskTidy hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "DeskTidy ücretsiz mi?",
+                "answer": "Evet. DeskTidy by OctopusOn tamamen ücretsiz bir macOS uygulamasıdır."
+              },
+              {
+                "question": "Masaüstümdeki mevcut klasörlerimi de taşır mı?",
+                "answer": "Hayır. Yalnızca doğrudan klasör içindeki dağınık dosyaları gruplar; mevcut klasörlerinize, uygulamalarınıza ve sistem dosyalarına dokunmaz."
+              },
+              {
+                "question": "Klasör isimleri Türkçe mi oluşuyor?",
+                "answer": "Evet. DeskTidy 37 dili destekler; Türkçe kullanımda Görseller, Belgeler, Arşivler, Videolar, Sesler, Kod ve Diğer klasörlerini oluşturur."
+              },
+              {
+                "question": "Yanlışlıkla düzenlersem geri alabilir miyim?",
+                "answer": "Evet. Tek tıkla Geri Al (Undo) tüm taşınan dosyaları eski yerlerine döndürür ve oluşturulan boş klasörleri temizler."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdttrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xdttrcta",
+          "type": "cta",
+          "data": {
+            "title": "Dağınık Mac Masaüstünüzü 3 saniyede düzenleyin",
+            "text": "DeskTidy'yi ücretsiz indirin; canlı önizleme, 37 dilde yerel klasörler ve tek tıkla geri alma güvencesiyle tanışın.",
+            "button_label": "DeskTidy'yi ücretsiz indir",
+            "action": "download",
+            "product": "desktidy",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "desktop-organizer-mac",
+      "title": "DeskTidy by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Free Mac Desktop & Downloads organizer that groups cluttered files into localized folders (Images, Documents, Archives, Video) with preview and 1-click Undo.",
+      "seo_title": "Organize Mac Desktop & Downloads Automatically (Free) — DeskTidy",
+      "seo_description": "Free Mac Desktop organizer to auto-sort cluttered Desktop & Downloads files into Images, Documents, Archives & Video in 37 languages with 1-click Undo.",
+      "blocks": [
+        {
+          "id": "xdtenhero",
+          "type": "hero",
+          "data": {
+            "badge": "Free Mac App · 37 Languages · 1-Click Undo",
+            "badge_link": "/en/octodesk",
+            "title": "DeskTidy",
+            "highlight": "Auto Mac Desktop Organizer",
+            "subtitle": "Clean up hundreds of screenshots, PDFs, ZIPs, and stray notes on your Mac Desktop or Downloads folder in one click. Uses native folder names in 37 languages and never touches existing folders or apps.",
+            "product": "desktidy",
+            "download_label": "Download free for Mac",
+            "primary_link": "",
+            "secondary_label": "See OctoDesk Suite",
+            "secondary_link": "/en/octodesk",
+            "note": "Free · macOS 14+ · Preview before moving · Instant 1-Click Undo",
+            "visual": "screenshot",
+            "image": "@media:screenshot-desktidy",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdtenformats",
+          "type": "formats",
+          "data": {
+            "title": "Smart automatic file categories",
+            "items": [
+              "Images & Screenshots",
+              "Documents & PDFs",
+              "Archives (ZIP/DMG)",
+              "Videos",
+              "Audio",
+              "Code & Text",
+              "Other"
+            ]
+          }
+        },
+        {
+          "id": "xdtenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Tidy your Desktop in 3 seconds",
+            "title": "Preview every move, organize safely, undo in one click",
+            "subtitle": "See exactly where every file will go before anything moves — no surprises, no lost files.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Localized Folder Names in 37 Languages",
+                "text": "Creates natural folder names in your Mac's language — Images, Documents, Archives in English, Görseller in Turkish, Bilder in German.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Live Preview & Category Toggles",
+                "text": "Review exact file counts per category before organizing and uncheck any file types you want to leave in place.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Protects Folders, Apps & Hidden Files",
+                "text": "Automatically skips existing subfolders, .app bundles, aliases, and hidden system files so your project trees stay intact.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Instant 1-Click Undo",
+                "text": "Changed your mind? Undo restores every moved file back to its original spot and cleanly removes newly created empty folders.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Desktop, Downloads, or Any Folder",
+                "text": "Jump straight to Desktop or Downloads with one click, or drop any messy project folder into the window.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Collision-Safe & 100% Offline",
+                "text": "Never overwrites existing files — automatically generates unique suffixes on name clashes and works strictly offline.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "how-it-works",
+                "icon": "folder",
+                "title": "Keep your Mac Desktop clean effortlessly",
+                "text": "Screenshots, downloaded invoices, ZIP archives, and stray text files pile up fast. DeskTidy turns chaos into clean folders in seconds.",
+                "bullets": [
+                  "Groups PNG, JPG, HEIC, WebP, SVG, and screenshots into Images",
+                  "Collects PDF, Word, Excel, Keynote, Pages, and notes into Documents",
+                  "Sorts ZIP, RAR, 7Z, TAR, and DMG installers neatly under Archives",
+                  "Optional custom category grouping without complex rules to configure"
+                ]
+              },
+              {
+                "anchor": "safety",
+                "icon": "shield-check",
+                "title": "Built for zero-anxiety file organizing",
+                "text": "Automated cleaners should never feel risky. DeskTidy previews every single destination path and keeps full undo state ready.",
+                "bullets": [
+                  "Existing folders, .app packages, symlinks, and dotfiles are never touched",
+                  "Automatic conflict resolution prevents accidental file overwrites",
+                  "1-click Undo moves everything back and removes empty category folders",
+                  "Want Desktop right-click Organize too? It's built right into OctoDesk Suite"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about DeskTidy",
+            "items": [
+              {
+                "question": "Is DeskTidy free?",
+                "answer": "Yes. DeskTidy by OctopusOn is 100% free with no ads, limits, or subscriptions."
+              },
+              {
+                "question": "Will DeskTidy move my existing folders or apps?",
+                "answer": "No. It only organizes loose files in the chosen directory and skips existing folders, .app bundles, and hidden files."
+              },
+              {
+                "question": "Are folder names created in my language?",
+                "answer": "Yes. DeskTidy supports 37 languages and automatically names category folders in your selected language."
+              },
+              {
+                "question": "Can I undo an organization?",
+                "answer": "Yes. Clicking Undo returns every file to its exact original location and cleans up empty category folders."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xdtencta",
+          "type": "cta",
+          "data": {
+            "title": "Declutter your Mac Desktop in 3 seconds",
+            "text": "Download DeskTidy free for macOS — live preview, 37 localized folder names, and 1-click Undo included.",
+            "button_label": "Download DeskTidy free",
+            "action": "download",
+            "product": "desktidy",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "schreibtisch-ordnen-mac",
+      "title": "DeskTidy by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Kostenloser Mac Schreibtisch- und Downloads-Sortierer: Dateien mit einem Klick nach Bildern, Dokumenten, Archiven und Videos ordnen — mit Vorschau & Rückgängig.",
+      "seo_title": "Mac Schreibtisch & Downloads automatisch ordnen (Gratis) — DeskTidy",
+      "seo_description": "Mac Schreibtisch automatisch aufräumen und Downloads sortieren: Bilder, Dokumente, Archive & Videos in 37 Sprachen mit Vorschau und 1-Klick-Rückgängig.",
+      "blocks": [
+        {
+          "id": "xdtdehero",
+          "type": "hero",
+          "data": {
+            "badge": "Kostenlose Mac-App · 37 Sprachen · 1-Klick-Rückgängig",
+            "badge_link": "/de/octodesk",
+            "title": "DeskTidy",
+            "highlight": "Schreibtisch automatisch ordnen",
+            "subtitle": "Räumen Sie hunderte Screenshots, PDFs und ZIP-Archive auf Ihrem Mac-Schreibtisch oder im Downloads-Ordner mit einem Klick auf. Erstellt Ordnernamen in 37 Sprachen und schützt bestehende Ordner und Apps.",
+            "product": "desktidy",
+            "download_label": "Kostenlos für Mac laden",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite",
+            "secondary_link": "/de/octodesk",
+            "note": "Kostenlos · macOS 14+ · Vorschau vor dem Verschieben · Sofort rückgängig",
+            "visual": "screenshot",
+            "image": "@media:screenshot-desktidy",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdtdeformats",
+          "type": "formats",
+          "data": {
+            "title": "Automatisch erkannte Dateikategorien",
+            "items": [
+              "Bilder & Screenshots",
+              "Dokumente & PDFs",
+              "Archive (ZIP/DMG)",
+              "Videos",
+              "Audio",
+              "Code & Text",
+              "Sonstige"
+            ]
+          }
+        },
+        {
+          "id": "xdtdefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Aufgeräumter Schreibtisch in 3 Sekunden",
+            "title": "Erst prüfen, sicher sortieren, mit einem Klick rückgängig machen",
+            "subtitle": "Volle Transparenz vor jedem Verschieben — keine bösen Überraschungen, keine verlorenen Dateien.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Ordnernamen in 37 Sprachen",
+                "text": "Benennt Kategorien automatisch in Ihrer Sprache: Bilder, Dokumente, Archive, Videos, Audio und Code.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Live-Vorschau & Kategorie-Filter",
+                "text": "Sehen Sie vorab, wie viele Dateien verschoben werden, und schließen Sie einzelne Dateitypen gezielt aus.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Schützt Ordner, Apps & Systemdateien",
+                "text": "Bestehende Unterordner, .app-Pakete und versteckte Systemdateien bleiben vollständig unberührt.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "1-Klick-Rückgängig (Undo)",
+                "text": "Stellt auf Wunsch alle Dateien exakt an ihren Ursprungsort zurück und entfernt leere Zielordner.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Schreibtisch, Downloads oder jeder Ordner",
+                "text": "Mit einem Klick Schreibtisch oder Downloads wählen oder beliebige Projektordner hineinziehen.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Kollisionssicher & 100 % Offline",
+                "text": "Überschreibt niemals vorhandene Dateien — vergibt bei Namensgleichheit automatisch eindeutige Endungen.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "how-it-works",
+                "icon": "folder",
+                "title": "Ohne Aufwand ein dauerhaft sauberer Schreibtisch",
+                "text": "Screenshots, Rechnungen und Downloads sammeln sich jeden Tag an. DeskTidy sorgt in Sekunden für Ordnung.",
+                "bullets": [
+                  "Sortiert PNG, JPG, HEIC, WebP und Screenshots in den Ordner Bilder",
+                  "Sammelt PDF-, Office-, Pages- und Textdateien unter Dokumente",
+                  "Bündelt ZIP-, RAR-, 7Z- und DMG-Dateien sauber unter Archive",
+                  "Funktioniert sofort ohne komplizierte Regel-Skripte"
+                ]
+              },
+              {
+                "anchor": "safety",
+                "icon": "shield-check",
+                "title": "Entwickelt für maximale Datensicherheit",
+                "text": "Jeder einzelne Zielpfad wird vorab angezeigt und lässt sich nach dem Sortieren sofort rückgängig machen.",
+                "bullets": [
+                  "Vorhandene Ordner, Apps und versteckte Dateien werden ignoriert",
+                  "Kein versehentliches Überschreiben durch automatische Konfliktlösung",
+                  "Rückgängig-Taste räumt auch neu angelegte leere Ordner wieder auf",
+                  "Direkt per Schreibtisch-Rechtsklick nutzbar in der OctoDesk Suite"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu DeskTidy",
+            "items": [
+              {
+                "question": "Ist DeskTidy kostenlos?",
+                "answer": "Ja. DeskTidy by OctopusOn ist komplett kostenlos ohne Einschränkungen oder Abo."
+              },
+              {
+                "question": "Werden meine bestehenden Ordner verschoben?",
+                "answer": "Nein. Nur lose Dateien im gewählten Ordner werden sortiert; Ordner, Apps und versteckte Dateien bleiben unberührt."
+              },
+              {
+                "question": "Entstehen die Ordner auf Deutsch?",
+                "answer": "Ja. DeskTidy unterstützt 37 Sprachen und legt Ordner wie Bilder, Dokumente und Archive an."
+              },
+              {
+                "question": "Kann ich das Sortieren rückgängig machen?",
+                "answer": "Ja. Ein Klick auf Rückgängig bewegt alle Dateien zurück und löscht leere neue Ordner."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtdedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xdtdecta",
+          "type": "cta",
+          "data": {
+            "title": "Mac-Schreibtisch in 3 Sekunden aufräumen",
+            "text": "Laden Sie DeskTidy kostenlos für macOS — mit Live-Vorschau, 37 Sprachen und 1-Klick-Rückgängig.",
+            "button_label": "DeskTidy kostenlos laden",
+            "action": "download",
+            "product": "desktidy",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "organizar-escritorio-mac",
+      "title": "DeskTidy by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Organizador gratuito de Escritorio y Descargas para Mac: agrupa archivos en Imágenes, Documentos, Archivos y Videos en 37 idiomas con deshacer en 1 clic.",
+      "seo_title": "Organizar Escritorio y Descargas en Mac Gratis — DeskTidy",
+      "seo_description": "Organiza tu Escritorio y Descargas de Mac automáticamente gratis: agrupa Imágenes, Documentos, ZIP y Videos en 37 idiomas con vista previa y deshacer.",
+      "blocks": [
+        {
+          "id": "xdteshero",
+          "type": "hero",
+          "data": {
+            "badge": "App Gratis para Mac · 37 Idiomas · Deshacer en 1 Clic",
+            "badge_link": "/es/octodesk",
+            "title": "DeskTidy",
+            "highlight": "Organizar Escritorio Mac",
+            "subtitle": "Limpia cientos de capturas de pantalla, PDFs, archivos ZIP y notas sueltas de tu Escritorio o Descargas en Mac con un solo clic. Crea carpetas en tu idioma y respeta tus carpetas y apps existentes.",
+            "product": "desktidy",
+            "download_label": "Descargar gratis para Mac",
+            "primary_link": "",
+            "secondary_label": "Ver OctoDesk Suite",
+            "secondary_link": "/es/octodesk",
+            "note": "Gratis · macOS 14+ · Vista previa antes de mover · Deshacer al instante",
+            "visual": "screenshot",
+            "image": "@media:screenshot-desktidy",
+            "code": ""
+          }
+        },
+        {
+          "id": "xdtesformats",
+          "type": "formats",
+          "data": {
+            "title": "Categorías detectadas automáticamente",
+            "items": [
+              "Imágenes y Capturas",
+              "Documentos y PDF",
+              "Archivos (ZIP/DMG)",
+              "Videos",
+              "Audio",
+              "Código y Texto",
+              "Otros"
+            ]
+          }
+        },
+        {
+          "id": "xdtesfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Escritorio limpio en 3 segundos",
+            "title": "Previsualiza, ordena con seguridad y deshaz con un clic",
+            "subtitle": "Mira exactamente adónde irá cada archivo antes de mover nada — sin sorpresas ni pérdidas.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Carpetas en 37 Idiomas",
+                "text": "Crea carpetas con nombres naturales en tu idioma: Imágenes, Documentos, Archivos, Videos, Audio y Código.",
+                "link": ""
+              },
+              {
+                "icon": "file-search",
+                "title": "Vista Previa y Filtros por Categoría",
+                "text": "Comprueba cuántos archivos hay en cada categoría y desmarca los tipos que prefieras dejar en su sitio.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Protege Carpetas, Apps y Archivos Ocultos",
+                "text": "Omite automáticamente subcarpetas existentes, aplicaciones .app, alias y archivos ocultos del sistema.",
+                "link": ""
+              },
+              {
+                "icon": "rocket",
+                "title": "Deshacer en 1 Clic (Undo)",
+                "text": "Si cambias de opinión, devuelve todos los archivos a su ubicación exacta y borra las carpetas vacías.",
+                "link": ""
+              },
+              {
+                "icon": "folder",
+                "title": "Escritorio, Descargas o Cualquier Carpeta",
+                "text": "Elige Escritorio o Descargas en un clic o arrastra cualquier carpeta de trabajo desordenada.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Sin Sobrescrituras y 100 % Local",
+                "text": "Nunca reemplaza archivos con el mismo nombre; añade sufijos únicos automáticamente y opera sin internet.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "how-it-works",
+                "icon": "folder",
+                "title": "Mantén tu Escritorio de Mac ordenado sin esfuerzo",
+                "text": "Las capturas, facturas descargadas y archivos ZIP llenan el escritorio en días. DeskTidy ordena todo en segundos.",
+                "bullets": [
+                  "Agrupa PNG, JPG, HEIC, WebP, SVG y capturas en Imágenes",
+                  "Reúne PDF, Word, Excel, Pages y notas en Documentos",
+                  "Ordena ZIP, RAR, 7Z, TAR y DMG dentro de Archivos",
+                  "Listo para usar al instante sin reglas complicadas"
+                ]
+              },
+              {
+                "anchor": "safety",
+                "icon": "shield-check",
+                "title": "Diseñado para organizar sin riesgo",
+                "text": "Ves el destino exacto de cada archivo antes de confirmar y puedes revertirlo todo en un clic.",
+                "bullets": [
+                  "No toca carpetas existentes, aplicaciones .app ni archivos ocultos",
+                  "Resolución automática de conflictos de nombres",
+                  "El botón Deshacer restaura cada archivo y limpia carpetas vacías",
+                  "Disponible también en el clic derecho del Escritorio con OctoDesk Suite"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre DeskTidy",
+            "items": [
+              {
+                "question": "¿DeskTidy es gratis?",
+                "answer": "Sí. DeskTidy by OctopusOn es completamente gratuito y sin suscripciones."
+              },
+              {
+                "question": "¿Moverá mis carpetas o aplicaciones del Escritorio?",
+                "answer": "No. Solo ordena archivos sueltos y protege carpetas existentes, apps .app y archivos ocultos."
+              },
+              {
+                "question": "¿Crea las carpetas en español?",
+                "answer": "Sí. Soporta 37 idiomas y crea carpetas como Imágenes, Documentos, Archivos y Videos."
+              },
+              {
+                "question": "¿Puedo deshacer el ordenamiento?",
+                "answer": "Sí. Un clic en Deshacer devuelve cada archivo a su sitio original y elimina las carpetas vacías."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xdtesdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xdtescta",
+          "type": "cta",
+          "data": {
+            "title": "Ordena tu Escritorio de Mac en 3 segundos",
+            "text": "Descarga DeskTidy gratis para macOS con vista previa, 37 idiomas y deshacer en 1 clic.",
+            "button_label": "Descargar DeskTidy gratis",
+            "action": "download",
+            "product": "desktidy",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}

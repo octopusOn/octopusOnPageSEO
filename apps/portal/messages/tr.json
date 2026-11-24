@@ -32,8 +32,8 @@
     "support": "destek"
   },
   "meta": {
-    "title": "OctopusOn SEO hesabı",
-    "description": "OctopusOn SEO kredileri, cihazlar ve kullanım."
+    "title": "OctopusOn Hesabı",
+    "description": "Tüm OctopusOn uygulamaları için ortak krediler, cihazlar ve kullanım."
   },
   "nav": {
     "account": "Hesap",
@@ -57,10 +57,10 @@
     "support": "Destek"
   },
   "auth": {
-    "signInTitle": "OctopusOn SEO hesabınıza girin",
-    "signInLead": "Kredileriniz ve bağlı programlarınız tek bir hesapta.",
-    "signUpTitle": "OctopusOn SEO hesabı açın",
-    "signUpLead": "Programlar kendi anahtarlarınızla ücretsiz. Hesap, ücretli kaynakları OctopusOn SEO kredisiyle kullanmak içindir.",
+    "signInTitle": "OctopusOn hesabınıza girin",
+    "signInLead": "Tek bakiye ile SEO araçları, OctoAgentBrowser, OctoPDF, OctoMind ve tüm OctopusOn uygulamaları.",
+    "signUpTitle": "OctopusOn hesabı açın",
+    "signUpLead": "Tüm programlar yerel modellerle ve kendi anahtarlarınızla ücretsizdir. Hesap, yüklediğiniz ortak krediyi dilediğiniz OctopusOn uygulamasında kullanmak içindir.",
     "email": "E-posta",
     "password": "Şifre",
     "passwordHint": "En az 10 karakter.",
@@ -100,14 +100,15 @@
     "spent30": "Son 30 günde harcanan",
     "requests30": "Son 30 günde istek",
     "credits": "kredi",
-    "noCredits": "Henüz krediniz yok. Kredi yükleyin; programlar ücretli kaynakları OctopusOn SEO hesabınızla kullansın.",
-    "lowBalance": "Bakiyeniz azaldı. Kredi bitince programlar kendi anahtarınıza ya da sıradaki kaynağa geçer.",
+    "noCredits": "Henüz krediniz yok. Tek seferde kredi yükleyin; SEO araçları, OctoAgentBrowser AI Chat, OctoPDF, OctoMind ve tüm OctopusOn uygulamalarında dilediğiniz gibi kullanın.",
+    "lowBalance": "Bakiyeniz azaldı. Kredi bitince programlar kendi API anahtarınıza veya ücretsiz yerel modellere geçer.",
     "buy": "Kredi yükle",
+    "byApp": "Uygulamaya göre (son 30 gün)",
     "bySource": "Kaynağa göre (son 30 gün)",
     "recent": "Son istekler",
-    "empty": "Henüz kredili istek yok. Programda Kaynaklar → OctopusOn SEO hesabı → Hesaba bağlan ile başlayın.",
-    "howTitle": "Programlarda nasıl kullanılır?",
-    "how": "OctopusOn SERP Checker ya da OctopusOn SEO Keyword Research'te Kaynaklar → OctopusOn SEO hesabı → Hesaba bağlan'a basın, açılan sayfada kodu onaylayın. Ardından ücretli kaynak için \"Kredi\"yi seçin. Kendi anahtarlarınızla kullanım ücretsiz kalır."
+    "empty": "Henüz kredili istek yok. Herhangi bir OctopusOn uygulamasında Hesaba bağlan seçeneğiyle başlayın.",
+    "howTitle": "Tüm OctopusOn programlarında nasıl kullanılır?",
+    "how": "OctoAgentBrowser (AI Chat), OctoPDF, OctoMind veya OctopusOn SEO araçlarında \"my.octopuson.com Hesabına Bağlan\" düğmesine basın. Tek bağlantıyla bilgisayarınızdaki tüm OctopusOn uygulamaları aynı kredi bakiyesini paylaşır; kendi API anahtarlarınız ve yerel Ollama modelleriniz her zaman ücretsiz kalır."
   },
   "table": {
     "source": "Kaynak",
@@ -243,7 +244,21 @@
       "chargeback": "Ters ibraz"
     },
     "fromCache": "Önbellek · %{pct} indirim",
-    "saved": "{credits} kredi indirim"
+    "saved": "{credits} kredi indirim",
+    "budgetsTitle": "Uygulama Bazlı Harcama Limitleri ve Düşük Bakiye Uyarıları",
+    "budgetsLead": "Her OctopusOn programı için günlük veya aylık kredi tavanı ve uygulama içinde gösterilecek düşük bakiye uyarı eşiği belirleyin.",
+    "budgetApp": "Uygulama",
+    "budgetAllApps": "Tüm uygulamalar (*)",
+    "budgetDaily": "Günlük limit (kredi)",
+    "budgetMonthly": "Aylık limit (kredi)",
+    "budgetLowAlert": "Düşük bakiye uyarısı (kredi)",
+    "budgetToday": "Bugün",
+    "budgetMonth": "Bu ay",
+    "budgetSave": "Limiti kaydet",
+    "budgetRemove": "Kaldır",
+    "budgetSaved": "Uygulama limiti kaydedildi; bağlı programlarda anında güncellenir.",
+    "budgetRemoved": "Uygulama limiti kaldırıldı.",
+    "budgetEmpty": "Henüz uygulama limiti tanımlanmadı. Boş bırakılan alanlar sınırsızdır."
   },
   "tokens": {
     "title": "Cihazlar",

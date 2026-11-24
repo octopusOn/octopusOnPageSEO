@@ -1,0 +1,694 @@
+{
+  "key": "exifclean",
+  "type": "product",
+  "product": "exifclean",
+  "icon": "shield-check",
+  "in_header": false,
+  "footer_column": "product",
+  "translations": {
+    "tr": {
+      "slug": "exif-goruntuleme-temizleme",
+      "title": "Exif View & Clean by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Mac için ücretsiz EXIF ve GPS konum temizleyici, gömülü harita inceleyici, toplu görsel dönüştürücü (HEIC/WebP/PNG) ve PDF birleştirici.",
+      "seo_title": "EXIF Görüntüleyici & Temizleyici Mac (Ücretsiz) — Exif View & Clean",
+      "seo_description": "Mac için ücretsiz EXIF görüntüleyici ve fotoğraf GPS konum silme programı. Haritada çekim yerini görün, EXIF/IPTC/XMP temizleyin, HEIC/WebP dönüştürün.",
+      "blocks": [
+        {
+          "id": "xextrhero",
+          "type": "hero",
+          "data": {
+            "badge": "Ücretsiz Mac Uygulaması · %100 Çevrimdışı · Gizlilik Odaklı",
+            "badge_link": "/tr/octodesk",
+            "title": "Exif View & Clean",
+            "highlight": "EXIF Görüntüleyici & Temizleyici",
+            "subtitle": "Fotoğraflarınızı webde, pazaryerlerinde veya sosyal medyada paylaşmadan önce gizli GPS konumunu, kamera/lens modelini ve çekim tarihini haritada görün ve kalite kaybı olmadan tek tıkla silin. Toplu görsel dönüştürme ve PDF birleştirme dahil.",
+            "product": "exifclean",
+            "download_label": "Mac için ücretsiz indir",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite",
+            "secondary_link": "/tr/octodesk",
+            "note": "Ücretsiz · macOS 14+ · Apple Silicon & Intel · Buluta yükleme yok",
+            "visual": "screenshot",
+            "image": "@media:screenshot-exifclean",
+            "code": ""
+          }
+        },
+        {
+          "id": "xextrformats",
+          "type": "formats",
+          "data": {
+            "title": "Desteklenen görsel ve belge formatları",
+            "items": [
+              "JPEG",
+              "HEIC",
+              "PNG",
+              "WebP",
+              "TIFF",
+              "GIF",
+              "BMP",
+              "PDF Birleştirme"
+            ]
+          }
+        },
+        {
+          "id": "xextrfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Fotoğraf gizliliği & medya stüdyosu",
+            "title": "EXIF inceleme, temizleme, dönüştürme ve PDF tek pencerede",
+            "subtitle": "Dosyalarınızı sürükleyip bırakın; hassas verileri anında görün ve güvenle temizleyin.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Gömülü GPS Harita Önizlemesi",
+                "text": "Fotoğrafın içinde gizli enlem ve boylam verisi varsa doğrudan uygulama içindeki etkileşimli haritada tam çekim noktasını görün.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Kayıpsız EXIF, IPTC ve XMP Silme",
+                "text": "GPS koordinatları, kamera seri numarası, yazılım, tarih ve yazar etiketlerini silerken piksel kalitesini ve renk profilini korur.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Toplu Görsel Dönüştürücü ve Boyutlandırıcı",
+                "text": "iPhone HEIC veya büyük PNG dosyalarını topluca WebP, JPEG, PNG veya TIFF formatına çevirin ve web için yeniden boyutlandırın.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "Tek Tıkla PDF Birleştirme",
+                "text": "Seçtiğiniz fatura fotoğraflarını, taramaları veya görselleri sürükleyip tek bir temiz PDF dosyasına dönüştürün.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Yüzlerce Fotoğrafta Anlık Hız",
+                "text": "Apple ImageIO ve CoreGraphics motorunu yerel olarak kullanır; web sitelerine dosya yüklemeden saniyeler içinde toplu işlem yapar.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "Sıfır Bulut, %100 Yerel Gizlilik",
+                "text": "Gizli fotoğraflarınızı bilinmeyen web araçlarına yüklemeyin. Exif View & Clean tamamen Mac'inizde yerel çalışır ve kopya veya üzerine yazma seçeneği sunar.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xextrsections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "privacy",
+                "icon": "shield-check",
+                "title": "Paylaşmadan önce fotoğraflarınızın ne sakladığını görün",
+                "text": "Akıllı telefon ve kameralar her fotoğrafın içine evinizin veya ofisinizin tam GPS koordinatlarını, cihaz modelini ve zaman damgasını kaydeder. Exif View & Clean bunları tek bakışta açığa çıkarır.",
+                "bullets": [
+                  "EXIF, GPS, IPTC, XMP ve TIFF etiketlerini kategorize edilmiş listede inceleyin",
+                  "GPS koordinatı içeren fotoğrafları haritada canlı yükleme göstergesiyle görüntüleyin",
+                  "Orijinal dosyayı koruyarak temiz kopya oluşturma veya doğrudan üzerine yazma seçimi",
+                  "E-ticaret, SEO, emlak ilanları ve haber siteleri için güvenli görsel hazırlığı"
+                ]
+              },
+              {
+                "anchor": "convert",
+                "icon": "layers",
+                "title": "Web performansı için toplu dönüştürme ve PDF",
+                "text": "Temizlediğiniz görselleri aynı pencerede modern web formatlarına çevirin veya müşteriye göndereceğiniz tek bir PDF belgesinde toplayın.",
+                "bullets": [
+                  "HEIC, PNG, JPEG, TIFF ve WebP arasında toplu format dönüşümü",
+                  "Kalite yüzdesi ve maksimum kenar genişliği ile anlık dosya boyutu küçültme",
+                  "Çoklu görsellerden sıralı ve temiz PDF oluşturma",
+                  "Finder sağ tık entegrasyonu da isterseniz OctoDesk Suite'e doğrudan yükseltilebilir"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xextrfaq",
+          "type": "faq",
+          "data": {
+            "title": "Exif View & Clean hakkında sık sorulan sorular",
+            "items": [
+              {
+                "question": "Exif View & Clean gerçekten ücretsiz mi?",
+                "answer": "Evet. Exif View & Clean by OctopusOn tamamen ücretsizdir; dosya sayısı sınırı, filigran veya abonelik yoktur."
+              },
+              {
+                "question": "EXIF silerken fotoğraf kalitesi düşer mi?",
+                "answer": "Exif View & Clean yalnızca hassas metadata etiketlerini (GPS, kamera, cihaz, IPTC/XMP) temizler; piksel çözünürlüğünü ve renk profilini korur."
+              },
+              {
+                "question": "Toplu olarak 100 fotoğrafın konum bilgisini silebilir miyim?",
+                "answer": "Evet. Tüm klasörü veya yüzlerce fotoğrafı pencereye sürükleyip tek tıkla hepsinin EXIF ve GPS verilerini temizleyebilirsiniz."
+              },
+              {
+                "question": "Finder sağ tık menüsünden de temizlemek istersem?",
+                "answer": "Finder sağ tık menüsü, Kes/Yapıştır, Masaüstü Düzenleyici ve Yüzer Raf ile tam paket için OctoDesk Suite'i kullanabilirsiniz."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xextrdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Tüm indirmeler",
+            "link": "/tr/indir"
+          }
+        },
+        {
+          "id": "xextrcta",
+          "type": "cta",
+          "data": {
+            "title": "Fotoğraflarınızdaki gizli GPS ve EXIF verilerini hemen temizleyin",
+            "text": "Exif View & Clean'i Mac için ücretsiz indirin; görsellerinizi saniyeler içinde güvenle paylaşmaya hazır hale getirin.",
+            "button_label": "Exif View & Clean'i ücretsiz indir",
+            "action": "download",
+            "product": "exifclean",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "en": {
+      "slug": "exif-viewer-cleaner-mac",
+      "title": "Exif View & Clean by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Free native macOS EXIF & GPS metadata viewer and cleaner with embedded map preview, batch HEIC/WebP/PNG converter, and Merge to PDF.",
+      "seo_title": "Free EXIF Viewer & Metadata Cleaner for Mac — Exif View & Clean",
+      "seo_description": "Free EXIF viewer and photo metadata cleaner for Mac. View GPS locations on a map, remove EXIF/IPTC/XMP tags offline, convert HEIC/WebP/PNG & merge to PDF.",
+      "blocks": [
+        {
+          "id": "xexenhero",
+          "type": "hero",
+          "data": {
+            "badge": "Free Mac App · 100% Offline · Privacy-First",
+            "badge_link": "/en/octodesk",
+            "title": "Exif View & Clean",
+            "highlight": "Free EXIF Viewer & Cleaner",
+            "subtitle": "Inspect hidden GPS coordinates on an interactive map and strip EXIF, IPTC, XMP, and camera metadata in one click before sharing photos online. Includes batch HEIC/WebP/PNG conversion and Merge to PDF.",
+            "product": "exifclean",
+            "download_label": "Download free for Mac",
+            "primary_link": "",
+            "secondary_label": "See OctoDesk Suite",
+            "secondary_link": "/en/octodesk",
+            "note": "Free · macOS 14+ · Apple Silicon & Intel · Zero cloud uploads",
+            "visual": "screenshot",
+            "image": "@media:screenshot-exifclean",
+            "code": ""
+          }
+        },
+        {
+          "id": "xexenformats",
+          "type": "formats",
+          "data": {
+            "title": "Supported image and document formats",
+            "items": [
+              "JPEG",
+              "HEIC",
+              "PNG",
+              "WebP",
+              "TIFF",
+              "GIF",
+              "BMP",
+              "Merge to PDF"
+            ]
+          }
+        },
+        {
+          "id": "xexenfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Photo privacy & media studio",
+            "title": "Inspect, scrub metadata, batch convert, and build PDFs in one window",
+            "subtitle": "Drop any photo or folder to inspect embedded tags and clean everything locally on your Mac.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Embedded GPS Map Preview",
+                "text": "Instantly see where a photo was taken on an interactive map whenever GPS latitude and longitude tags are present.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Clean EXIF, GPS, IPTC & XMP Removal",
+                "text": "Removes location pins, camera serial numbers, lens data, software tags, and timestamps while preserving image dimensions and color profiles.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Batch Image Converter & Resizer",
+                "text": "Convert iPhone HEIC or heavy PNG shots into WebP, JPEG, PNG, or TIFF and resize max dimensions for fast websites and SEO.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "One-Click Merge to PDF",
+                "text": "Combine receipts, scans, screenshots, or product photos into a single neatly ordered PDF file locally.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Native Apple ImageIO Speed",
+                "text": "Processes hundreds of photos in seconds using native macOS CoreGraphics and ImageIO APIs with zero browser upload delays.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "100% Offline & Safe Mode",
+                "text": "Never upload private photos to third-party web scrubbers. Choose to overwrite in place or export clean copies while keeping originals untouched.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexensections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "privacy",
+                "icon": "shield-check",
+                "title": "See what your photos reveal before you hit publish",
+                "text": "Phones and cameras embed exact home or office GPS coordinates, device identifiers, and timestamps inside every shot. Exif View & Clean surfaces every hidden tag clearly.",
+                "bullets": [
+                  "Grouped inspector for EXIF, GPS, IPTC, XMP, and TIFF metadata fields",
+                  "Live map view with loading indicator when GPS coordinates exist",
+                  "Save cleaned copies or scrub in place depending on your workflow",
+                  "Ideal for bloggers, e-commerce sellers, journalists, and real-estate listings"
+                ]
+              },
+              {
+                "anchor": "convert",
+                "icon": "layers",
+                "title": "Batch optimize images for SEO and merge to PDF",
+                "text": "Prepare lightweight WebP or JPEG assets right after stripping metadata, or bundle multiple images into a client-ready PDF.",
+                "bullets": [
+                  "Convert across HEIC, PNG, JPEG, WebP, and TIFF in one batch",
+                  "Custom quality slider and maximum width/height resizing for fast page loads",
+                  "Lossless PDF merging for scans, invoices, and visual reports",
+                  "Upgrade to OctoDesk anytime if you also want Finder right-click triggers"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexenfaq",
+          "type": "faq",
+          "data": {
+            "title": "Frequently asked questions about Exif View & Clean",
+            "items": [
+              {
+                "question": "Is Exif View & Clean really free?",
+                "answer": "Yes. Exif View & Clean by OctopusOn is completely free with no file limits, watermarks, or subscription."
+              },
+              {
+                "question": "Does stripping EXIF reduce photo resolution?",
+                "answer": "No. Exif View & Clean strips sensitive metadata tags while preserving pixel dimensions and embedded color profiles."
+              },
+              {
+                "question": "Can I clean GPS data from hundreds of photos at once?",
+                "answer": "Yes. Drop multiple images or folders into Exif View & Clean and scrub every file in one click."
+              },
+              {
+                "question": "How do I get right-click EXIF cleaning inside Finder?",
+                "answer": "Install OctoDesk Suite by OctopusOn to trigger Exif View & Clean directly from Finder's right-click menu alongside Cut & Paste, DeskTidy, BulkRename, and DropShelf."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexendownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "All downloads",
+            "link": "/en/download"
+          }
+        },
+        {
+          "id": "xexencta",
+          "type": "cta",
+          "data": {
+            "title": "Protect your photo privacy before sharing",
+            "text": "Download Exif View & Clean free for macOS — view GPS locations, scrub EXIF metadata offline, convert HEIC/WebP, and merge images to PDF.",
+            "button_label": "Download Exif View & Clean free",
+            "action": "download",
+            "product": "exifclean",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "de": {
+      "slug": "exif-viewer-cleaner-mac",
+      "title": "Exif View & Clean by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Kostenloser nativer macOS EXIF- & GPS-Cleaner mit Kartenansicht, Stapel-Bildkonverter (HEIC/WebP/PNG) und PDF-Zusammenführung.",
+      "seo_title": "EXIF-Daten anzeigen & entfernen für Mac (Gratis) — Exif View & Clean",
+      "seo_description": "Kostenloser EXIF-Viewer und GPS-Cleaner für Mac: Foto-Standorte auf der Karte anzeigen, EXIF/IPTC/XMP offline entfernen, HEIC/WebP umwandeln & PDF erstellen.",
+      "blocks": [
+        {
+          "id": "xexdehero",
+          "type": "hero",
+          "data": {
+            "badge": "Kostenlose Mac-App · 100 % Offline · Datenschutz zuerst",
+            "badge_link": "/de/octodesk",
+            "title": "Exif View & Clean",
+            "highlight": "EXIF-Viewer & Cleaner",
+            "subtitle": "Prüfen Sie versteckte GPS-Standorte auf einer interaktiven Karte und entfernen Sie EXIF-, IPTC-, XMP- und Kameradaten mit einem Klick — komplett offline. Inklusive HEIC/WebP-Konverter und PDF-Export.",
+            "product": "exifclean",
+            "download_label": "Kostenlos für Mac laden",
+            "primary_link": "",
+            "secondary_label": "OctoDesk Suite",
+            "secondary_link": "/de/octodesk",
+            "note": "Kostenlos · macOS 14+ · Apple Silicon & Intel · Keine Cloud-Uploads",
+            "visual": "screenshot",
+            "image": "@media:screenshot-exifclean",
+            "code": ""
+          }
+        },
+        {
+          "id": "xexdeformats",
+          "type": "formats",
+          "data": {
+            "title": "Unterstützte Bild- und Dokumentformate",
+            "items": [
+              "JPEG",
+              "HEIC",
+              "PNG",
+              "WebP",
+              "TIFF",
+              "GIF",
+              "BMP",
+              "PDF zusammenführen"
+            ]
+          }
+        },
+        {
+          "id": "xexdefeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Foto-Datenschutz & Medien-Studio",
+            "title": "EXIF prüfen, entfernen, konvertieren und PDFs erstellen in einem Fenster",
+            "subtitle": "Fotos oder Ordner hineinziehen, Metadaten sofort einsehen und sicher lokal auf dem Mac bereinigen.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Integrierte GPS-Kartenansicht",
+                "text": "Zeigt den exakten Aufnahmeort auf einer Karte, sobald ein Foto GPS-Koordinaten enthält.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Sauberes Entfernen von EXIF, IPTC & XMP",
+                "text": "Löscht Standort, Kameramodell, Seriennummer und Zeitstempel bei voller Auflösung und Farbprofil-Erhaltung.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Stapel-Bildkonverter & Skalierung",
+                "text": "Wandelt iPhone-HEIC oder große PNG-Dateien stapelweise in WebP, JPEG, PNG oder TIFF um und skaliert für schnelle Websites.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "1-Klick-PDF-Zusammenführung",
+                "text": "Führt Belege, Scans oder Produktfotos lokal in einer übersichtlichen PDF-Datei zusammen.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Native Apple-ImageIO-Geschwindigkeit",
+                "text": "Verarbeitet hunderte Bilder in Sekunden direkt über macOS CoreGraphics ohne Wartezeiten im Browser.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "100 % Offline & Sicherer Kopiermodus",
+                "text": "Private Fotos verlassen niemals Ihren Mac. Wählen Sie zwischen direktem Überschreiben oder bereinigten Kopien.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexdesections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "privacy",
+                "icon": "shield-check",
+                "title": "Sehen Sie vor dem Teilen, was Ihre Fotos verraten",
+                "text": "Smartphones speichern oft exakte Wohn- oder Büroadressen in jeder Aufnahme. Exif View & Clean macht verborgene Metadaten sofort sichtbar.",
+                "bullets": [
+                  "Übersichtlicher Inspektor für EXIF-, GPS-, IPTC-, XMP- und TIFF-Felder",
+                  "Kartenansicht mit Ladeanzeige für eingebettete GPS-Pins",
+                  "Originale behalten oder Dateien direkt bereinigen",
+                  "Ideal für Blogs, Online-Shops, Immobilienanzeigen und Social Media"
+                ]
+              },
+              {
+                "anchor": "convert",
+                "icon": "layers",
+                "title": "Bilder für SEO optimieren und als PDF bündeln",
+                "text": "Nach dem Bereinigen direkt in moderne Webformate konvertieren oder mehrseitige PDFs erzeugen.",
+                "bullets": [
+                  "Stapelkonvertierung zwischen HEIC, PNG, JPEG, WebP und TIFF",
+                  "Qualitätsregler und maximale Kantenlänge für kurze Ladezeiten",
+                  "Mehrere Bilder mit einem Klick zu einer PDF zusammenfügen",
+                  "Für Finder-Rechtsklick jederzeit mit OctoDesk Suite erweiterbar"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexdefaq",
+          "type": "faq",
+          "data": {
+            "title": "Häufige Fragen zu Exif View & Clean",
+            "items": [
+              {
+                "question": "Ist Exif View & Clean wirklich kostenlos?",
+                "answer": "Ja. Exif View & Clean by OctopusOn ist komplett kostenlos, ohne Dateilimits, Wasserzeichen oder Abo."
+              },
+              {
+                "question": "Leidet die Bildauflösung beim Entfernen der EXIF-Daten?",
+                "answer": "Nein. Exif View & Clean löscht sensible Metadaten und erhält Pixelauflösung sowie Farbprofil."
+              },
+              {
+                "question": "Kann ich hunderte Fotos gleichzeitig bereinigen?",
+                "answer": "Ja. Ziehen Sie beliebig viele Bilder hinein und entfernen Sie alle GPS- und Kameradaten mit einem Klick."
+              },
+              {
+                "question": "Gibt es auch eine Finder-Rechtsklick-Option?",
+                "answer": "Ja — in der OctoDesk Suite ist Exif View & Clean direkt im Finder-Kontextmenü integriert."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexdedownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Alle Downloads",
+            "link": "/de/download"
+          }
+        },
+        {
+          "id": "xexdecta",
+          "type": "cta",
+          "data": {
+            "title": "Foto-Privatsphäre vor dem Teilen schützen",
+            "text": "Laden Sie Exif View & Clean kostenlos für macOS — GPS-Daten prüfen, EXIF offline löschen, Bilder konvertieren und PDFs erstellen.",
+            "button_label": "Exif View & Clean kostenlos laden",
+            "action": "download",
+            "product": "exifclean",
+            "link": ""
+          }
+        }
+      ]
+    },
+    "es": {
+      "slug": "ver-limpiar-exif-mac",
+      "title": "Exif View & Clean by OctopusOn",
+      "nav_title": null,
+      "excerpt": "Limpiador gratuito de metadatos EXIF y GPS para macOS con vista de mapa, conversor por lotes HEIC/WebP/PNG y unión a PDF.",
+      "seo_title": "Ver y Eliminar Datos EXIF en Mac (Gratis) — Exif View & Clean",
+      "seo_description": "App gratuita para ver datos EXIF y borrar ubicación GPS de fotos en Mac. Mapa interactivo, borrado offline de metadatos, conversor HEIC/WebP y unir en PDF.",
+      "blocks": [
+        {
+          "id": "xexeshero",
+          "type": "hero",
+          "data": {
+            "badge": "App Gratis para Mac · 100 % Sin Conexión · Privacidad Primero",
+            "badge_link": "/es/octodesk",
+            "title": "Exif View & Clean",
+            "highlight": "Visor y Limpiador EXIF",
+            "subtitle": "Revisa coordenadas GPS ocultas en un mapa interactivo y borra metadatos EXIF, IPTC, XMP y de cámara con un clic antes de compartir tus fotos. Incluye conversor por lotes HEIC/WebP y unión a PDF.",
+            "product": "exifclean",
+            "download_label": "Descargar gratis para Mac",
+            "primary_link": "",
+            "secondary_label": "Ver OctoDesk Suite",
+            "secondary_link": "/es/octodesk",
+            "note": "Gratis · macOS 14+ · Apple Silicon e Intel · Sin subidas a la nube",
+            "visual": "screenshot",
+            "image": "@media:screenshot-exifclean",
+            "code": ""
+          }
+        },
+        {
+          "id": "xexesformats",
+          "type": "formats",
+          "data": {
+            "title": "Formatos de imagen y documento compatibles",
+            "items": [
+              "JPEG",
+              "HEIC",
+              "PNG",
+              "WebP",
+              "TIFF",
+              "GIF",
+              "BMP",
+              "Unir en PDF"
+            ]
+          }
+        },
+        {
+          "id": "xexesfeatures",
+          "type": "feature_grid",
+          "data": {
+            "eyebrow": "Privacidad fotográfica y estudio multimedia",
+            "title": "Inspecciona, limpia metadatos, convierte y crea PDF en una ventana",
+            "subtitle": "Arrastra tus fotos o carpetas para ver cada etiqueta oculta y limpiar todo localmente en tu Mac.",
+            "items": [
+              {
+                "icon": "earth",
+                "title": "Vista Previa en Mapa GPS",
+                "text": "Visualiza al instante el lugar exacto donde se tomó la foto en un mapa interactivo si incluye coordenadas GPS.",
+                "link": ""
+              },
+              {
+                "icon": "shield-check",
+                "title": "Borrado Limpio de EXIF, IPTC y XMP",
+                "text": "Elimina ubicación, número de serie, modelo de cámara y fecha manteniendo la resolución original y el perfil de color.",
+                "link": ""
+              },
+              {
+                "icon": "layers",
+                "title": "Conversor y Redimensionador por Lotes",
+                "text": "Convierte archivos HEIC de iPhone o PNG pesados a WebP, JPEG, PNG o TIFF y ajusta su tamaño para SEO web.",
+                "link": ""
+              },
+              {
+                "icon": "file-text",
+                "title": "Unir Imágenes en PDF con un Clic",
+                "text": "Combina facturas, escaneos o capturas en un único documento PDF limpio sin salir de tu Mac.",
+                "link": ""
+              },
+              {
+                "icon": "zap",
+                "title": "Velocidad Nativa de Apple ImageIO",
+                "text": "Procesa cientos de imágenes en segundos usando las APIs nativas de macOS sin esperas en navegadores.",
+                "link": ""
+              },
+              {
+                "icon": "lock",
+                "title": "100 % Local y Modo Seguro",
+                "text": "No subas fotos privadas a páginas desconocidas. Elige sobrescribir o guardar copias limpias conservando los originales.",
+                "link": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexessections",
+          "type": "sections",
+          "data": {
+            "items": [
+              {
+                "anchor": "privacy",
+                "icon": "shield-check",
+                "title": "Comprueba qué revelan tus fotos antes de publicarlas",
+                "text": "Los teléfonos guardan coordenadas GPS exactas de tu casa u oficina y datos del dispositivo en cada foto. Exif View & Clean te los muestra claramente.",
+                "bullets": [
+                  "Inspector agrupado de metadatos EXIF, GPS, IPTC, XMP y TIFF",
+                  "Mapa integrado con indicador de carga para coordenadas GPS",
+                  "Opción de guardar copias limpias o sobrescribir en el sitio",
+                  "Perfecto para blogs, tiendas online, inmobiliarias y redes sociales"
+                ]
+              },
+              {
+                "anchor": "convert",
+                "icon": "layers",
+                "title": "Optimiza imágenes para SEO y únelas en PDF",
+                "text": "Prepara archivos WebP o JPEG ligeros justo después de limpiar los metadatos o reúne varias fotos en un PDF.",
+                "bullets": [
+                  "Conversión por lotes entre HEIC, PNG, JPEG, WebP y TIFF",
+                  "Control de calidad y ancho máximo para webs más rápidas",
+                  "Creación instantánea de PDF a partir de múltiples imágenes",
+                  "Ampliable a OctoDesk Suite si también quieres menú clic derecho en Finder"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexesfaq",
+          "type": "faq",
+          "data": {
+            "title": "Preguntas frecuentes sobre Exif View & Clean",
+            "items": [
+              {
+                "question": "¿Exif View & Clean es realmente gratis?",
+                "answer": "Sí. Exif View & Clean by OctopusOn es totalmente gratuito, sin límites de archivos, marcas de agua ni suscripciones."
+              },
+              {
+                "question": "¿Al borrar EXIF se pierde resolución?",
+                "answer": "No. Solo se eliminan los metadatos sensibles manteniendo intactos los píxeles y el perfil de color."
+              },
+              {
+                "question": "¿Puedo limpiar cientos de fotos a la vez?",
+                "answer": "Sí. Arrastra varias fotos o carpetas completas y limpia todos sus metadatos GPS y EXIF en un clic."
+              },
+              {
+                "question": "¿Puedo lanzarlo desde el clic derecho de Finder?",
+                "answer": "Para integración directa en el clic derecho de Finder junto con Cortar/Pegar y más herramientas, usa OctoDesk Suite."
+              }
+            ]
+          }
+        },
+        {
+          "id": "xexesdownloads",
+          "type": "product_downloads",
+          "data": {
+            "link_label": "Todas las descargas",
+            "link": "/es/descargas"
+          }
+        },
+        {
+          "id": "xexescta",
+          "type": "cta",
+          "data": {
+            "title": "Protege la privacidad de tus fotos antes de compartirlas",
+            "text": "Descarga Exif View & Clean gratis para macOS: inspecciona GPS, limpia EXIF sin conexión, convierte HEIC/WebP y une imágenes en PDF.",
+            "button_label": "Descargar Exif View & Clean gratis",
+            "action": "download",
+            "product": "exifclean",
+            "link": ""
+          }
+        }
+      ]
+    }
+  }
+}
