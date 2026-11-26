@@ -62,6 +62,7 @@ interface ChatCompletionPayload {
   temperature?: number;
   max_tokens?: number;
   max_completion_tokens?: number;
+  reasoning_effort?: "minimal" | "low" | "medium" | "high";
   response_format?: unknown;
   stream?: boolean;
 }
@@ -527,14 +528,31 @@ function buildOpenAICompatibleRequest(
 ): Request {
   const path = connector.routes[0]?.path ?? "/v1/chat/completions";
   const isOpenAiReasoning = connector.id === "openai" && /^(gpt-5|o1|o3|o4)/i.test(apiModelId);
+  const isOpenAiGpt5 = connector.id === "openai" && /^gpt-5/i.test(apiModelId);
   const outBody: Record<string, unknown> = {
     model: apiModelId,
     messages: payload.messages,
   };
+  let effectiveEffort: string | undefined;
+  if (isOpenAiGpt5) {
+    effectiveEffort = payload.reasoning_effort ?? (/mini|nano/i.test(apiModelId) ? "minimal" : "low");
+    outBody.reasoning_effort = effectiveEffort;
+  } else if (isOpenAiReasoning && payload.reasoning_effort) {
+    effectiveEffort = payload.reasoning_effort;
+    outBody.reasoning_effort = effectiveEffort;
+  }
   const maxOut = payload.max_completion_tokens ?? payload.max_tokens;
   if (typeof maxOut === "number" && Number.isFinite(maxOut)) {
-    if (isOpenAiReasoning) outBody.max_completion_tokens = maxOut;
-    else outBody.max_tokens = maxOut;
+    if (isOpenAiReasoning) {
+      // Reserve headroom for reasoning tokens on non-minimal reasoning calls so visible output is never starved to ""
+      const withHeadroom =
+        effectiveEffort === "minimal" || payload.max_completion_tokens !== undefined
+          ? maxOut
+          : Math.min(16384, Math.max(maxOut, 2048) + 2048);
+      outBody.max_completion_tokens = withHeadroom;
+    } else {
+      outBody.max_tokens = maxOut;
+    }
   }
   if (!isOpenAiReasoning && typeof payload.temperature === "number" && Number.isFinite(payload.temperature)) {
     outBody.temperature = payload.temperature;
@@ -627,6 +645,13 @@ export async function aiChatCompletions(
     temperature: typeof rawBody.temperature === "number" ? rawBody.temperature : undefined,
     max_tokens: typeof rawBody.max_tokens === "number" ? rawBody.max_tokens : undefined,
     max_completion_tokens: typeof rawBody.max_completion_tokens === "number" ? rawBody.max_completion_tokens : undefined,
+    reasoning_effort:
+      rawBody.reasoning_effort === "minimal" ||
+      rawBody.reasoning_effort === "low" ||
+      rawBody.reasoning_effort === "medium" ||
+      rawBody.reasoning_effort === "high"
+        ? rawBody.reasoning_effort
+        : undefined,
     response_format: rawBody.response_format,
     stream: wantsStream,
   };
