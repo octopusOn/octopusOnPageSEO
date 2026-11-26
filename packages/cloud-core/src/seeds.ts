@@ -108,11 +108,12 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
   {
     id: "serper",
     name: "Serper",
-    description: "Google result pages and autocomplete.",
+    description: "Google web, image search and autocomplete.",
     upstream: "https://google.serper.dev",
     auth: { type: "header", name: "X-API-KEY", template: "{secret}", secret: "api_key" },
     routes: [
       { method: "POST", path: "/search" },
+      { method: "POST", path: "/images" },
       { method: "POST", path: "/autocomplete" },
     ],
     pricing: { cost: { from: "credits", path: "$.credits", usd_per_credit: 0.001 }, hold_usd: 0.02 },
@@ -122,6 +123,7 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
       normalize: ["q"],
       rules: [
         { path: "/search", hours: 12 },
+        { path: "/images", hours: 12 },
         { path: "/autocomplete", hours: 168 },
       ],
     },
@@ -132,14 +134,24 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
   {
     id: "yandex-search",
     name: "Yandex Search API",
-    description: "Yandex result pages (yandex.com.tr and other Yandex sites).",
+    description: "Yandex web and image result pages (yandex.com.tr and other Yandex sites).",
     upstream: "https://searchapi.api.cloud.yandex.net",
     auth: { type: "header", name: "Authorization", template: "Api-Key {secret}", secret: "api_key" },
     inject: [{ type: "json_field", field: "folderId", secret: "folder_id" }],
-    routes: [{ method: "POST", path: "/v2/web/search" }],
+    routes: [
+      { method: "POST", path: "/v2/web/search" },
+      { method: "POST", path: "/v2/image/search" },
+    ],
     pricing: { cost: { from: "fixed", usd: 0.004 }, hold_usd: 0.05 },
     limits: { rpm: 60, concurrency: 4, timeout_s: 60, max_body_kb: 16 },
-    cache: { enabled: true, normalize: ["queryText"], rules: [{ path: "/v2/web/search", hours: 12 }] },
+    cache: {
+      enabled: true,
+      normalize: ["queryText"],
+      rules: [
+        { path: "/v2/web/search", hours: 12 },
+        { path: "/v2/image/search", hours: 12 },
+      ],
+    },
     terms: { confirmed: false, note: "Yandex ties results to use in the customer's product; ask Yandex about reselling." },
     status: "draft",
   },

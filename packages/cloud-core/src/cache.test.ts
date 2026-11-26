@@ -180,6 +180,7 @@ describe("storage", () => {
     expect(serper?.cache.enabled).toBe(false);
     expect(serper?.cache.rules).toEqual([
       { path: "/search", hours: 12 },
+      { path: "/images", hours: 12 },
       { path: "/autocomplete", hours: 168 },
     ]);
     expect(await applySeedCacheRules(db, "test")).toEqual([]);
