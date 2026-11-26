@@ -17,6 +17,7 @@ import {
   settle,
   settleHold,
   startOfUtcDay,
+  summarizeTokenUsage,
   type TokenOwner,
   usdToMicros,
 } from "@octopusseo/cloud-core";
@@ -692,6 +693,7 @@ export async function aiChatCompletions(
       method: "POST",
       route: ROUTE,
       app,
+      model: apiModelId,
     };
 
     const routeHeaders: Record<string, string> = {
@@ -812,9 +814,15 @@ export async function aiChatCompletions(
     }
 
     const outcome = settle(connector, settings.markup, result.status, result.rawUpstream);
+    const tokenStats = summarizeTokenUsage(result.rawUpstream, apiModelId);
     const currentWallet = await settleHold(deps.db, reserved, outcome.chargeMicros);
     await recordUsage(deps.db, {
       ...usageBase,
+      model: tokenStats.model ?? apiModelId,
+      inputTokens: tokenStats.inputTokens,
+      outputTokens: tokenStats.outputTokens,
+      cacheReadTokens: tokenStats.cacheReadTokens,
+      cacheWriteTokens: tokenStats.cacheWriteTokens,
       status: 200,
       upstreamStatus: result.status,
       upstreamCostMicros: outcome.upstreamMicros,

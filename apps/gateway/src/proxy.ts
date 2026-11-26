@@ -20,6 +20,7 @@ import {
   DuplicateRequest,
   FREE_TOOLS_USER,
   hasCachedAnswer,
+  headerUnits,
   hold,
   holdFor,
   injectFields,
@@ -435,6 +436,7 @@ export async function forward(
       upstreamStatus: upstream.status,
       upstreamCostMicros: outcome.upstreamMicros,
       chargedMicros: outcome.chargeMicros,
+      billableUnits: headerUnits(connector, upstream.headers),
       durationMs: now() - started,
     });
     deps.log({

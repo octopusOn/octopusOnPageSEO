@@ -303,6 +303,7 @@ describe("connector schema", () => {
       "mistral",
       "groq",
       "openrouter",
+      "elevenlabs",
     ]);
     for (const seed of seeds) {
       expect(seed.status).toBe("draft");

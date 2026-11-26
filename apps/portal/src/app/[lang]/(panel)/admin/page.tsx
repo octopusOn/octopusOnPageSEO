@@ -1,6 +1,7 @@
-import { freeToolsSpentSince, getSettings, listConnectors, overview, startOfUtcDay } from "@octopusseo/cloud-core";
+import { freeToolsSpentSince, getSettings, listConnectors, overview, pnlSummary, startOfUtcDay } from "@octopusseo/cloud-core";
 import Link from "next/link";
 
+import { formatCompactTokens } from "@/components/PnlPanels";
 import { PageHead } from "@/components/Shell";
 import { fill, getDictionary } from "@/i18n";
 import { db } from "@/lib/db";
@@ -9,22 +10,42 @@ import { STATUS_TONE } from "@/lib/tones";
 
 export default async function AdminOverview() {
   const { t, locale, url } = await getDictionary();
-  const [figures, settings, connectors, freeTools] = await Promise.all([
-    overview(db(), new Date(Date.now() - 30 * 86_400_000)),
+  const since = new Date(Date.now() - 30 * 86_400_000);
+  const [figures, pnl, settings, connectors, freeTools] = await Promise.all([
+    overview(db(), since),
+    pnlSummary(db(), { since }),
     getSettings(db()),
     listConnectors(db()),
     freeToolsSpentSince(db(), startOfUtcDay(Date.now())),
   ]);
   const unit = settings.creditUnitMicros;
-  const stats: [string, string, string?][] = [
+  const netMicros = figures.chargedMicros - figures.upstreamMicros;
+  const marginHint = pnl.marginPct === null
+    ? undefined
+    : `${t.admin.pnl.marginPct}: ${pnl.marginPct > 0 ? "+" : ""}${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(pnl.marginPct)}%`;
+  const stats: [string, string, string?, string?][] = [
     [t.admin.accounts, formatNumber(figures.accounts, locale)],
     [t.admin.balances, formatCredits(figures.balancesMicros, unit, locale), formatUsd(figures.balancesMicros, locale)],
     [t.admin.revenue, formatTry(figures.paidKurus, locale), `${formatNumber(figures.paidOrders, locale)} ${t.admin.ordersUnit}`],
     [t.admin.sold, formatCredits(figures.soldMicros, unit, locale), formatUsd(figures.soldMicros, locale)],
     [t.table.requests, formatNumber(figures.requests, locale)],
-    [t.admin.charged, formatUsd(figures.chargedMicros, locale)],
-    [t.admin.upstream, formatUsd(figures.upstreamMicros, locale)],
-    [t.admin.margin, formatUsd(figures.chargedMicros - figures.upstreamMicros, locale)],
+    [t.admin.charged, formatUsd(figures.chargedMicros, locale, 4)],
+    [t.admin.upstream, formatUsd(figures.upstreamMicros, locale, 4)],
+    [
+      netMicros < 0 ? t.admin.pnl.netLoss : t.admin.pnl.netProfit,
+      `${netMicros > 0 ? "+" : ""}${formatUsd(netMicros, locale, 4)}`,
+      marginHint,
+      netMicros > 0 ? "pnl-stat-profit" : netMicros < 0 ? "pnl-stat-loss" : undefined,
+    ],
+    [
+      t.admin.pnl.tokensTotal,
+      formatCompactTokens(pnl.totalTokens, locale),
+      fill(t.admin.pnl.tokensHint, {
+        input: formatCompactTokens(pnl.inputTokens, locale),
+        output: formatCompactTokens(pnl.outputTokens, locale),
+        cached: formatCompactTokens(pnl.cacheReadTokens + pnl.cacheWriteTokens, locale),
+      }),
+    ],
     [t.admin.openHolds, formatNumber(figures.openHolds, locale), formatCredits(figures.heldMicros, unit, locale)],
     // The website's free tools today (ADR 0088): what they cost us, against their budget.
     [
@@ -39,10 +60,18 @@ export default async function AdminOverview() {
   ];
   return (
     <>
-      <PageHead title={t.nav.overview} lead={t.admin.overviewLead} />
+      <PageHead
+        title={t.nav.overview}
+        lead={t.admin.overviewLead}
+        actions={
+          <Link href={url("admin/reports")} className="oc-btn primary">
+            {t.admin.pnl.openReport}
+          </Link>
+        }
+      />
       <div className="oc-stats">
-        {stats.map(([label, value, hint]) => (
-          <div key={label} className="oc-stat">
+        {stats.map(([label, value, hint, extraClass]) => (
+          <div key={label} className={`oc-stat ${extraClass ?? ""}`}>
             <div className="oc-stat-label">{label}</div>
             <div className="oc-stat-value">{value}</div>
             {hint ? <div className="oc-stat-hint">{hint}</div> : null}

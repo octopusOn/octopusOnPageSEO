@@ -143,6 +143,40 @@ function matchModelRates(model: string | null, models: Record<string, TokenRates
   return bestKey ? models[bestKey]! : fallback;
 }
 
+/** Aggregated token counters extracted from an LLM response for usage/P&L telemetry. */
+export interface TokenSummary {
+  model: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+}
+
+/** Sums token counts across all sampling iterations in an upstream LLM response. */
+export function summarizeTokenUsage(body: unknown, fallbackModel: string | null = null): TokenSummary {
+  const uses = tokenUses(body, fallbackModel);
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
+  let model: string | null = fallbackModel;
+  for (const use of uses) {
+    if (use.model) model = use.model;
+    inputTokens += Math.round(use.input);
+    outputTokens += Math.round(use.output);
+    cacheReadTokens += Math.round(use.cacheRead);
+    cacheWriteTokens += Math.round(use.cacheWrite);
+  }
+  return { model, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens };
+}
+
+/** Extracts integer billable units from a header-priced connector reply (e.g. ElevenLabs `character-cost`). */
+export function headerUnits(connector: Connector, headers?: Headers | null): number {
+  if (connector.pricing.cost.from !== "header" || !headers) return 0;
+  const raw = Number(headers.get(connector.pricing.cost.name)?.trim() || 0);
+  return Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0;
+}
+
 /** What samplings cost at per-million-token rates, in micro-dollars (fractions kept). */
 export function tokensMicros(uses: TokenUse[], models: Record<string, TokenRates>, fallback: TokenRates): number {
   let micros = 0;

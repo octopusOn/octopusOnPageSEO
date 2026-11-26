@@ -18,6 +18,7 @@ import {
   settle,
   settleHold,
   startOfUtcDay,
+  summarizeTokenUsage,
   tokensMicros,
   type TokenOwner,
   unchargedSince,
@@ -118,7 +119,7 @@ export async function logTemplate(deps: ProxyDeps, owner: TokenOwner, request: R
     }
     const reserved = await reserve(deps, owner, connector.id, holdMicros, request.headers.get("idempotency-key"));
     if (reserved instanceof Response) return reserved;
-    const usage = { userId: owner.userId, tokenId: owner.tokenId, connectorId: connector.id, method: "POST", route: ROUTE, app };
+    const usage = { userId: owner.userId, tokenId: owner.tokenId, connectorId: connector.id, method: "POST", route: ROUTE, app, model: LOG_TEMPLATE_MODEL };
 
     const client = new Anthropic({
       apiKey: key,
@@ -153,11 +154,17 @@ export async function logTemplate(deps: ProxyDeps, owner: TokenOwner, request: R
     }
 
     const outcome = settle(connector, settings.markup, 200, message);
+    const tokenStats = summarizeTokenUsage(message, LOG_TEMPLATE_MODEL);
     const check = message.stop_reason === "refusal" || message.stop_reason === "max_tokens" ? null : checkTemplate(message.parsed_output);
     const charged = check?.ok === true;
     const wallet = await settleHold(deps.db, reserved, charged ? outcome.chargeMicros : 0);
     await recordUsage(deps.db, {
       ...usage,
+      model: tokenStats.model ?? LOG_TEMPLATE_MODEL,
+      inputTokens: tokenStats.inputTokens,
+      outputTokens: tokenStats.outputTokens,
+      cacheReadTokens: tokenStats.cacheReadTokens,
+      cacheWriteTokens: tokenStats.cacheWriteTokens,
       status: charged ? 200 : 422,
       upstreamStatus: 200,
       upstreamCostMicros: outcome.upstreamMicros,

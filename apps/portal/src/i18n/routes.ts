@@ -31,6 +31,7 @@ export const ROUTES = [
   "admin/orders/csv",
   "admin/settings",
   "admin/reports",
+  "admin/reports/csv",
   "admin/audit",
   "admin/support",
   "legal/[slug]",

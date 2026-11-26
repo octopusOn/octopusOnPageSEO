@@ -504,6 +504,50 @@ export const SEED_CONNECTORS: ConnectorInput[] = [
     terms: { confirmed: false, note: "Confirm OpenRouter commercial terms before activating." },
     status: "draft",
   },
+  {
+    id: "elevenlabs",
+    name: "ElevenLabs",
+    category: "media",
+    description: "Natural voice synthesis (TTS), sound effects, and speech-to-text across OctopusOn apps.",
+    upstream: "https://api.elevenlabs.io",
+    auth: { type: "header", name: "xi-api-key", template: "{secret}", secret: "api_key" },
+    routes: [
+      { method: "GET", path: "/v1/voices", hold_usd: 0.01 },
+      { method: "GET", path: "/v1/models", hold_usd: 0.01 },
+      { method: "POST", path: "/v1/text-to-speech/*", hold_usd: 0.5 },
+      { method: "POST", path: "/v1/text-to-speech/*/stream", hold_usd: 0.5 },
+      { method: "POST", path: "/v1/text-to-speech/*/with-timestamps", hold_usd: 0.5 },
+      { method: "POST", path: "/v1/sound-generation", hold_usd: 0.25 },
+      { method: "POST", path: "/v1/speech-to-text", hold_usd: 0.5 },
+    ],
+    pricing: {
+      // ElevenLabs returns billed characters in the `character-cost` response header.
+      // Default ~$0.24 / 1,000 chars ($0.00024/char); tune to the active subscription plan.
+      cost: { from: "header", name: "character-cost", usd_per_unit: 0.00024 },
+      hold_usd: 0.5,
+    },
+    limits: { rpm: 30, concurrency: 4, timeout_s: 120, max_body_kb: 512 },
+    cache: {
+      enabled: false,
+      normalize: [],
+      rules: [
+        { method: "GET", path: "/v1/voices", hours: 0 },
+        { method: "GET", path: "/v1/models", hours: 0 },
+        { method: "POST", path: "/v1/text-to-speech/*", hours: 0 },
+        { method: "POST", path: "/v1/text-to-speech/*/stream", hours: 0 },
+        { method: "POST", path: "/v1/text-to-speech/*/with-timestamps", hours: 0 },
+        { method: "POST", path: "/v1/sound-generation", hours: 0 },
+        { method: "POST", path: "/v1/speech-to-text", hours: 0 },
+      ],
+    },
+    terms: {
+      confirmed: false,
+      note: "Confirm ElevenLabs Commercial Terms and list ElevenLabs as a data processor in the privacy text before activating.",
+    },
+    status: "draft",
+    test: { method: "GET", path: "/v1/voices" },
+    balance: { method: "GET", path: "/v1/user/subscription", value: "$.character_count", unit: "chars used" },
+  },
 ];
 
 /**

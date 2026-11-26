@@ -292,11 +292,24 @@ export const usageEvents = pgTable(
     savedMicros: money("saved_micros").notNull().default(0),
     /** What the user would have paid for an answer served from the cache, before the discount. */
     fullChargeMicros: money("full_charge_micros").notNull().default(0),
+    /** Model identifier for AI calls (e.g. `gpt-5`, `claude-sonnet-5-5`). */
+    model: text("model"),
+    /** Non-cached input/prompt tokens billed by the provider. */
+    inputTokens: money("input_tokens").notNull().default(0),
+    /** Output/completion/thinking tokens billed by the provider. */
+    outputTokens: money("output_tokens").notNull().default(0),
+    /** Prompt-cache read tokens billed at reduced rate. */
+    cacheReadTokens: money("cache_read_tokens").notNull().default(0),
+    /** Prompt-cache creation/write tokens billed by the provider. */
+    cacheWriteTokens: money("cache_write_tokens").notNull().default(0),
+    /** Non-token billed units reported via response header (e.g. ElevenLabs `character-cost`, Ahrefs units). */
+    billableUnits: money("billable_units").notNull().default(0),
     createdAt: created(),
   },
   (table) => [
     index("usage_user_time").on(table.userId, table.createdAt),
     index("usage_connector_time").on(table.connectorId, table.createdAt),
+    index("usage_model_time").on(table.model, table.createdAt),
   ],
 );
 

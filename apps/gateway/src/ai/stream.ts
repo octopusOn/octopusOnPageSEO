@@ -8,6 +8,7 @@ import {
   recordUsage,
   settle,
   settleHold,
+  summarizeTokenUsage,
 } from "@octopusseo/cloud-core";
 
 import { type ProxyDeps } from "../proxy.ts";
@@ -26,6 +27,7 @@ export interface StreamSettleContext {
     method: string;
     route: string;
     app: string | null;
+    model?: string | null;
   };
   startedMs: number;
   routeMeta?: { routedModel: string; tier?: string; reason?: string };
@@ -94,9 +96,15 @@ async function finalizeStreamBilling(
 ): Promise<void> {
   const now = ctx.deps.now ?? Date.now;
   const outcome = settle(ctx.connector, ctx.markup, 200, rawUsagePayload);
+  const tokenStats = summarizeTokenUsage(rawUsagePayload, ctx.apiModelId);
   const currentWallet = await settleHold(ctx.deps.db, ctx.holdId, outcome.chargeMicros);
   await recordUsage(ctx.deps.db, {
     ...ctx.usageBase,
+    model: tokenStats.model ?? ctx.apiModelId,
+    inputTokens: tokenStats.inputTokens,
+    outputTokens: tokenStats.outputTokens,
+    cacheReadTokens: tokenStats.cacheReadTokens,
+    cacheWriteTokens: tokenStats.cacheWriteTokens,
     status: 200,
     upstreamStatus: 200,
     upstreamCostMicros: outcome.upstreamMicros,

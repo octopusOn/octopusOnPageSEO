@@ -122,6 +122,7 @@ describe("seeds", () => {
       "mistral",
       "groq",
       "openrouter",
+      "elevenlabs",
     ]);
     expect(await seedConnectors(db)).toEqual([]);
     expect((await getConnector(db, "serper"))?.name).toBe("Serper.dev");
