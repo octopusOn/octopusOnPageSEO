@@ -84,7 +84,7 @@ export const MANAGED_ALIAS_TARGETS: Record<string, AliasCandidate[]> = {
   "octopuson-auto:fast": [
     { connectorId: "google", apiModelId: "gemini-2.5-flash" },
     { connectorId: "openai", apiModelId: "gpt-5-mini" },
-    { connectorId: "anthropic", apiModelId: "claude-haiku-4-5" },
+    { connectorId: "anthropic", apiModelId: "claude-haiku-5-5" },
     { connectorId: "deepseek", apiModelId: "deepseek-chat" },
     { connectorId: "groq", apiModelId: "llama-3.3-70b-versatile" },
     { connectorId: "openrouter", apiModelId: "openrouter/auto" },
